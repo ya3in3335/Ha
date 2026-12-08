@@ -2,7 +2,9 @@
   "name": "jeeb-functions",
   "private": true,
   "main": "lib/index.js",
-  "engines": { "node": "20" },
+  "engines": {
+    "node": "24"
+  },
   "scripts": {
     "build": "tsc",
     "build:watch": "tsc --watch",
@@ -11,11 +13,11 @@
     "deploy": "firebase deploy --only functions"
   },
   "dependencies": {
-    "firebase-admin": "^12.7.0",
-    "firebase-functions": "^6.1.1"
+    "firebase-admin": "^13.10.0",
+    "firebase-functions": "^7.4.0"
   },
   "devDependencies": {
-    "@types/node": "^20.17.0",
+    "@types/node": "^24.19.4",
     "typescript": "^5.6.3"
   }
 }

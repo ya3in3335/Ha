@@ -12,6 +12,7 @@
 #  One manual step: enabling "Google" sign-in in the Firebase console (the script waits for it).
 # ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
+trap 'printf "\n\033[1;31m✘ توقف السكربت عند السطر %s (الأمر: %s). أرسل هذه الرسالة كما هي.\033[0m\n" "$LINENO" "$BASH_COMMAND" >&2' ERR
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 KEYS_DIR="$HOME/jeeb-keys"          # keystore + chosen project id live here (back this folder up!)
@@ -40,7 +41,7 @@ if [ -z "${JAVA_MAJOR}" ] || [ "${JAVA_MAJOR}" -lt 17 ]; then
   sudo apt-get update -qq && sudo apt-get install -y -qq openjdk-17-jdk-headless >/dev/null
   export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64; export PATH="$JAVA_HOME/bin:$PATH"
 fi
-c_ok "gcloud, node $(node -v), firebase $(firebase --version), java $(java -version 2>&1 | head -1)"
+c_ok "gcloud, node $(node -v), firebase $(firebase --version), java $(java -version 2>&1 | sed -n 1p)"
 
 # ── 1. firebase login ───────────────────────────────────────────────────────
 c_step "تسجيل الدخول إلى Firebase CLI"
@@ -53,7 +54,7 @@ c_ok "Firebase CLI جاهز"
 # ── 2. project ──────────────────────────────────────────────────────────────
 PROJECT_ID="${1:-$(cat "$KEYS_DIR/project" 2>/dev/null || true)}"
 if [ -z "$PROJECT_ID" ]; then
-  PROJECT_ID="jeeb-$(tr -dc 'a-z0-9' </dev/urandom | head -c 6)"
+  PROJECT_ID="jeeb-$(node -e "const c='abcdefghijklmnopqrstuvwxyz0123456789';const b=require('crypto').randomBytes(6);let s='';for(const x of b)s+=c[x%c.length];console.log(s)")"
 fi
 echo "$PROJECT_ID" > "$KEYS_DIR/project"
 c_step "المشروع: $PROJECT_ID"
@@ -69,7 +70,7 @@ c_ok "المشروع جاهز"
 # ── 3. billing (Blaze — Cloud Functions requires it) ────────────────────────
 c_step "ربط الفوترة (خطة Blaze مطلوبة للدوال السحابية؛ الاستخدام الصغير يبقى غالباً ضمن الحصة المجانية)"
 if [ "$(gcloud billing projects describe "$PROJECT_ID" --format='value(billingEnabled)' 2>/dev/null)" != "True" ]; then
-  BILLING=$(gcloud billing accounts list --filter='open=true' --format='value(name)' 2>/dev/null | head -1)
+  BILLING=$(gcloud billing accounts list --filter='open=true' --format='value(name)' 2>/dev/null | sed -n 1p || true)
   [ -n "$BILLING" ] || die "لا يوجد حساب فوترة. أنشئ واحداً من https://console.cloud.google.com/billing/create ثم أعد تشغيل نفس الأمر."
   gcloud billing projects link "$PROJECT_ID" --billing-account="${BILLING##*/}" >/dev/null
 fi
@@ -95,7 +96,7 @@ c_ok "Firestore ($FIRESTORE_LOCATION)"
 c_step "مفتاح التوقيع"
 KS="$KEYS_DIR/release.jks"; KS_PASS_FILE="$KEYS_DIR/password"
 if [ ! -f "$KS" ]; then
-  tr -dc 'A-Za-z0-9' </dev/urandom | head -c 24 > "$KS_PASS_FILE"
+  echo "$(node -e "const c='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';const b=require('crypto').randomBytes(24);let s='';for(const x of b)s+=c[x%c.length];console.log(s)")" > "$KS_PASS_FILE"
   keytool -genkeypair -keystore "$KS" -alias jeeb -keyalg RSA -keysize 2048 -validity 10000 \
     -storepass "$(cat "$KS_PASS_FILE")" -keypass "$(cat "$KS_PASS_FILE")" -dname "CN=Jeeb App" >/dev/null 2>&1
 fi
