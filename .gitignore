@@ -18,3 +18,7 @@ firebase/.firebase/
 *.log
 firebase/.firebaserc
 dist/
+firebase/hosting/*.apk
+firebase/functions/.env
+firebase/functions/.env.*
+firebase/.firebaserc

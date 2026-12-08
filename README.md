@@ -70,6 +70,14 @@ Room كمصدر حقيقة وحيد للواجهة، WorkManager للمزامن�
 
 ## التشغيل
 
+**أسرع طريقة:** في [Google Cloud Shell](https://shell.cloud.google.com) الصق:
+
+```bash
+git clone https://github.com/ya3in3335/Ha.git ~/Ha 2>/dev/null || git -C ~/Ha pull; bash ~/Ha/scripts/cloudshell-setup.sh
+```
+
+يُعدّ كل شيء ويعطيك رابط تنزيل APK لهاتفك (التفاصيل في دليل الإعداد). أو يدوياً:
+
 1. اتبع **[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)** (مشروع Firebase، `google-services.json`، النشر، App Check).
 2. ثم:
    ```bash

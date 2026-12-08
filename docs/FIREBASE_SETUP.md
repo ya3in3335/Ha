@@ -6,7 +6,26 @@
 > المتطلبات: Node.js 20، Firebase CLI (`npm i -g firebase-tools`)، JDK 17، Android SDK 35،
 > ومشروع Firebase على خطة **Blaze** (Cloud Functions تتطلبها).
 
+## ⚡ الطريق السريع: أمر واحد في Google Cloud Shell
+
+افتح https://shell.cloud.google.com والصق:
+
+```bash
+git clone https://github.com/ya3in3335/Ha.git ~/Ha 2>/dev/null || git -C ~/Ha pull; bash ~/Ha/scripts/cloudshell-setup.sh
+```
+
+السكربت `scripts/cloudshell-setup.sh` يُنشئ المشروع، ويربط الفوترة، ويفعّل الواجهات، ويُنشئ Firestore،
+ويولّد مفتاح توقيع، ويسجّل التطبيق وبصماته، وينشر كل شيء، ويبني APK موقّعاً وينشره على
+`https://<project>.web.app/jeeb.apk`. الخطوة اليدوية الوحيدة: تفعيل Google في صفحة تسجيل الدخول (السكربت ينتظرك).
+يمكن إعادة تشغيله بأمان، ويكمل من حيث توقف. لاستخدام مشروع موجود: `bash ~/Ha/scripts/cloudshell-setup.sh my-project-id`.
+
+> **App Check:** يضع السكربت `ENFORCE_APP_CHECK=false` في `firebase/functions/.env` لأن النسخ المثبتة من خارج
+> Google Play لا تجتاز Play Integrity. المصادقة وقواعد الأمان وكل فحوص الخادم تبقى مفعّلة.
+> بعد النشر على Google Play احذف هذا السطر وأعد نشر الدوال.
+
 ---
+
+الخطوات اليدوية بالتفصيل (إن لم تستخدم السكربت):
 
 ## 1. إنشاء المشروع وتطبيق Android
 
