@@ -14,6 +14,7 @@ firebase/functions/node_modules/
 firebase/functions/lib/
 firebase/tests/node_modules/
 firebase/.firebase/
-firebase/*-debug.log
+*-debug.log
+*.log
 firebase/.firebaserc
 dist/

@@ -1,0 +1,110 @@
+# جيب حتى يفرغ الجيب — Jeeb App
+
+تطبيق Android لفرق المحلات: جهّز قائمة ما يجب جلبه غداً، مقسّمة حسب الفروع/الأقسام، وشاركها مع فريقك
+لحظياً، ثم تابع الاستلام سلعةً بسلعة — حتى مع انقطاع الإنترنت.
+
+*An Android app for shop teams to prepare tomorrow's shopping/order list by branch, share it in real time,
+and track receiving item by item — online or offline.*
+
+<p>
+<img src="docs/screenshots/06_list_details.png" width="200">
+<img src="docs/screenshots/04_home.png" width="200">
+<img src="docs/screenshots/08_add_item.png" width="200">
+<img src="docs/screenshots/07_list_details_dark.png" width="200">
+</p>
+
+> اللقطات أعلاه مولّدة آلياً من الشاشات الحقيقية عبر Robolectric مع **بيانات اختبار** (`ScreenshotTest`) — ليست بيانات حقيقية.
+
+---
+
+## الميزات
+
+- **تسجيل دخول إلزامي** بحساب Google (Google Identity Services / Credential Manager + Firebase Auth).
+- **اسم مستخدم فريد** بعد أول دخول: إنجليزي/أرقام/`_`، غير حساس لحالة الأحرف، أسماء محجوزة ممنوعة،
+  يُحجز ذرّياً على الخادم، ولا يمكن تجاوزه.
+- **مساحات عمل معزولة** — مستخدم واحد يمكن أن ينتمي لعدة محلات ويبدّل بينها.
+- **أدوار وصلاحيات**: مسؤول / عضو، مع 8 صلاحيات قابلة للتخصيص لكل عضو. لا يمكن إزالة آخر مسؤول.
+- **دعوات آمنة**: رمز عشوائي (يُخزَّن مجزّأً SHA-256 فقط)، رابط + مشاركة واتساب، انتهاء صلاحية اختياري،
+  حد استخدامات، إلغاء وإعادة توليد، ومنع الانضمام المكرر.
+- **فروع ديناميكية**: إضافة/تعديل/حذف/ترتيب/وصف، ونقل السلع بين الفروع.
+- **القوائم**: عنوان، تاريخ، منشئ، فروع متعددة، ملاحظات، حالة؛ أرشفة مع تحميل صفحات.
+- **السلع**: اسم، كمية، وحدة (جاهزة + مخصصة)، فرع، وصف، ملاحظات، أولوية (عادية/مهمة/عاجلة)، و7 حالات.
+- **عرض «وثيقة طلبية»**: أقسام فروع مرقّمة، جدول سلعة/كمية/حالة، إجمالي السلع، ملاحظات، ومشاركة نصية.
+- **الاستلام الجزئي** مع حساب الكمية المتبقية تلقائياً.
+- **لوحة رئيسية**، **بحث وفلاتر**، **سجل نشاطات** لا يمكن للأعضاء التلاعب به.
+- **إشعارات FCM** مع تفضيلات لكل مستخدم.
+- **العمل دون اتصال** (Room) مع مزامنة ومعالجة تعارضات — لا يُعتبر التعديل متزامناً إلا بعد تأكيد الخادم.
+- **عربي كامل RTL**، وضع فاتح/داكن/حسب النظام.
+
+## البنية
+
+```
+app/src/main/java/com/jeeb/app/
+├── domain/        نماذج نقية، واجهات المستودعات، حالات الاستخدام (التحقق من الاسم، بناء وثيقة القائمة، الكميات)
+├── data/
+│   ├── local/     Room: الكيانات، DAOs، صندوق الصادر (PendingOp) وسجل فشل المزامنة
+│   ├── remote/    Firestore mappers/paths، استدعاءات Cloud Functions
+│   ├── sync/      LocalMutations (كتابة ذرّية محلياً + outbox)، SyncWorker/OutboxProcessor، WorkspaceSyncManager
+│   ├── repository/ تطبيقات المستودعات
+│   ├── prefs/     DataStore
+│   └── messaging/ خدمة FCM
+├── di/            وحدات Hilt
+└── ui/            Compose + Material 3: theme, components, navigation, screens/* (ViewModel لكل شاشة)
+firebase/
+├── firestore.rules, firestore.indexes.json
+├── functions/     TypeScript Cloud Functions (callables + triggers)
+├── hosting/       صفحة فتح الدعوة + assetlinks.json
+└── tests/         اختبارات قواعد الأمان على المحاكي
+```
+
+**MVVM + Clean Architecture**، Kotlin Coroutines/StateFlow، Hilt، Navigation Compose (مسارات type-safe)،
+Room كمصدر حقيقة وحيد للواجهة، WorkManager للمزامنة.
+البيانات الحساسة (الأعضاء، الدعوات، السجل، أسماء المستخدمين، الإشعارات) تُكتب **حصراً** عبر Cloud Functions؛
+القواعد تمنع الكتابة المباشرة من العميل. تفاصيل المخطط: [docs/DATA_MODEL.md](docs/DATA_MODEL.md).
+
+### الشاشات
+
+بوابة الإعداد (Firebase غير مُعدّ) · البداية · تسجيل الدخول · اختيار اسم المستخدم · البدء (إنشاء/انضمام) ·
+إنشاء مساحة عمل · الانضمام بدعوة · الرئيسية · القوائم (نشطة/أرشيف) · إنشاء/تعديل قائمة · تفاصيل القائمة (وثيقة الطلبية) ·
+إضافة/تعديل سلعة · الفروع · الفريق · تعديل عضو وصلاحياته · الدعوات · الإشعارات · سجل النشاطات · البحث · الملف الشخصي · الإعدادات.
+
+## التشغيل
+
+1. اتبع **[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)** (مشروع Firebase، `google-services.json`، النشر، App Check).
+2. ثم:
+   ```bash
+   ./gradlew installDebug
+   ```
+
+بدون `app/google-services.json` يُبنى التطبيق ويعرض شاشة توضح أن Firebase غير مُعدّ — لا بيانات وهمية.
+
+خصائص Gradle الاختيارية:
+
+| الخاصية | الافتراضي | الوظيفة |
+|---|---|---|
+| `jeeb.inviteHost` | `jeeb-app.web.app` | نطاق روابط الدعوة (ضع نطاق Hosting لمشروعك) |
+| `jeeb.useEmulators` | `false` | توجيه التطبيق إلى Firebase Emulator Suite |
+| `robolectric.repoUrl` | — | مرآة Maven لتنزيل ملفات Robolectric إن تعذّر الوصول لـ Maven Central |
+
+## الاختبارات
+
+```bash
+# Android: وحدات + Robolectric (Room دون اتصال، صندوق الصادر) + لقطات الشاشات (تُحفظ في app/build/screenshots)
+./gradlew testDebugUnitTest
+
+# قواعد أمان Firestore (29 اختبار) على المحاكي
+cd firebase/tests && npm ci && npx firebase emulators:exec --only firestore --project demo-jeeb "npm test"
+
+# منطق Cloud Functions
+cd firebase/functions && npm ci && npm test
+```
+
+## الإصدار
+
+`./gradlew assembleRelease` / `bundleRelease` — التوقيع من `keystore.properties` (انظر دليل الإعداد).
+
+## ملاحظات وحدود معروفة
+
+- تسجيل الدخول بـ Google والإشعارات يتطلبان مشروع Firebase حقيقياً ومفتاح توقيع مسجّلاً؛ لا يعملان في نسخة بلا إعداد.
+- قوائم الأرشيف وسجل النشاطات الأقدم تُحمَّل بصفحات من الخادم وتتطلب اتصالاً.
+- حل التعارضات على مستوى الحقل: آخر كاتب يفوز لكل حقل، مع إعادة حساب الكمية المتبقية على الخادم من الحالة المدمجة.

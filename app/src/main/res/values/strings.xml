@@ -117,8 +117,8 @@
     <string name="list_no_branches">لا توجد فروع بعد — يمكنك إضافتها من شاشة الفروع.</string>
     <string name="list_created_by">أنشأها: @%1$s</string>
     <string name="list_date">التاريخ: %1$s</string>
-    <string name="list_total_items">إجمالي السلع: %1$d</string>
-    <string name="list_progress">%1$d من %2$d</string>
+    <string name="list_total_items">إجمالي السلع: %1$s</string>
+    <string name="list_progress">%1$s من %2$s</string>
     <string name="list_notes_header">ملاحظات:</string>
     <string name="list_add_item">إضافة سلعة</string>
     <string name="list_archive">أرشفة</string>
@@ -198,7 +198,7 @@
     <string name="invite_status_revoked">ملغاة</string>
     <string name="invite_status_expired">منتهية</string>
     <string name="invite_status_exhausted">مستنفدة</string>
-    <string name="invite_uses">الاستخدام: %1$d / %2$s</string>
+    <string name="invite_uses">الاستخدام: %1$s / %2$s</string>
     <string name="invite_expires">تنتهي: %1$s</string>
     <string name="invite_never_expires">بلا تاريخ انتهاء</string>
     <string name="hours_24">24 ساعة</string>
@@ -254,7 +254,7 @@
 
     <!-- sync -->
     <string name="sync_offline">غير متصل — التغييرات محفوظة على الجهاز</string>
-    <string name="sync_pending">%1$d تغييرات بانتظار المزامنة</string>
+    <string name="sync_pending">%1$s تغييرات بانتظار المزامنة</string>
     <string name="sync_syncing">جارٍ المزامنة…</string>
     <string name="sync_pending_item">بانتظار المزامنة</string>
 </resources>

@@ -1,0 +1,144 @@
+# إعداد Firebase — Firebase setup
+
+هذا الدليل يحوّل المستودع إلى تطبيق يعمل فعلياً على مشروع Firebase الخاص بك.
+بدون هذه الخطوات يُبنى التطبيق ويعمل، لكنه يعرض شاشة «Firebase غير مُعدّ» بدل تسجيل الدخول.
+
+> المتطلبات: Node.js 20، Firebase CLI (`npm i -g firebase-tools`)، JDK 17، Android SDK 35،
+> ومشروع Firebase على خطة **Blaze** (Cloud Functions تتطلبها).
+
+---
+
+## 1. إنشاء المشروع وتطبيق Android
+
+1. من [Firebase Console](https://console.firebase.google.com) أنشئ مشروعاً جديداً.
+2. **Project settings → Your apps → Add app → Android**
+   - Package name: `com.jeeb.app`
+   - أضف بصمتي **SHA-1** و **SHA-256** لمفتاح التوقيع (debug و release كلاهما):
+     ```bash
+     # مفتاح debug
+     keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android
+     # مفتاح release
+     keytool -list -v -keystore /path/to/release.jks -alias <alias>
+     ```
+     إن كنت تنشر عبر Google Play مع Play App Signing فأضف أيضاً بصمات «App signing key» من Play Console.
+
+## 2. تفعيل تسجيل الدخول بـ Google
+
+1. **Authentication → Sign-in method → Google → Enable** واختر بريد الدعم.
+2. بعد التفعيل وإضافة SHA-1 **أعد تنزيل** `google-services.json` — يجب أن يحتوي على
+   `oauth_client` بقيمة `"client_type": 3` (Web client). التطبيق يقرأ منه `default_web_client_id`
+   الذي تحتاجه Google Identity Services (Credential Manager).
+3. ضع الملف في: `app/google-services.json` (مُتجاهَل في git — انظر `app/google-services.json.example`).
+
+عند وجود الملف يُفعَّل إضافة `com.google.gms.google-services` تلقائياً و`BuildConfig.FIREBASE_CONFIGURED = true`.
+
+## 3. Firestore
+
+**Firestore Database → Create database** (Production mode). المنطقة المقترحة: `eur3` أو قريبة من `europe-west1`.
+
+## 4. نشر القواعد والفهارس والدوال والاستضافة
+
+```bash
+cd firebase
+cp .firebaserc.example .firebaserc        # ثم ضع معرّف مشروعك بدل YOUR_FIREBASE_PROJECT_ID
+firebase login
+(cd functions && npm ci)
+firebase deploy --only firestore:rules,firestore:indexes
+firebase deploy --only functions          # المنطقة: europe-west1
+firebase deploy --only hosting            # صفحة الدعوات + assetlinks.json
+```
+
+> بناء الفهارس (خصوصاً فهرس collection group لـ `items`) قد يستغرق دقائق؛ قبل اكتماله تفشل الاستعلامات المعنية.
+
+إن غيّرت منطقة الدوال فعدّل أيضاً `FUNCTIONS_REGION` في `app/src/main/java/com/jeeb/app/di/AppModule.kt`.
+
+## 5. روابط الدعوة (App Links)
+
+روابط الدعوة بالشكل: `https://<inviteHost>/invite/<token>`.
+
+1. اضبط النطاق في `gradle.properties` (أو `~/.gradle/gradle.properties`):
+   ```properties
+   jeeb.inviteHost=YOUR_PROJECT_ID.web.app
+   ```
+2. في `firebase/hosting/.well-known/assetlinks.json` استبدل `REPLACE_WITH_YOUR_SIGNING_CERT_SHA256`
+   ببصمة SHA-256 لمفتاح التوقيع (بصيغة `AB:CD:...`). يمكن وضع أكثر من بصمة (debug + release + Play).
+3. أعد نشر الاستضافة. تحقّق: `https://YOUR_PROJECT_ID.web.app/.well-known/assetlinks.json`.
+
+إذا لم يُثبت التحقق، تفتح الصفحة `invite.html` في المتصفح وتعرض زر «فتح في التطبيق» (`jeeb://invite/<token>`)
+مع إمكانية نسخ الرمز ولصقه في شاشة «الانضمام إلى مساحة عمل».
+
+## 6. App Check
+
+الدوال تفرض App Check (`enforceAppCheck: true`) خارج المحاكي، لذلك:
+
+1. **App Check → Apps → Android → Play Integrity → Register**.
+2. **إصدار debug** يستخدم `DebugAppCheckProviderFactory`. عند أول تشغيل يُطبع في Logcat سطر مثل:
+   `Enter this debug secret into the allow list in the Firebase Console for your project: xxxxxxxx-...`
+   أضفه من **App Check → Apps → ⋮ → Manage debug tokens**.
+3. بعد التأكد من عمل التطبيق، فعّل **Enforce** لـ Cloud Firestore أيضاً من تبويب APIs في App Check.
+
+## 7. الإشعارات (FCM)
+
+لا يلزم إعداد إضافي: التطبيق يسجّل رمز FCM في `users/{uid}/fcmTokens/{token}`، والدوال ترسل الإشعارات
+حسب تفضيلات كل مستخدم وتحذف الرموز غير الصالحة. على Android 13+ يُطلب إذن الإشعارات عند تفعيلها من شاشة الإعدادات.
+
+## 8. التوقيع والإصدار
+
+أنشئ `keystore.properties` في جذر المشروع (مُتجاهَل في git):
+
+```properties
+storeFile=release.jks
+storePassword=...
+keyAlias=jeeb
+keyPassword=...
+```
+
+```bash
+./gradlew assembleRelease     # app/build/outputs/apk/release/app-release.apk
+./gradlew bundleRelease       # لـ Google Play
+```
+
+بدون `keystore.properties` يُوقَّع إصدار release بمفتاح debug (للتجربة فقط).
+
+---
+
+## التطوير المحلي باستخدام Emulator Suite
+
+```bash
+cd firebase
+(cd functions && npm ci && npm run build)
+firebase emulators:start --project demo-jeeb
+```
+
+ثم ابنِ التطبيق موجهاً إلى المحاكيات (العنوان `10.0.2.2` من محاكي Android):
+
+```bash
+./gradlew installDebug -Pjeeb.useEmulators=true
+```
+
+> ما زال `app/google-services.json` مطلوباً لتهيئة SDK، لكن الطلبات تذهب إلى المحاكيات.
+> تسجيل الدخول بـ Google الحقيقي لا يعمل مع محاكي Auth؛ استخدم واجهة المحاكي (http://localhost:4000) لإنشاء مستخدمين تجريبيين أو جرّب على مشروع حقيقي.
+
+### اختبارات قواعد الأمان
+
+```bash
+cd firebase/tests && npm ci
+npx firebase emulators:exec --only firestore --project demo-jeeb "npm test"
+```
+
+### اختبارات الدوال
+
+```bash
+cd firebase/functions && npm test
+```
+
+---
+
+## قائمة تحقق سريعة
+
+- [ ] `app/google-services.json` موجود ويحتوي `client_type: 3`
+- [ ] SHA-1/SHA-256 مضافة في Firebase (و Play App Signing إن وُجد)
+- [ ] Google sign-in مفعّل
+- [ ] القواعد والفهارس والدوال والاستضافة منشورة
+- [ ] `jeeb.inviteHost` مضبوط و`assetlinks.json` يحتوي البصمة الصحيحة
+- [ ] App Check مسجّل، ورمز debug مضاف لنسخ التطوير

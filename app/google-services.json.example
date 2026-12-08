@@ -1,0 +1,22 @@
+{
+  "_comment": "EXAMPLE ONLY. Download the real file from Firebase Console > Project settings > Your apps > Android (com.jeeb.app) and save it as app/google-services.json. It must contain an oauth_client entry with client_type 3 (web client) - it appears after you enable Google sign-in and add your SHA-1.",
+  "project_info": {
+    "project_number": "000000000000",
+    "project_id": "your-project-id",
+    "storage_bucket": "your-project-id.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:000000000000:android:0000000000000000",
+        "android_client_info": { "package_name": "com.jeeb.app" }
+      },
+      "oauth_client": [
+        { "client_id": "000000000000-xxxxxxxx.apps.googleusercontent.com", "client_type": 3 }
+      ],
+      "api_key": [ { "current_key": "YOUR_API_KEY" } ],
+      "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
+    }
+  ],
+  "configuration_version": "1"
+}
