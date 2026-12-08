@@ -29,6 +29,26 @@ import com.jeeb.app.ui.screens.team.TeamViewModel
 import com.jeeb.app.ui.screens.workspace.JoinWorkspaceScreen
 import com.jeeb.app.ui.screens.workspace.JoinWorkspaceViewModel
 import com.jeeb.app.ui.theme.JeebTheme
+import androidx.test.core.app.ApplicationProvider
+import com.jeeb.app.data.prefs.SessionPreferences
+import com.jeeb.app.domain.model.NotificationPrefs
+import com.jeeb.app.domain.model.UserProfile
+import com.jeeb.app.ui.screens.activity.ActivityScreen
+import com.jeeb.app.ui.screens.activity.ActivityViewModel
+import com.jeeb.app.ui.screens.lists.ListEditorScreen
+import com.jeeb.app.ui.screens.lists.ListEditorViewModel
+import com.jeeb.app.ui.screens.notifications.NotificationsScreen
+import com.jeeb.app.ui.screens.notifications.NotificationsViewModel
+import com.jeeb.app.ui.screens.profile.ProfileScreen
+import com.jeeb.app.ui.screens.profile.ProfileViewModel
+import com.jeeb.app.ui.screens.search.SearchScreen
+import com.jeeb.app.ui.screens.search.SearchViewModel
+import com.jeeb.app.ui.screens.settings.SettingsScreen
+import com.jeeb.app.ui.screens.settings.SettingsViewModel
+import com.jeeb.app.ui.screens.setup.FirebaseNotConfiguredScreen
+import com.jeeb.app.ui.screens.workspace.CreateWorkspaceScreen
+import com.jeeb.app.ui.screens.workspace.CreateWorkspaceViewModel
+import com.jeeb.app.ui.screens.workspace.OnboardingScreen
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -51,6 +71,9 @@ class ScreenshotTest {
         compose.setContent { JeebTheme(mode) { content() } }
         compose.waitForIdle()
         compose.mainClock.advanceTimeBy(1000)
+        // Let coroutine delays on the main looper (e.g. search debounce) elapse, then settle.
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(500))
+        compose.waitForIdle()
         // Software-draw the window (PixelCopy is not available under Robolectric).
         val view = compose.activity.window.decorView
         val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
@@ -85,4 +108,20 @@ class ScreenshotTest {
     @Test fun memberView() = shot("12_list_details_member") {
         ListDetailsScreen("ws", "L1", {}, {}, {}, {}, ListDetailsViewModel(FakeLists(), FakeItems(), FakeBranches(), FakeWorkspaces("u2"), listState))
     }
+
+    private val profile = UserProfile("u1", "a@x.com", "أحمد", null, "ahmed_store", NotificationPrefs())
+
+    @Test fun onboarding() = shot("13_onboarding") { OnboardingScreen(profile, {}, {}) }
+    @Test fun createWorkspace() = shot("14_create_workspace") { CreateWorkspaceScreen({}, {}, CreateWorkspaceViewModel(FakeWorkspaces()).also { it.name.value = "محل المواد الغذائية" }) }
+    @Test fun listEditor() = shot("15_list_editor") { ListEditorScreen("ws", "L1", {}, {}, ListEditorViewModel(FakeLists(), FakeBranches())) }
+    @Test fun notifications() = shot("16_notifications") { NotificationsScreen({}, { _, _ -> }, NotificationsViewModel(FakeNotifications())) }
+    @Test fun activity() = shot("17_activity") { ActivityScreen({}, ActivityViewModel(FakeWorkspaces(), FakeActivity())) }
+    @Test fun search() = shot("18_search") {
+        SearchScreen({}, { _, _ -> }, SearchViewModel(FakeWorkspaces(), FakeLists(), FakeItems(), FakeBranches()).also { it.setQuery("ماء") })
+    }
+    @Test fun profile() = shot("19_profile") { ProfileScreen({}, ProfileViewModel(FakeAuth(), FakeWorkspaces())) }
+    @Test fun settings() = shot("20_settings") {
+        SettingsScreen({}, {}, {}, {}, {}, {}, SettingsViewModel(FakeAuth(), FakeWorkspaces(), SessionPreferences(ApplicationProvider.getApplicationContext())))
+    }
+    @Test fun notConfigured() = shot("21_firebase_not_configured") { FirebaseNotConfiguredScreen() }
 }

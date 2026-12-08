@@ -52,6 +52,7 @@ class ProfileViewModel @Inject constructor(private val auth: AuthRepository, pri
     val profile: StateFlow<UserProfile?> = auth.authState.map { (it as? AuthState.Ready)?.profile }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val memberships: StateFlow<List<Membership>> = workspaces.memberships.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     fun saveName(n: String) = launchSafely { auth.updateDisplayName(n); message("تم الحفظ") }
+    val activeId: StateFlow<String?> = workspaces.activeWorkspaceId.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     fun switchTo(id: String) = launchSafely { workspaces.setActiveWorkspace(id); message("تم التبديل") }
 }
 
@@ -59,6 +60,7 @@ class ProfileViewModel @Inject constructor(private val auth: AuthRepository, pri
 fun ProfileScreen(onBack: () -> Unit, vm: ProfileViewModel = hiltViewModel()) {
     val profile by vm.profile.collectAsStateWithLifecycle()
     val memberships by vm.memberships.collectAsStateWithLifecycle()
+    val activeId by vm.activeId.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(it) } }
     var name by remember(profile?.displayName) { mutableStateOf(profile?.displayName.orEmpty()) }
@@ -75,7 +77,10 @@ fun ProfileScreen(onBack: () -> Unit, vm: ProfileViewModel = hiltViewModel()) {
                 memberships.forEach { m ->
                     ListItem(
                         headlineContent = { Text(m.workspaceName) }, supportingContent = { Text(m.role.labelAr) },
-                        trailingContent = { TextButton(onClick = { vm.switchTo(m.workspaceId) }) { Text(stringResource(R.string.workspace_switch)) } },
+                        trailingContent = {
+                            if (m.workspaceId == activeId) Text(stringResource(R.string.workspace_current), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                            else TextButton(onClick = { vm.switchTo(m.workspaceId) }) { Text(stringResource(R.string.workspace_switch)) }
+                        },
                         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
                     )
                 }

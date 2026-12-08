@@ -102,6 +102,7 @@ class SearchViewModel @Inject constructor(
     branches: BranchRepository,
 ) : BaseViewModel() {
     private val query = MutableStateFlow("")
+    val queryText: StateFlow<String> = query
     private val filters = MutableStateFlow(SearchFilters())
 
     val ui: StateFlow<SearchUi> = workspaces.activeWorkspaceId.filterNotNull().flatMapLatest { ws ->
@@ -159,7 +160,7 @@ class SearchViewModel @Inject constructor(
 @Composable
 fun SearchScreen(onBack: () -> Unit, onOpenList: (String, String) -> Unit, vm: SearchViewModel = hiltViewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
-    var text by remember { mutableStateOf("") }
+    val text by vm.queryText.collectAsStateWithLifecycle()
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
 
@@ -167,7 +168,7 @@ fun SearchScreen(onBack: () -> Unit, onOpenList: (String, String) -> Unit, vm: S
         LazyColumn(Modifier.padding(p), contentPadding = PaddingValues(16.dp, 0.dp, 16.dp, 32.dp)) {
             item {
                 OutlinedTextField(
-                    text, { text = it; vm.setQuery(it) },
+                    text, { vm.setQuery(it) },
                     leadingIcon = { Icon(Icons.Outlined.Search, null) },
                     placeholder = { Text(stringResource(R.string.search_hint)) },
                     singleLine = true, modifier = Modifier.fillMaxWidth().focusRequester(focus),
