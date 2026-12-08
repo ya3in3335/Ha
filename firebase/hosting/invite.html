@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دعوة للانضمام — جيب حتى يفرغ الجيب</title>
+<style>
+  body{font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#F6F7F5;color:#1B1F1D;margin:0;display:grid;place-items:center;min-height:100vh}
+  main{background:#fff;border-radius:24px;padding:32px 24px;max-width:420px;width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.06);text-align:center}
+  h1{font-size:1.4rem;color:#1F6E4A;margin:0 0 8px}
+  .btn{display:block;background:#1F6E4A;color:#fff;text-decoration:none;padding:14px;border-radius:14px;font-weight:600;margin:20px 0 12px}
+  code{direction:ltr;display:block;background:#EEF3EF;padding:12px;border-radius:12px;word-break:break-all;font-size:.9rem}
+  small{color:#5B635F}
+</style>
+</head>
+<body>
+<main>
+  <h1>لديك دعوة للانضمام إلى فريق</h1>
+  <p>افتح الدعوة في تطبيق «جيب حتى يفرغ الجيب».</p>
+  <a id="open" class="btn" href="#">فتح في التطبيق</a>
+  <small>إذا لم يفتح التطبيق، انسخ رمز الدعوة وألصقه في شاشة «الانضمام إلى مساحة عمل»:</small>
+  <code id="token"></code>
+</main>
+<script>
+  // Token is only ever shown locally — this page performs no network requests.
+  var token = (location.pathname.split("/invite/")[1] || "").split(/[/?#]/)[0];
+  if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) token = "";
+  document.getElementById("token").textContent = token || "رابط غير صالح";
+  document.getElementById("open").href = token
+    ? "intent://invite/" + token + "#Intent;scheme=jeeb;package=com.jeeb.app;end"
+    : "#";
+</script>
+</body>
+</html>

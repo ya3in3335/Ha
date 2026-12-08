@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">جيب حتى يفرغ الجيب</string>
+    <string name="app_tagline">حوّل ورقة نواقص المحل إلى قائمة رقمية منظمة، تشاركها مع فريقك وتتابع إحضار كل سلعة لحظة بلحظة.</string>
+    <string name="channel_updates">تحديثات الفريق</string>
+    <string name="channel_updates_desc">القوائم الجديدة، السلع، وتغييرات الحالة</string>
+
+    <!-- common -->
+    <string name="save">حفظ</string>
+    <string name="cancel">إلغاء</string>
+    <string name="delete">حذف</string>
+    <string name="edit">تعديل</string>
+    <string name="close">إغلاق</string>
+    <string name="confirm">تأكيد</string>
+    <string name="retry">إعادة المحاولة</string>
+    <string name="back">رجوع</string>
+    <string name="search">بحث</string>
+    <string name="share">مشاركة</string>
+    <string name="copy">نسخ</string>
+    <string name="copied">تم النسخ</string>
+    <string name="load_more">تحميل المزيد</string>
+    <string name="optional">اختياري</string>
+    <string name="all">الكل</string>
+    <string name="none">بدون</string>
+    <string name="loading">جارٍ التحميل…</string>
+    <string name="unknown_user">مستخدم</string>
+    <string name="delete_confirm_title">تأكيد الحذف</string>
+    <string name="delete_confirm_body">لا يمكن التراجع عن هذا الإجراء.</string>
+
+    <!-- setup / splash -->
+    <string name="firebase_missing_title">Firebase غير مُعد</string>
+    <string name="firebase_missing_body">لم يتم العثور على ملف google-services.json أثناء البناء. اتبع خطوات docs/FIREBASE_SETUP.md ثم أعد بناء التطبيق.</string>
+    <string name="offline_first_launch">لا يوجد اتصال بالإنترنت. يحتاج تسجيل الدخول لأول مرة إلى اتصال.</string>
+
+    <!-- login -->
+    <string name="sign_in_google">تسجيل الدخول باستخدام Google</string>
+    <string name="sign_in_required">تسجيل الدخول إلزامي لحماية بيانات فريقك</string>
+    <string name="sign_in_failed">تعذر تسجيل الدخول</string>
+    <string name="sign_in_no_google_account">لا يوجد حساب Google على هذا الجهاز. أضف حساباً من الإعدادات ثم حاول مجدداً.</string>
+
+    <!-- username -->
+    <string name="username_title">اختر اسم المستخدم</string>
+    <string name="username_subtitle">اسم فريد يعرفك به فريقك، مثل ahmed_store. لا يمكن تغييره لاحقاً.</string>
+    <string name="username_label">اسم المستخدم</string>
+    <string name="username_rules">3–20 حرفاً: أحرف إنجليزية، أرقام، و _ — يبدأ بحرف.</string>
+    <string name="username_checking">جارٍ التحقق من التوفر…</string>
+    <string name="username_available">الاسم متاح ✓</string>
+    <string name="username_confirm">تأكيد اسم المستخدم</string>
+    <string name="sign_out">تسجيل الخروج</string>
+
+    <!-- workspace -->
+    <string name="workspace_welcome">مرحباً @%1$s 👋</string>
+    <string name="workspace_onboarding">أنشئ مساحة عمل لمحلك، أو انضم إلى فريق عن طريق دعوة.</string>
+    <string name="workspace_create">إنشاء مساحة عمل</string>
+    <string name="workspace_create_hint">مثال: محل المواد الغذائية</string>
+    <string name="workspace_name">اسم مساحة العمل</string>
+    <string name="workspace_join">الانضمام بدعوة</string>
+    <string name="workspace_switch">تبديل مساحة العمل</string>
+    <string name="workspace_rename">تعديل اسم المساحة</string>
+    <string name="workspace_leave">مغادرة مساحة العمل</string>
+    <string name="workspace_leave_confirm">هل تريد مغادرة مساحة العمل؟ ستفقد الوصول إلى قوائمها.</string>
+    <string name="workspace_new">مساحة عمل جديدة</string>
+
+    <!-- join -->
+    <string name="join_title">الانضمام إلى مساحة عمل</string>
+    <string name="join_paste">ألصق رابط الدعوة أو الرمز</string>
+    <string name="join_check">عرض الدعوة</string>
+    <string name="join_invalid_link">الرابط أو الرمز غير صالح</string>
+    <string name="join_invited_to">دعوة للانضمام إلى</string>
+    <string name="join_invited_by">من: @%1$s</string>
+    <string name="join_your_role">دورك: %1$s</string>
+    <string name="join_permissions">الصلاحيات الممنوحة لك</string>
+    <string name="join_accept">قبول الدعوة</string>
+    <string name="join_already_member">أنت عضو في هذه المساحة بالفعل</string>
+    <string name="join_open_workspace">فتح مساحة العمل</string>
+    <string name="join_success">تم الانضمام بنجاح 🎉</string>
+
+    <!-- home -->
+    <string name="home_title">الرئيسية</string>
+    <string name="stat_active_lists">قوائم نشطة</string>
+    <string name="stat_total_items">سلع مطلوبة</string>
+    <string name="stat_received">تم إحضارها</string>
+    <string name="stat_pending">لم تُحضر بعد</string>
+    <string name="home_quick_actions">وصول سريع</string>
+    <string name="home_recent_lists">القوائم الأخيرة</string>
+    <string name="home_recent_activity">آخر النشاطات</string>
+    <string name="home_members">أعضاء الفريق</string>
+    <string name="home_see_all">عرض الكل</string>
+    <string name="home_no_lists">لا توجد قوائم بعد. ابدأ بإنشاء قائمة مشتريات الغد.</string>
+
+    <!-- nav -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_lists">القوائم</string>
+    <string name="nav_branches">الفروع</string>
+    <string name="nav_team">الفريق</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="nav_invites">الدعوات</string>
+    <string name="nav_activity">سجل النشاطات</string>
+    <string name="nav_notifications">الإشعارات</string>
+    <string name="nav_profile">الملف الشخصي</string>
+
+    <!-- lists -->
+    <string name="lists_title">القوائم</string>
+    <string name="lists_active">النشطة</string>
+    <string name="lists_archived">الأرشيف</string>
+    <string name="lists_empty">لا توجد قوائم</string>
+    <string name="lists_archive_empty">الأرشيف فارغ</string>
+    <string name="list_new">قائمة جديدة</string>
+    <string name="list_edit">تعديل القائمة</string>
+    <string name="list_title_label">عنوان القائمة</string>
+    <string name="list_title_hint">مثال: مشتريات الغد</string>
+    <string name="list_required_date">تاريخ الحاجة إليها</string>
+    <string name="list_pick_date">اختيار التاريخ</string>
+    <string name="list_description">وصف</string>
+    <string name="list_notes">ملاحظات عامة</string>
+    <string name="list_branches">الفروع المطلوبة</string>
+    <string name="list_no_branches">لا توجد فروع بعد — يمكنك إضافتها من شاشة الفروع.</string>
+    <string name="list_created_by">أنشأها: @%1$s</string>
+    <string name="list_date">التاريخ: %1$s</string>
+    <string name="list_total_items">إجمالي السلع: %1$d</string>
+    <string name="list_progress">%1$d من %2$d</string>
+    <string name="list_notes_header">ملاحظات:</string>
+    <string name="list_add_item">إضافة سلعة</string>
+    <string name="list_archive">أرشفة</string>
+    <string name="list_unarchive">إلغاء الأرشفة</string>
+    <string name="list_delete">حذف القائمة</string>
+    <string name="list_mark_completed">تحديد كمكتملة</string>
+    <string name="list_status">حالة القائمة</string>
+    <string name="list_empty_items">لا توجد سلع في هذه القائمة بعد.</string>
+    <string name="list_not_found">القائمة غير موجودة أو تم حذفها</string>
+    <string name="list_col_item">السلعة</string>
+    <string name="list_col_qty">الكمية</string>
+    <string name="list_col_status">الحالة</string>
+
+    <!-- items -->
+    <string name="item_new">إضافة سلعة</string>
+    <string name="item_edit">تعديل السلعة</string>
+    <string name="item_name">اسم السلعة</string>
+    <string name="item_quantity">الكمية المطلوبة</string>
+    <string name="item_unit">وحدة القياس</string>
+    <string name="item_custom_unit">وحدة مخصصة</string>
+    <string name="item_branch">الفرع</string>
+    <string name="item_description">وصف</string>
+    <string name="item_notes">ملاحظات</string>
+    <string name="item_priority">الأولوية</string>
+    <string name="item_save_and_new">حفظ وإضافة أخرى</string>
+    <string name="item_mark_received">تم الإحضار</string>
+    <string name="item_partial">استلام جزئي</string>
+    <string name="item_change_status">تغيير الحالة</string>
+    <string name="item_move">نقل إلى فرع</string>
+    <string name="item_required">المطلوب: %1$s</string>
+    <string name="item_received_qty">تم استلام: %1$s</string>
+    <string name="item_remaining">المتبقي: %1$s</string>
+    <string name="item_received_label">الكمية المستلمة</string>
+    <string name="item_updated_by">آخر تحديث: @%1$s · %2$s</string>
+    <string name="item_invalid_quantity">أدخل كمية صحيحة أكبر من صفر</string>
+    <string name="item_name_required">اسم السلعة مطلوب</string>
+
+    <!-- branches -->
+    <string name="branches_title">الفروع والأقسام</string>
+    <string name="branch_new">فرع جديد</string>
+    <string name="branch_edit">تعديل الفرع</string>
+    <string name="branch_name">اسم الفرع</string>
+    <string name="branch_name_hint">مثال: فرع المشروبات</string>
+    <string name="branch_description">وصف الفرع</string>
+    <string name="branches_empty">لا توجد فروع. أنشئ فروعاً تناسب محلك مثل المشروبات أو مواد التنظيف.</string>
+    <string name="branch_move_up">تحريك لأعلى</string>
+    <string name="branch_move_down">تحريك لأسفل</string>
+    <string name="branch_delete_body">ستظهر سلع هذا الفرع تحت «بدون فرع» حتى تنقلها.</string>
+    <string name="no_permission">ليست لديك صلاحية لهذا الإجراء</string>
+
+    <!-- team -->
+    <string name="team_title">إدارة الفريق</string>
+    <string name="team_invite">دعوة مستخدم</string>
+    <string name="team_role">الدور</string>
+    <string name="team_permissions">الصلاحيات</string>
+    <string name="team_remove">إزالة من المساحة</string>
+    <string name="team_remove_confirm">هل تريد إزالة @%1$s من مساحة العمل؟</string>
+    <string name="team_you">(أنت)</string>
+    <string name="team_edit_member">تعديل صلاحيات @%1$s</string>
+    <string name="team_admin_all">المسؤول يملك جميع الصلاحيات تلقائياً.</string>
+
+    <!-- invites -->
+    <string name="invite_title">دعوة مستخدم</string>
+    <string name="invite_expiry">مدة الصلاحية</string>
+    <string name="invite_max_uses">عدد مرات الاستخدام</string>
+    <string name="invite_unlimited">غير محدود</string>
+    <string name="invite_create">إنشاء رابط الدعوة</string>
+    <string name="invite_created">رابط الدعوة جاهز</string>
+    <string name="invite_once_warning">احفظ الرابط الآن: لأسباب أمنية لا يُخزَّن الرمز ولا يمكن عرضه مرة أخرى.</string>
+    <string name="invite_share_whatsapp">مشاركة عبر WhatsApp</string>
+    <string name="invite_share_text">انضم إلى فريقنا «%1$s» على تطبيق جيب حتى يفرغ الجيب:\n%2$s</string>
+    <string name="invites_title">الدعوات</string>
+    <string name="invites_empty">لا توجد دعوات</string>
+    <string name="invite_revoke">إلغاء الدعوة</string>
+    <string name="invite_regenerate">دعوة جديدة بنفس الإعدادات</string>
+    <string name="invite_status_active">نشطة</string>
+    <string name="invite_status_revoked">ملغاة</string>
+    <string name="invite_status_expired">منتهية</string>
+    <string name="invite_status_exhausted">مستنفدة</string>
+    <string name="invite_uses">الاستخدام: %1$d / %2$s</string>
+    <string name="invite_expires">تنتهي: %1$s</string>
+    <string name="invite_never_expires">بلا تاريخ انتهاء</string>
+    <string name="hours_24">24 ساعة</string>
+    <string name="days_7">7 أيام</string>
+    <string name="days_30">30 يوماً</string>
+
+    <!-- activity / notifications -->
+    <string name="activity_title">سجل النشاطات</string>
+    <string name="activity_empty">لا توجد نشاطات بعد</string>
+    <string name="activity_no_access">سجل النشاطات متاح للمسؤول ولمن يملك الصلاحية.</string>
+    <string name="notifications_title">الإشعارات</string>
+    <string name="notifications_empty">لا توجد إشعارات</string>
+    <string name="notifications_mark_all">تحديد الكل كمقروء</string>
+
+    <!-- search -->
+    <string name="search_hint">ابحث عن سلعة، فرع، قائمة، مستخدم أو تاريخ</string>
+    <string name="search_items">السلع</string>
+    <string name="search_lists">القوائم</string>
+    <string name="search_branches">الفروع</string>
+    <string name="search_members">المستخدمون</string>
+    <string name="search_no_results">لا توجد نتائج</string>
+    <string name="filter_status">الحالة</string>
+    <string name="filter_priority">الأولوية</string>
+    <string name="filter_branch">الفرع</string>
+    <string name="filter_date">التاريخ</string>
+    <string name="filter_clear">مسح الفلاتر</string>
+    <string name="date_today">اليوم</string>
+    <string name="date_tomorrow">غداً</string>
+    <string name="date_week">هذا الأسبوع</string>
+
+    <!-- settings / profile -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_theme">المظهر</string>
+    <string name="theme_system">حسب النظام</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="settings_notifications">الإشعارات</string>
+    <string name="notif_enabled">تفعيل الإشعارات</string>
+    <string name="notif_listCreated">إنشاء قائمة جديدة</string>
+    <string name="notif_itemAdded">إضافة سلعة</string>
+    <string name="notif_listUpdated">تعديل قائمة</string>
+    <string name="notif_listCompleted">إتمام طلب</string>
+    <string name="notif_inviteAccepted">قبول دعوة</string>
+    <string name="notif_inviteRevoked">إلغاء دعوة</string>
+    <string name="notif_itemStatusChanged">تغيير حالة سلعة</string>
+    <string name="settings_workspace">مساحة العمل</string>
+    <string name="settings_about">حول التطبيق</string>
+    <string name="settings_version">الإصدار %1$s</string>
+    <string name="profile_title">الملف الشخصي</string>
+    <string name="profile_display_name">الاسم الظاهر</string>
+    <string name="profile_email">البريد الإلكتروني</string>
+    <string name="profile_workspaces">مساحات العمل</string>
+
+    <!-- sync -->
+    <string name="sync_offline">غير متصل — التغييرات محفوظة على الجهاز</string>
+    <string name="sync_pending">%1$d تغييرات بانتظار المزامنة</string>
+    <string name="sync_syncing">جارٍ المزامنة…</string>
+    <string name="sync_pending_item">بانتظار المزامنة</string>
+</resources>

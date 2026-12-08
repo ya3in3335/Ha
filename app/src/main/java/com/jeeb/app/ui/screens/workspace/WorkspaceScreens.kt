@@ -1,0 +1,151 @@
+package com.jeeb.app.ui.screens.workspace
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.AddBusiness
+import androidx.compose.material.icons.outlined.GroupAdd
+import androidx.compose.material.icons.outlined.Storefront
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jeeb.app.R
+import com.jeeb.app.domain.model.Permission
+import com.jeeb.app.domain.model.Role
+import com.jeeb.app.domain.model.UserProfile
+import com.jeeb.app.ui.components.ErrorText
+import com.jeeb.app.ui.components.JeebTopBar
+import com.jeeb.app.ui.components.LoadingButton
+import com.jeeb.app.ui.screens.setup.AppLogo
+
+@Composable
+fun OnboardingScreen(profile: UserProfile, onCreate: () -> Unit, onJoin: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Spacer(Modifier.height(32.dp))
+        AppLogo(72)
+        Text(stringResource(R.string.workspace_welcome, profile.username.orEmpty()), style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.workspace_onboarding), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(8.dp))
+        ChoiceCard(Icons.Outlined.AddBusiness, stringResource(R.string.workspace_create), stringResource(R.string.workspace_create_hint), onCreate)
+        ChoiceCard(Icons.Outlined.GroupAdd, stringResource(R.string.workspace_join), stringResource(R.string.join_paste), onJoin)
+    }
+}
+
+@Composable
+private fun ChoiceCard(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
+    ElevatedCard(onClick = onClick, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
+        Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(36.dp))
+            Column(Modifier.padding(start = 16.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+fun CreateWorkspaceScreen(onBack: () -> Unit, onCreated: () -> Unit, vm: CreateWorkspaceViewModel = hiltViewModel()) {
+    val name by vm.name.collectAsStateWithLifecycle()
+    val loading by vm.loading.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(it) } }
+    LaunchedEffect(Unit) { vm.created.collect { onCreated() } }
+    Scaffold(topBar = { JeebTopBar(stringResource(R.string.workspace_create), onBack = onBack) }, snackbarHost = { SnackbarHost(snackbar) }) { p ->
+        Column(Modifier.padding(p).padding(20.dp).imePadding(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Icon(Icons.Outlined.Storefront, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.primary)
+            OutlinedTextField(
+                value = name, onValueChange = { vm.name.value = it.take(60) },
+                label = { Text(stringResource(R.string.workspace_name)) },
+                placeholder = { Text(stringResource(R.string.workspace_create_hint)) },
+                singleLine = true, modifier = Modifier.fillMaxWidth(),
+            )
+            LoadingButton(stringResource(R.string.workspace_create), loading, vm::create, Modifier.fillMaxWidth(), enabled = name.trim().length >= 2)
+        }
+    }
+}
+
+@Composable
+fun JoinWorkspaceScreen(initialToken: String?, onBack: () -> Unit, onJoined: () -> Unit, vm: JoinWorkspaceViewModel = hiltViewModel()) {
+    val ui by vm.ui.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(initialToken) { vm.init(initialToken) }
+    LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(it) } }
+    LaunchedEffect(Unit) { vm.joined.collect { onJoined() } }
+
+    Scaffold(topBar = { JeebTopBar(stringResource(R.string.join_title), onBack = onBack) }, snackbarHost = { SnackbarHost(snackbar) }) { p ->
+        Column(
+            Modifier.padding(p).verticalScroll(rememberScrollState()).padding(20.dp).imePadding(),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            OutlinedTextField(
+                value = ui.input, onValueChange = vm::onInput,
+                label = { Text(stringResource(R.string.join_paste)) },
+                singleLine = true, modifier = Modifier.fillMaxWidth(), isError = ui.error != null,
+            )
+            ErrorText(ui.error)
+            if (ui.preview == null) {
+                LoadingButton(stringResource(R.string.join_check), ui.loading, vm::check, Modifier.fillMaxWidth(), enabled = ui.input.isNotBlank())
+            }
+            ui.preview?.let { p ->
+                Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                    Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.join_invited_to), style = MaterialTheme.typography.labelLarge)
+                        Text(p.workspaceName, style = MaterialTheme.typography.headlineSmall)
+                        p.invitedBy?.let { Text(stringResource(R.string.join_invited_by, it)) }
+                        Text(stringResource(R.string.join_your_role, p.role.labelAr))
+                        Text(stringResource(R.string.join_permissions), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+                        val perms = if (p.role == Role.ADMIN) Permission.entries.toSet() else p.permissions
+                        perms.forEach { perm ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Check, null, Modifier.size(18.dp))
+                                Text(perm.labelAr, Modifier.padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                    }
+                }
+                when {
+                    p.alreadyMember -> {
+                        Text(stringResource(R.string.join_already_member), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        OutlinedButton(onClick = vm::openExisting, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.join_open_workspace)) }
+                    }
+                    !p.valid -> ErrorText(p.problem)
+                    else -> LoadingButton(stringResource(R.string.join_accept), ui.accepting, vm::accept, Modifier.fillMaxWidth())
+                }
+            }
+        }
+    }
+}

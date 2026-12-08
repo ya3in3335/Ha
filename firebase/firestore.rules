@@ -1,0 +1,231 @@
+rules_version = '2';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Jeeb App — Firestore Security Rules
+//
+// Principles
+//  • Every read/write requires Firebase Auth.
+//  • Workspace data is visible only to ACTIVE members of that workspace.
+//  • Roles, members, invitations, usernames, memberships and the activity log
+//    are written ONLY by Cloud Functions (Admin SDK bypasses rules) → clients can
+//    never grant themselves a role, join without an invite, or forge history.
+//  • Branches / lists / items are written by clients (offline-friendly) but every
+//    write is checked against the member's role + permissions and the schema.
+//  • Every client write must bump `version` by exactly 1 and stamp
+//    `updatedBy == auth.uid` and `updatedAt == request.time` (server timestamp).
+// ─────────────────────────────────────────────────────────────────────────────
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── helpers ──────────────────────────────────────────────────────────────
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+
+    function memberPath(ws) {
+      return /databases/$(database)/documents/workspaces/$(ws)/members/$(request.auth.uid);
+    }
+    function isMember(ws) {
+      return signedIn() && exists(memberPath(ws)) && get(memberPath(ws)).data.status == 'active';
+    }
+    function memberData(ws) { return get(memberPath(ws)).data; }
+    function isAdmin(ws) { return isMember(ws) && memberData(ws).role == 'admin'; }
+    // Admins implicitly hold every permission.
+    function can(ws, perm) {
+      return isMember(ws) && (memberData(ws).role == 'admin' || memberData(ws).permissions.get(perm, false) == true);
+    }
+
+    function str(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+    function optStr(d, k, max) { return !(k in d) || d[k] == null || (d[k] is string && d[k].size() <= max); }
+    function incoming() { return request.resource.data; }
+    function unchanged(keys) { return !incoming().diff(resource.data).affectedKeys().hasAny(keys); }
+
+    function stampedCreate() {
+      return incoming().createdBy == me()
+        && incoming().createdAt == request.time
+        && incoming().updatedBy == me()
+        && incoming().updatedAt == request.time
+        && incoming().version == 1;
+    }
+    function stampedUpdate() {
+      return incoming().updatedBy == me()
+        && incoming().updatedAt == request.time
+        && incoming().version == resource.data.version + 1
+        && unchanged(['createdBy', 'createdAt', 'workspaceId']);
+    }
+
+    // ── users ────────────────────────────────────────────────────────────────
+    match /users/{userId} {
+      function validPrefs(d) {
+        return !('notificationPrefs' in d) || (d.notificationPrefs is map && d.notificationPrefs.keys().hasOnly([
+          'enabled', 'listCreated', 'itemAdded', 'listUpdated', 'listCompleted',
+          'inviteAccepted', 'inviteRevoked', 'itemStatusChanged']));
+      }
+      allow read: if signedIn() && me() == userId;
+      allow create: if signedIn() && me() == userId
+        && incoming().keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'createdAt', 'lastLoginAt', 'notificationPrefs'])
+        && incoming().uid == userId
+        && (!('email' in incoming()) || incoming().email == request.auth.token.email)
+        && optStr(incoming(), 'displayName', 100) && optStr(incoming(), 'photoURL', 1000)
+        && validPrefs(incoming());
+      // username / usernameNormalized are server-owned (claimUsername function).
+      allow update: if signedIn() && me() == userId
+        && incoming().diff(resource.data).affectedKeys().hasOnly(['displayName', 'photoURL', 'lastLoginAt', 'notificationPrefs'])
+        && optStr(incoming(), 'displayName', 100) && optStr(incoming(), 'photoURL', 1000)
+        && validPrefs(incoming());
+      allow delete: if false;
+
+      match /fcmTokens/{token} {
+        allow read, delete: if signedIn() && me() == userId;
+        allow create, update: if signedIn() && me() == userId
+          && incoming().keys().hasOnly(['token', 'platform', 'updatedAt'])
+          && incoming().token == token && str(token, 10, 4096);
+      }
+      match /memberships/{workspaceId} {
+        allow read: if signedIn() && me() == userId;
+        allow write: if false;
+      }
+      match /notifications/{notificationId} {
+        allow read, delete: if signedIn() && me() == userId;
+        allow update: if signedIn() && me() == userId
+          && incoming().diff(resource.data).affectedKeys().hasOnly(['read'])
+          && incoming().read is bool;
+        allow create: if false;
+      }
+    }
+
+    // Public username registry — readable for availability checks, written only by claimUsername().
+    match /usernames/{name} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /inviteLookup/{tokenHash} {
+      allow read, write: if false;
+    }
+
+    // ── workspaces ───────────────────────────────────────────────────────────
+    match /workspaces/{ws} {
+      allow read: if isMember(ws);
+      allow write: if false; // createWorkspace / renameWorkspace functions
+
+      match /members/{memberUid} {
+        allow read: if isMember(ws);
+        allow write: if false; // acceptInvitation / updateMember / removeMember functions
+      }
+
+      match /invitations/{inviteId} {
+        allow read: if isAdmin(ws);
+        allow write: if false; // createInvitation / revokeInvitation functions
+      }
+
+      match /activity/{activityId} {
+        allow read: if isAdmin(ws) || can(ws, 'viewActivity');
+        allow write: if false; // written by triggers only — tamper-proof
+      }
+
+      // ── branches ───────────────────────────────────────────────────────────
+      match /branches/{branchId} {
+        function validBranch(d) {
+          return d.keys().hasOnly(['name', 'description', 'order', 'createdBy', 'createdAt',
+                                   'updatedBy', 'updatedAt', 'version', 'workspaceId'])
+            && str(d.name, 1, 60)
+            && optStr(d, 'description', 300)
+            && d.order is int && d.order >= 0 && d.order <= 100000
+            && d.workspaceId == ws
+            && d.version is int;
+        }
+        allow read: if isMember(ws);
+        allow create: if can(ws, 'manageBranches') && validBranch(incoming()) && stampedCreate();
+        allow update: if can(ws, 'manageBranches') && validBranch(incoming()) && stampedUpdate();
+        allow delete: if can(ws, 'manageBranches');
+      }
+
+      // ── lists ──────────────────────────────────────────────────────────────
+      match /lists/{listId} {
+        function validList(d) {
+          return d.keys().hasOnly(['title', 'description', 'notes', 'createdBy', 'createdAt', 'requiredDate',
+                                   'status', 'archived', 'branchIds', 'updatedBy', 'updatedAt', 'version', 'workspaceId'])
+            && d.keys().hasAll(['title', 'createdBy', 'createdAt', 'status', 'archived', 'branchIds',
+                                'updatedBy', 'updatedAt', 'version', 'workspaceId'])
+            && str(d.title, 1, 100)
+            && optStr(d, 'description', 500)
+            && optStr(d, 'notes', 1000)
+            && (!('requiredDate' in d) || d.requiredDate == null || d.requiredDate is timestamp)
+            && d.status in ['open', 'in_progress', 'completed', 'cancelled']
+            && d.archived is bool
+            && d.branchIds is list && d.branchIds.size() <= 200
+            && d.workspaceId == ws
+            && d.version is int;
+        }
+        function isOwnList() { return resource.data.createdBy == me(); }
+
+        allow read: if isMember(ws);
+        allow create: if can(ws, 'createLists') && validList(incoming()) && stampedCreate()
+          && incoming().archived == false;
+        allow update: if validList(incoming()) && stampedUpdate()
+          && (can(ws, 'editLists') || (isOwnList() && can(ws, 'createLists')))
+          // archiving / un-archiving is reserved to admins and members allowed to edit any list
+          && (unchanged(['archived']) || can(ws, 'editLists'));
+        allow delete: if isAdmin(ws) || (isMember(ws) && isOwnList());
+
+        // ── items ────────────────────────────────────────────────────────────
+        match /items/{itemId} {
+          function listDoc() { return get(/databases/$(database)/documents/workspaces/$(ws)/lists/$(listId)).data; }
+          function validItem(d) {
+            return d.keys().hasOnly(['name', 'description', 'quantity', 'unit', 'branchId', 'notes', 'priority',
+                                     'status', 'receivedQuantity', 'remainingQuantity', 'createdBy', 'createdAt',
+                                     'updatedBy', 'updatedAt', 'version', 'workspaceId', 'listId', 'listArchived',
+                                     'statusUpdatedBy', 'statusUpdatedAt'])
+              && d.keys().hasAll(['name', 'quantity', 'unit', 'branchId', 'priority', 'status', 'receivedQuantity',
+                                  'remainingQuantity', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt', 'version',
+                                  'workspaceId', 'listId', 'listArchived'])
+              && str(d.name, 1, 120)
+              && d.quantity is number && d.quantity > 0 && d.quantity <= 1000000
+              && str(d.unit, 1, 30)
+              && d.branchId is string && d.branchId.size() <= 128
+              && optStr(d, 'description', 500)
+              && optStr(d, 'notes', 500)
+              && d.priority in ['normal', 'important', 'urgent']
+              && d.status in ['not_ordered', 'ordered', 'preparing', 'partial', 'received', 'unavailable', 'cancelled']
+              && d.receivedQuantity is number && d.receivedQuantity >= 0 && d.receivedQuantity <= d.quantity
+              // remaining is always derived: quantity − received
+              && d.remainingQuantity is number
+              && math.abs(d.remainingQuantity - (d.quantity - d.receivedQuantity)) < 0.0001
+              && (!('statusUpdatedBy' in d) || d.statusUpdatedBy == null || d.statusUpdatedBy is string)
+              && (!('statusUpdatedAt' in d) || d.statusUpdatedAt == null || d.statusUpdatedAt is timestamp)
+              && d.workspaceId == ws
+              && d.listId == listId
+              && d.listArchived is bool
+              && d.version is int;
+          }
+          function statusOnly() {
+            return incoming().diff(resource.data).affectedKeys().hasOnly([
+              'status', 'receivedQuantity', 'remainingQuantity', 'statusUpdatedBy', 'statusUpdatedAt',
+              'updatedBy', 'updatedAt', 'version']);
+          }
+
+          allow read: if isMember(ws);
+          allow create: if isMember(ws)
+            && (can(ws, 'addItems') || listDoc().createdBy == me())
+            && listDoc().archived == false
+            && validItem(incoming()) && stampedCreate()
+            && incoming().listArchived == false;
+          allow update: if isMember(ws)
+            && validItem(incoming()) && stampedUpdate()
+            && unchanged(['listId', 'listArchived'])
+            && (
+              can(ws, 'editItems')
+              || resource.data.createdBy == me()
+              || (can(ws, 'updateStatus') && statusOnly())
+            );
+          allow delete: if isMember(ws) && (can(ws, 'deleteItems') || resource.data.createdBy == me());
+        }
+      }
+    }
+
+    // Collection-group access to items (dashboard + offline sync of every active item in a workspace).
+    // Queries MUST filter on workspaceId so the rule can be proven for every result.
+    match /{path=**}/items/{itemId} {
+      allow read: if signedIn() && isMember(resource.data.workspaceId);
+    }
+  }
+}
