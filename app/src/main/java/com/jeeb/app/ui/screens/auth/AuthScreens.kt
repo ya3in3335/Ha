@@ -175,7 +175,7 @@ fun LoginScreen(vm: LoginViewModel = hiltViewModel()) {
                     if (loading) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = JeebGreen)
                     else {
                         if (!DemoMode.enabled) { GoogleG(); Spacer(Modifier.width(12.dp)) }
-                        Text(stringResource(if (DemoMode.enabled) R.string.demo_sign_in else R.string.sign_in_google), fontWeight = FontWeight.SemiBold, color = Color(0xFF10201A), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(if (DemoMode.enabled) R.string.demo_sign_in else R.string.sign_in_google), fontWeight = FontWeight.SemiBold, color = Color(0xFF0B1220), style = MaterialTheme.typography.titleMedium)
                     }
                 }
                 Spacer(Modifier.height(14.dp))

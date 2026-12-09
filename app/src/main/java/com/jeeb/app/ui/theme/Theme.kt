@@ -27,11 +27,11 @@ import com.jeeb.app.R
 import com.jeeb.app.data.prefs.ThemeMode
 
 // ── Brand ────────────────────────────────────────────────────────────────────
-val JeebGreen = Color(0xFF0B6E4F)          // deep emerald
-val JeebEmerald = Color(0xFF10B981)        // vivid emerald
-val JeebTeal = Color(0xFF0EA5A4)
-val JeebMint = Color(0xFF6EE7B7)
-val JeebGreenLight = Color(0xFF7FE0B8)
+val JeebGreen = Color(0xFF1D4ED8)          // deep blue
+val JeebEmerald = Color(0xFF3B82F6)        // vivid blue
+val JeebTeal = Color(0xFF0EA5E9)
+val JeebMint = Color(0xFF93C5FD)
+val JeebGreenLight = Color(0xFF8AB4FF)
 val JeebAmber = Color(0xFFF5A524)
 val JeebCoral = Color(0xFFFF6B5B)
 val JeebViolet = Color(0xFF7C6CF2)
@@ -68,13 +68,13 @@ val LocalJeebExtras = staticCompositionLocalOf {
 }
 
 private fun lightExtras() = JeebExtras(
-    heroGradient = Brush.linearGradient(listOf(Color(0xFF064E3B), Color(0xFF0B6E4F), Color(0xFF0E9F77), Color(0xFF14B8A6))),
+    heroGradient = Brush.linearGradient(listOf(Color(0xFF0B1E5B), Color(0xFF1D3FBF), Color(0xFF2563EB), Color(0xFF3B9BF6))),
     accentGradient = Brush.linearGradient(listOf(JeebEmerald, JeebTeal)),
     progressGradient = Brush.horizontalGradient(listOf(JeebTeal, JeebEmerald, JeebMint)),
     glass = Color.White.copy(alpha = .16f),
     glassBorder = Color.White.copy(alpha = .28f),
-    cardBorder = Color(0xFF0B1F17).copy(alpha = .06f),
-    shadow = Color(0xFF0B3B2C).copy(alpha = .16f),
+    cardBorder = Color(0xFF0A1630).copy(alpha = .07f),
+    shadow = Color(0xFF1D3A8A).copy(alpha = .16f),
     success = Color(0xFF0E9F6E),
     warning = Color(0xFFD97706),
     danger = Color(0xFFE5484D),
@@ -84,7 +84,7 @@ private fun lightExtras() = JeebExtras(
 )
 
 private fun darkExtras() = JeebExtras(
-    heroGradient = Brush.linearGradient(listOf(Color(0xFF022C22), Color(0xFF064E3B), Color(0xFF0B6E4F), Color(0xFF0F766E))),
+    heroGradient = Brush.linearGradient(listOf(Color(0xFF050B1F), Color(0xFF0B1E5B), Color(0xFF1737A8), Color(0xFF1E56D8))),
     accentGradient = Brush.linearGradient(listOf(JeebEmerald, JeebTeal)),
     progressGradient = Brush.horizontalGradient(listOf(JeebTeal, JeebEmerald, JeebMint)),
     glass = Color.White.copy(alpha = .10f),
@@ -102,29 +102,29 @@ private fun darkExtras() = JeebExtras(
 private val LightColors = lightColorScheme(
     primary = JeebGreen,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFD1FAE5),
-    onPrimaryContainer = Color(0xFF053B2B),
+    primaryContainer = Color(0xFFDBE7FF),
+    onPrimaryContainer = Color(0xFF0A1E5C),
     secondary = Color(0xFFB45309),
     onSecondary = Color.White,
     secondaryContainer = Color(0xFFFFEDD5),
     onSecondaryContainer = Color(0xFF4A2300),
-    tertiary = Color(0xFF0E7490),
+    tertiary = Color(0xFF0369A1),
     onTertiary = Color.White,
     tertiaryContainer = Color(0xFFD7F3FB),
     onTertiaryContainer = Color(0xFF053544),
-    background = Color(0xFFF4F7F6),
-    onBackground = Color(0xFF0F1A16),
+    background = Color(0xFFFFFFFF),
+    onBackground = Color(0xFF0B1220),
     surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF0F1A16),
-    surfaceVariant = Color(0xFFEDF2F0),
-    onSurfaceVariant = Color(0xFF5B6B65),
+    onSurface = Color(0xFF0B1220),
+    surfaceVariant = Color(0xFFF1F4FA),
+    onSurfaceVariant = Color(0xFF5A6478),
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF8FAF9),
-    surfaceContainer = Color(0xFFF1F5F3),
-    surfaceContainerHigh = Color(0xFFEAF0ED),
-    surfaceContainerHighest = Color(0xFFE3EAE7),
-    outline = Color(0xFFC5D0CB),
-    outlineVariant = Color(0xFFE4EAE7),
+    surfaceContainerLow = Color(0xFFF8FAFD),
+    surfaceContainer = Color(0xFFF3F6FB),
+    surfaceContainerHigh = Color(0xFFECF1F9),
+    surfaceContainerHighest = Color(0xFFE4EAF5),
+    outline = Color(0xFFC6CFDE),
+    outlineVariant = Color(0xFFE3E8F1),
     error = Color(0xFFD92D20),
     onError = Color.White,
     errorContainer = Color(0xFFFEE4E2),
@@ -133,9 +133,9 @@ private val LightColors = lightColorScheme(
 
 private val DarkColors = darkColorScheme(
     primary = JeebGreenLight,
-    onPrimary = Color(0xFF00382A),
-    primaryContainer = Color(0xFF0B4D3A),
-    onPrimaryContainer = Color(0xFFCFF7E6),
+    onPrimary = Color(0xFF00205F),
+    primaryContainer = Color(0xFF15307A),
+    onPrimaryContainer = Color(0xFFDBE7FF),
     secondary = Color(0xFFFFB648),
     onSecondary = Color(0xFF462B00),
     secondaryContainer = Color(0xFF5A3A07),
@@ -144,19 +144,19 @@ private val DarkColors = darkColorScheme(
     onTertiary = Color(0xFF003544),
     tertiaryContainer = Color(0xFF0D4A5C),
     onTertiaryContainer = Color(0xFFD7F3FB),
-    background = Color(0xFF0A0F0D),
-    onBackground = Color(0xFFE6ECE9),
-    surface = Color(0xFF121916),
-    onSurface = Color(0xFFE6ECE9),
-    surfaceVariant = Color(0xFF1C2421),
-    onSurfaceVariant = Color(0xFFA5B3AD),
-    surfaceContainerLowest = Color(0xFF0D1311),
-    surfaceContainerLow = Color(0xFF111815),
-    surfaceContainer = Color(0xFF161E1B),
-    surfaceContainerHigh = Color(0xFF1D2622),
-    surfaceContainerHighest = Color(0xFF242E2A),
-    outline = Color(0xFF3E4B46),
-    outlineVariant = Color(0xFF26302C),
+    background = Color(0xFF000000),
+    onBackground = Color(0xFFEAEFF7),
+    surface = Color(0xFF0B0D12),
+    onSurface = Color(0xFFEAEFF7),
+    surfaceVariant = Color(0xFF181C24),
+    onSurfaceVariant = Color(0xFFA3ADBF),
+    surfaceContainerLowest = Color(0xFF000000),
+    surfaceContainerLow = Color(0xFF080A0E),
+    surfaceContainer = Color(0xFF0E1117),
+    surfaceContainerHigh = Color(0xFF151922),
+    surfaceContainerHighest = Color(0xFF1C212C),
+    outline = Color(0xFF3A4252),
+    outlineVariant = Color(0xFF222834),
     error = Color(0xFFFF8A80),
     onError = Color(0xFF5C0A05),
     errorContainer = Color(0xFF6E1A14),
