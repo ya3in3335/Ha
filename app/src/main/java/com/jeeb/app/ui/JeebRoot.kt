@@ -32,6 +32,35 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.EaseOutCubic
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.jeeb.app.ui.components.pressable
 import com.jeeb.app.R
 import com.jeeb.app.ui.components.SyncBanner
 import com.jeeb.app.ui.components.DemoStrip
@@ -116,30 +145,34 @@ private fun MainNav(vm: AppViewModel, gate: Gate.Main) {
 
     Scaffold(
         bottomBar = {
-            if (showBottomBar) {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                    tabs.forEach { tab ->
-                        val selected = dest?.hierarchy?.any { it.hasRoute(tab.klass) } == true
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = {
-                                nav.navigate(tab.route) {
-                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = { Icon(tab.icon, null) },
-                            label = { Text(stringResource(tab.label), style = MaterialTheme.typography.labelSmall) },
-                        )
-                    }
-                }
+            AnimatedVisibility(
+                showBottomBar,
+                enter = slideInVertically(spring(dampingRatio = 0.8f, stiffness = 380f)) { it } + fadeIn(),
+                exit = slideOutVertically(tween(220)) { it } + fadeOut(tween(180)),
+            ) {
+                FloatingNavBar(
+                    selectedIndex = tabs.indexOfFirst { t -> dest?.hierarchy?.any { it.hasRoute(t.klass) } == true },
+                    onSelect = { tab ->
+                        nav.navigate(tab.route) {
+                            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                )
             }
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())) {
             SyncBanner(sync)
-            NavHost(nav, startDestination = startRoute, modifier = Modifier.weight(1f)) {
+            NavHost(
+                nav, startDestination = startRoute, modifier = Modifier.weight(1f),
+                // Shared-axis style motion: new screens glide in from the reading side and fade.
+                enterTransition = { fadeIn(tween(260, 60)) + slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(340, easing = EaseOutCubic)) { it / 7 } },
+                exitTransition = { fadeOut(tween(160)) + scaleOut(tween(260), targetScale = 0.96f) },
+                popEnterTransition = { fadeIn(tween(260, 60)) + scaleIn(tween(300, easing = EaseOutCubic), initialScale = 0.96f) },
+                popExitTransition = { fadeOut(tween(160)) + slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(280)) { it / 7 } },
+            ) {
                 composable<Route.Onboarding> {
                     OnboardingScreen(gate.profile, onCreate = { nav.navigate(Route.CreateWorkspace) }, onJoin = { nav.navigate(Route.Join()) })
                 }
@@ -211,6 +244,42 @@ private fun MainNav(vm: AppViewModel, gate: Gate.Main) {
                 }
             }
             if (DemoMode.enabled) DemoStrip()
+        }
+    }
+}
+
+/** Floating, rounded bottom bar; the selected tab grows into a pill with its label. */
+@Composable
+private fun FloatingNavBar(selectedIndex: Int, onSelect: (Tab) -> Unit) {
+    val x = com.jeeb.app.ui.theme.Jeeb.extras
+    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp)) {
+        Row(
+            Modifier.fillMaxWidth()
+                .shadow(20.dp, RoundedCornerShape(30.dp), ambientColor = x.shadow, spotColor = x.shadow)
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(30.dp))
+                .border(1.dp, x.cardBorder, RoundedCornerShape(30.dp))
+                .padding(horizontal = 8.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            tabs.forEachIndexed { i, tab ->
+                val selected = i == selectedIndex
+                val bg by animateColorAsState(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent, tween(300), label = "tabBg")
+                val fg by animateColorAsState(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, tween(300), label = "tabFg")
+                Row(
+                    Modifier.pressable({ onSelect(tab) }, shape = RoundedCornerShape(22.dp))
+                        .background(bg, RoundedCornerShape(22.dp))
+                        .animateContentSize(spring(dampingRatio = 0.75f, stiffness = 400f))
+                        .padding(horizontal = if (selected) 14.dp else 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(tab.icon, stringResource(tab.label), tint = fg, modifier = Modifier.size(22.dp))
+                    if (selected) {
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(tab.label), color = fg, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                    }
+                }
+            }
         }
     }
 }

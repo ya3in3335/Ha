@@ -64,6 +64,23 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import androidx.compose.animation.core.EaseInOutSine
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
+import com.jeeb.app.ui.components.AuroraBlobs
+import com.jeeb.app.ui.components.enterRise
+import com.jeeb.app.ui.components.pressable
+import com.jeeb.app.ui.components.rememberAmbientMotion
+import com.jeeb.app.ui.theme.Jeeb
 import com.jeeb.app.R
 import com.jeeb.app.data.demo.DemoMode
 import com.jeeb.app.ui.screens.setup.AppLogo
@@ -113,37 +130,69 @@ fun LoginScreen(vm: LoginViewModel = hiltViewModel()) {
         }
     }
 
-    Scaffold(snackbarHost = { SnackbarHost(snackbar) }, containerColor = JeebGreen) { padding ->
-        Column(
-            Modifier.fillMaxSize().padding(padding).padding(28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Spacer(Modifier.weight(1f))
-            AppLogo(120)
-            Spacer(Modifier.height(28.dp))
-            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, color = Color.White, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(12.dp))
-            Text(stringResource(R.string.app_tagline), color = Color.White.copy(alpha = .85f), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
-            Spacer(Modifier.weight(1.2f))
-            Button(
-                onClick = ::signIn,
-                enabled = !loading,
-                modifier = Modifier.fillMaxWidth().height(56.dp),
-                shape = MaterialTheme.shapes.large,
-                colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF1F1F1F)),
+    val ambient = rememberAmbientMotion()
+    val bob = if (ambient) {
+        val inf = rememberInfiniteTransition(label = "logo")
+        inf.animateFloat(-6f, 6f, infiniteRepeatable(tween(2600, easing = EaseInOutSine), RepeatMode.Reverse), label = "bob").value
+    } else 0f
+    val x = Jeeb.extras
+
+    Scaffold(snackbarHost = { SnackbarHost(snackbar) }, containerColor = Color.Transparent) { padding ->
+        Box(Modifier.fillMaxSize().background(x.heroGradient)) {
+            AuroraBlobs()
+            Column(
+                Modifier.fillMaxSize().padding(padding).padding(28.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                if (loading) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = JeebGreen)
-                else {
-                    if (!DemoMode.enabled) GoogleG()
-                    Spacer(Modifier.width(12.dp))
-                    Text(stringResource(if (DemoMode.enabled) R.string.demo_sign_in else R.string.sign_in_google), fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.weight(1f))
+                // Logo inside a glowing glass halo, gently floating.
+                Box(
+                    Modifier.enterRise(0, 40.dp).graphicsLayer { translationY = bob * density }
+                        .size(168.dp).background(Brush.radialGradient(listOf(Color.White.copy(alpha = .22f), Color.Transparent)), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(Modifier.shadow(24.dp, RoundedCornerShape(36.dp), ambientColor = Color.Black, spotColor = Color.Black)) { AppLogo(118) }
                 }
+                Spacer(Modifier.height(28.dp))
+                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge, color = Color.White, textAlign = TextAlign.Center, modifier = Modifier.enterRise(1))
+                Spacer(Modifier.height(12.dp))
+                Text(stringResource(R.string.app_tagline), color = Color.White.copy(alpha = .85f), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.enterRise(2))
+                Spacer(Modifier.height(22.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.enterRise(3)) {
+                    FeatureChip(stringResource(R.string.login_chip_branches))
+                    FeatureChip(stringResource(R.string.login_chip_team))
+                    FeatureChip(stringResource(R.string.login_chip_offline))
+                }
+                Spacer(Modifier.weight(1.2f))
+                Row(
+                    Modifier.enterRise(4).fillMaxWidth().height(58.dp)
+                        .shadow(18.dp, RoundedCornerShape(20.dp), ambientColor = Color.Black, spotColor = Color.Black)
+                        .pressable(if (loading) null else ::signIn, shape = RoundedCornerShape(20.dp))
+                        .background(Color.White, RoundedCornerShape(20.dp)),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (loading) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = JeebGreen)
+                    else {
+                        if (!DemoMode.enabled) { GoogleG(); Spacer(Modifier.width(12.dp)) }
+                        Text(stringResource(if (DemoMode.enabled) R.string.demo_sign_in else R.string.sign_in_google), fontWeight = FontWeight.SemiBold, color = Color(0xFF10201A), style = MaterialTheme.typography.titleMedium)
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
+                Text(stringResource(if (DemoMode.enabled) R.string.demo_sign_in_note else R.string.sign_in_required), textAlign = TextAlign.Center, color = Color.White.copy(alpha = .72f), style = MaterialTheme.typography.bodySmall, modifier = Modifier.enterRise(5))
+                Spacer(Modifier.height(8.dp))
             }
-            Spacer(Modifier.height(12.dp))
-            Text(stringResource(if (DemoMode.enabled) R.string.demo_sign_in_note else R.string.sign_in_required), textAlign = TextAlign.Center, color = Color.White.copy(alpha = .7f), style = MaterialTheme.typography.bodySmall)
-            Spacer(Modifier.height(8.dp))
         }
     }
+}
+
+@Composable
+private fun FeatureChip(text: String) {
+    val x = Jeeb.extras
+    Text(
+        text, color = Color.White, style = MaterialTheme.typography.labelMedium,
+        modifier = Modifier.background(x.glass, RoundedCornerShape(50)).border(1.dp, x.glassBorder, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 6.dp),
+    )
 }
 
 @Composable

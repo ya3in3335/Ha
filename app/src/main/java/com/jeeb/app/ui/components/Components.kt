@@ -2,6 +2,8 @@ package com.jeeb.app.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -72,7 +74,13 @@ fun JeebTopBar(
         navigationIcon = {
             if (onBack != null) {
                 // AutoMirrored → points right in RTL automatically
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
+                Box(
+                    Modifier.padding(start = 8.dp).size(42.dp)
+                        .pressable(onBack, shape = CircleShape)
+                        .background(MaterialTheme.colorScheme.surface, CircleShape)
+                        .border(1.dp, com.jeeb.app.ui.theme.Jeeb.extras.cardBorder, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), Modifier.size(20.dp)) }
             }
         },
         actions = { actions() },
@@ -82,7 +90,9 @@ fun JeebTopBar(
 
 @Composable
 fun SectionHeader(title: String, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null) {
-    Row(modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(width = 4.dp, height = 18.dp).background(com.jeeb.app.ui.theme.Jeeb.extras.accentGradient, RoundedCornerShape(2.dp)))
+        Spacer(Modifier.width(10.dp))
         Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
         action?.invoke()
     }
@@ -95,8 +105,12 @@ fun EmptyState(icon: ImageVector, message: String, modifier: Modifier = Modifier
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(Modifier.size(72.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(36.dp))
+        Box(
+            Modifier.size(96.dp).clip(RoundedCornerShape(32.dp))
+                .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.tertiaryContainer))),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(44.dp))
         }
         Text(message, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
         action?.invoke()
@@ -110,16 +124,27 @@ fun LoadingBox(modifier: Modifier = Modifier) {
 
 @Composable
 fun LoadingButton(text: String, loading: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    Button(onClick = onClick, enabled = enabled && !loading, modifier = modifier.height(52.dp), shape = MaterialTheme.shapes.medium) {
+    Button(onClick = onClick, enabled = enabled && !loading, modifier = modifier.height(54.dp), shape = MaterialTheme.shapes.medium) {
         if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
         else Text(text, style = MaterialTheme.typography.labelLarge)
     }
 }
 
 @Composable
-fun Pill(text: String, container: Color, content: Color, modifier: Modifier = Modifier) {
-    Surface(color = container, contentColor = content, shape = RoundedCornerShape(50), modifier = modifier) {
-        Text(text, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp), maxLines = 1)
+fun Pill(text: String, container: Color, content: Color, modifier: Modifier = Modifier, dot: Boolean = true) {
+    // Colours glide between states instead of snapping (e.g. "مطلوبة" → "تم").
+    val bg by androidx.compose.animation.animateColorAsState(container, androidx.compose.animation.core.tween(350), label = "pillBg")
+    val fg by androidx.compose.animation.animateColorAsState(content, androidx.compose.animation.core.tween(350), label = "pillFg")
+    Surface(color = bg, contentColor = fg, shape = RoundedCornerShape(50), modifier = modifier) {
+        Row(Modifier.padding(start = 9.dp, end = 11.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (dot) {
+                Box(Modifier.size(6.dp).background(fg, CircleShape))
+                Spacer(Modifier.width(6.dp))
+            }
+            androidx.compose.animation.AnimatedContent(text, label = "pillText") { t ->
+                Text(t, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+            }
+        }
     }
 }
 
@@ -162,14 +187,15 @@ fun PriorityBadge(priority: Priority, modifier: Modifier = Modifier) {
     val (bg, fg) = if (priority == Priority.URGENT)
         MaterialTheme.colorScheme.error to MaterialTheme.colorScheme.onError
     else MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
-    Pill(priority.labelAr, bg, fg, modifier)
+    Pill(priority.labelAr, bg, fg, modifier, dot = false)
 }
 
 @Composable
 fun Avatar(name: String?, photoUrl: String?, size: Int = 40) {
     val initial = name?.trim()?.firstOrNull()?.uppercase() ?: "؟"
     Box(
-        Modifier.size(size.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
+        Modifier.size(size.dp).clip(CircleShape)
+            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.tertiaryContainer))),
         contentAlignment = Alignment.Center,
     ) {
         Text(initial, color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold)

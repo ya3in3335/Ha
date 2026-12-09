@@ -72,6 +72,36 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.sp
+import com.jeeb.app.ui.components.AnimatedCounter
+import com.jeeb.app.ui.components.AuroraBlobs
+import com.jeeb.app.ui.components.ConfettiBurst
+import com.jeeb.app.ui.components.ModernCard
+import com.jeeb.app.ui.components.ProgressRing
+import com.jeeb.app.ui.components.enterRise
+import com.jeeb.app.ui.screens.home.GradientFab
+import com.jeeb.app.ui.theme.Jeeb
+import com.jeeb.app.ui.theme.JeebAmber
+import com.jeeb.app.ui.theme.NumberStyle
 import com.jeeb.app.R
 import com.jeeb.app.domain.model.Item
 import com.jeeb.app.domain.model.ItemStatus
@@ -136,7 +166,22 @@ fun ListDetailsScreen(
     fun canEdit(i: Item) = me?.has(Permission.EDIT_ITEMS) == true || i.createdBy == myUid
     fun canDelete(i: Item) = me?.has(Permission.DELETE_ITEMS) == true || i.createdBy == myUid
     val creator = ui.members[list.createdBy]?.username
+    val listState = rememberLazyListState()
+    val fabExpanded by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
 
+    // 🎉 Celebrate the moment the last item is brought (not when opening an already-finished list).
+    var confetti by remember { mutableStateOf<Long?>(null) }
+    var wasIncomplete by remember { mutableStateOf<Boolean?>(null) }
+    val complete = ui.document.totalItems > 0 && ui.document.doneItems == ui.document.totalItems
+    LaunchedEffect(complete) {
+        if (complete && wasIncomplete == true) {
+            confetti = System.currentTimeMillis()
+            snackbar.showSnackbar(context.getString(R.string.list_complete_title))
+        }
+        wasIncomplete = !complete
+    }
+
+    Box(Modifier.fillMaxSize()) {
     Scaffold(
         topBar = {
             JeebTopBar(list.title, onBack = onBack, actions = {
@@ -170,29 +215,36 @@ fun ListDetailsScreen(
             })
         },
         floatingActionButton = {
-            if (canAdd) FloatingActionButton(onClick = { onAddItem(null) }) { Icon(Icons.Default.Add, stringResource(R.string.list_add_item)) }
+            if (canAdd) GradientFab(stringResource(R.string.list_add_item), fabExpanded) { onAddItem(null) }
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { p ->
-        LazyColumn(Modifier.padding(p), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            // ── document header ──
+        LazyColumn(Modifier.padding(p), state = listState, contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 110.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            // ── document header (gradient hero with progress ring) ──
             item {
-                Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                    Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(list.title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+                val x = Jeeb.extras
+                val shape = MaterialTheme.shapes.extraLarge
+                Box(Modifier.fillMaxWidth().enterRise(0).shadow(16.dp, shape, ambientColor = x.shadow, spotColor = x.shadow).clip(shape).background(x.heroGradient)) {
+                    AuroraBlobs(Modifier.matchParentSize())
+                    Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             ListStatusPill(list.status)
+                            Text(list.title, style = MaterialTheme.typography.headlineSmall, color = Color.White)
+                            list.requiredDate?.let {
+                                Text(stringResource(R.string.list_date, Fmt.date(it)) + "  ·  " + Fmt.dueLabel(it), color = Color.White.copy(alpha = .82f), style = MaterialTheme.typography.bodyMedium)
+                            }
+                            creator?.let { Text(stringResource(R.string.list_created_by, it), color = Color.White.copy(alpha = .82f), style = MaterialTheme.typography.bodyMedium) }
+                            if (list.description.isNotBlank()) Text(list.description, style = MaterialTheme.typography.bodyMedium, color = Color.White)
+                            if (list.archived) Text(stringResource(R.string.lists_archived), color = JeebAmber, style = MaterialTheme.typography.labelLarge)
                         }
-                        list.requiredDate?.let { Text(stringResource(R.string.list_date, Fmt.date(it)) + "  ·  " + Fmt.dueLabel(it), color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                        creator?.let { Text(stringResource(R.string.list_created_by, it), color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                        if (list.description.isNotBlank()) Text(list.description, style = MaterialTheme.typography.bodyMedium)
-                        if (list.archived) Text(stringResource(R.string.lists_archived), color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.labelLarge)
                         if (ui.document.totalItems > 0) {
-                            Spacer(Modifier.height(6.dp))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                LinearProgressIndicator(progress = { ui.document.progress }, Modifier.weight(1f).height(8.dp), trackColor = MaterialTheme.colorScheme.surfaceVariant)
-                                Spacer(Modifier.width(12.dp))
-                                Text(stringResource(R.string.list_progress, ui.document.doneItems, ui.document.totalItems), style = MaterialTheme.typography.labelLarge)
+                            Spacer(Modifier.width(12.dp))
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                ProgressRing(ui.document.progress, size = 96.dp, stroke = 9.dp, trackColor = Color.White.copy(alpha = .16f)) {
+                                    AnimatedCounter((ui.document.progress * 100).toInt(), NumberStyle.copy(fontSize = 22.sp), Color.White, suffix = "%")
+                                }
+                                Spacer(Modifier.height(6.dp))
+                                Text(stringResource(R.string.list_progress, ui.document.doneItems, ui.document.totalItems), style = MaterialTheme.typography.labelLarge, color = Color.White)
                             }
                         }
                     }
@@ -212,8 +264,9 @@ fun ListDetailsScreen(
             if (ui.document.sections.all { it.items.isEmpty() }) {
                 item { EmptyState(Icons.Outlined.Inventory2, stringResource(R.string.list_empty_items)) }
             }
-            items(ui.document.sections, key = { "s_" + it.branchId }) { section ->
+            itemsIndexed(ui.document.sections, key = { _, it -> "s_" + it.branchId }) { idx, section ->
                 SectionCard(
+                    modifier = Modifier.enterRise(2 + idx).animateItem(),
                     section = section,
                     canAdd = canAdd,
                     onAdd = { onAddItem(section.branchId.ifEmpty { null }) },
@@ -233,6 +286,9 @@ fun ListDetailsScreen(
                 }
             }
         }
+    }
+
+    ConfettiBurst(confetti)
     }
 
     // ── item actions sheet ──
@@ -329,16 +385,19 @@ private fun SectionCard(
     onItem: (Item) -> Unit,
     onQuickDone: (Item) -> Unit,
     canQuick: (Item) -> Boolean,
+    modifier: Modifier = Modifier,
 ) {
-    Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-        Column(Modifier.fillMaxWidth()) {
+    ModernCard(modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().animateContentSize()) {
             // "01 - فرع المشروبات"
             Row(
-                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primaryContainer).padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+                Modifier.fillMaxWidth()
+                    .background(Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primaryContainer.copy(alpha = .35f))))
+                    .padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(32.dp).background(MaterialTheme.colorScheme.primary, CircleShape), contentAlignment = Alignment.Center) {
-                    Text("%02d".format(java.util.Locale.US, section.number), color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelLarge)
+                Box(Modifier.size(34.dp).background(Jeeb.extras.accentGradient, RoundedCornerShape(11.dp)), contentAlignment = Alignment.Center) {
+                    Text("%02d".format(java.util.Locale.US, section.number), color = Color.White, style = MaterialTheme.typography.labelLarge)
                 }
                 Spacer(Modifier.width(12.dp))
                 Text(section.branchName, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.weight(1f))
@@ -379,11 +438,20 @@ private fun ItemRow(item: Item, onClick: () -> Unit, onQuickDone: () -> Unit, qu
     ) {
         IconButton(onClick = onQuickDone, enabled = quickEnabled) {
             val (_, fg) = itemStatusColors(item.status)
-            Icon(
-                if (item.status == ItemStatus.RECEIVED) Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
-                stringResource(R.string.item_mark_received),
-                tint = if (item.status == ItemStatus.RECEIVED) MaterialTheme.colorScheme.primary else fg,
-            )
+            val done = item.status == ItemStatus.RECEIVED
+            // The check "pops" in with a bouncy spring when an item is marked as brought.
+            AnimatedContent(
+                done,
+                transitionSpec = {
+                    (scaleIn(spring(dampingRatio = 0.45f, stiffness = 500f), initialScale = 0.3f) + fadeIn(tween(120)))
+                        .togetherWith(scaleOut(tween(120), targetScale = 0.6f) + fadeOut(tween(120)))
+                },
+                label = "check",
+            ) { isDone ->
+                if (isDone) Box(Modifier.size(26.dp).background(Jeeb.extras.accentGradient, CircleShape), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.Check, stringResource(R.string.item_mark_received), tint = Color.White, modifier = Modifier.size(17.dp))
+                } else Icon(Icons.Outlined.RadioButtonUnchecked, stringResource(R.string.item_mark_received), tint = fg)
+            }
         }
         Column(Modifier.weight(COL_NAME)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

@@ -263,4 +263,11 @@
     <string name="demo_strip">وضع العرض · بيانات تجريبية تُمسح عند إغلاق التطبيق</string>
     <string name="demo_sign_in">دخول تجريبي</string>
     <string name="demo_sign_in_note">وضع العرض: بيانات تجريبية للتجربة فقط، بدون حساب أو إنترنت. لا تُشارَك مع أحد وتُمسح عند إغلاق التطبيق.</string>
+    <string name="home_greeting">أهلاً، %1$s 👋</string>
+    <string name="home_subtitle">هذا ما يجب إحضاره لمحلك — تابعه لحظة بلحظة</string>
+    <string name="home_overall">تم إحضاره</string>
+    <string name="list_complete_title">اكتملت القائمة! 🎉</string>
+    <string name="login_chip_branches">✦ فروع منظمة</string>
+    <string name="login_chip_team">✦ فريق لحظي</string>
+    <string name="login_chip_offline">✦ بدون إنترنت</string>
 </resources>
