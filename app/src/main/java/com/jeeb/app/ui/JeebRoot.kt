@@ -34,6 +34,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.jeeb.app.R
 import com.jeeb.app.ui.components.SyncBanner
+import com.jeeb.app.ui.components.DemoStrip
+import com.jeeb.app.data.demo.DemoMode
 import com.jeeb.app.ui.navigation.Route
 import com.jeeb.app.ui.screens.activity.ActivityScreen
 import com.jeeb.app.ui.screens.auth.LoginScreen
@@ -208,6 +210,7 @@ private fun MainNav(vm: AppViewModel, gate: Gate.Main) {
                     SearchScreen(onBack = nav::popBackStack, onOpenList = { w, id -> nav.navigate(Route.ListDetails(w, id)) })
                 }
             }
+            if (DemoMode.enabled) DemoStrip()
         }
     }
 }

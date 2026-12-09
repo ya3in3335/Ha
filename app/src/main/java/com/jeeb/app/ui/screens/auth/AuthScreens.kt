@@ -65,6 +65,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.jeeb.app.R
+import com.jeeb.app.data.demo.DemoMode
 import com.jeeb.app.ui.screens.setup.AppLogo
 import com.jeeb.app.ui.theme.JeebGreen
 import kotlinx.coroutines.launch
@@ -89,6 +90,7 @@ fun LoginScreen(vm: LoginViewModel = hiltViewModel()) {
     val failedMsg = stringResource(R.string.sign_in_failed)
 
     fun signIn() {
+        if (DemoMode.enabled) return vm.onIdToken("demo") // no Firebase: enter the local demo
         val clientId = webClientId(context) ?: return vm.onError("$failedMsg: default_web_client_id")
         vm.onStart()
         scope.launch {
@@ -132,13 +134,13 @@ fun LoginScreen(vm: LoginViewModel = hiltViewModel()) {
             ) {
                 if (loading) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = JeebGreen)
                 else {
-                    GoogleG()
+                    if (!DemoMode.enabled) GoogleG()
                     Spacer(Modifier.width(12.dp))
-                    Text(stringResource(R.string.sign_in_google), fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(if (DemoMode.enabled) R.string.demo_sign_in else R.string.sign_in_google), fontWeight = FontWeight.SemiBold)
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Text(stringResource(R.string.sign_in_required), color = Color.White.copy(alpha = .7f), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(if (DemoMode.enabled) R.string.demo_sign_in_note else R.string.sign_in_required), textAlign = TextAlign.Center, color = Color.White.copy(alpha = .7f), style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(8.dp))
         }
     }

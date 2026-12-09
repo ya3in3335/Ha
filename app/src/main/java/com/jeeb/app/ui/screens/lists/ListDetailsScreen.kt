@@ -350,10 +350,11 @@ private fun SectionCard(
                 return@Column
             }
             // table header
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                Text(stringResource(R.string.list_col_item), Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(stringResource(R.string.list_col_qty), Modifier.width(88.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-                Text(stringResource(R.string.list_col_status), Modifier.width(96.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            // Same column weights as ItemRow, so the header lines up on every screen width.
+            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)) {
+                Text(stringResource(R.string.list_col_item), Modifier.weight(COL_NAME + 0.1f), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.list_col_qty), Modifier.weight(COL_QTY), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                Text(stringResource(R.string.list_col_status), Modifier.weight(COL_STATUS), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             section.items.forEachIndexed { idx, item ->
@@ -363,6 +364,11 @@ private fun SectionCard(
         }
     }
 }
+
+// Proportional table columns (item / quantity / status): no mid-word breaks on narrow phones or large fonts.
+private const val COL_NAME = 1.5f
+private const val COL_QTY = 1f
+private const val COL_STATUS = 1.1f
 
 @Composable
 private fun ItemRow(item: Item, onClick: () -> Unit, onQuickDone: () -> Unit, quickEnabled: Boolean) {
@@ -379,7 +385,7 @@ private fun ItemRow(item: Item, onClick: () -> Unit, onQuickDone: () -> Unit, qu
                 tint = if (item.status == ItemStatus.RECEIVED) MaterialTheme.colorScheme.primary else fg,
             )
         }
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(COL_NAME)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     item.name, style = MaterialTheme.typography.bodyLarge,
@@ -392,13 +398,13 @@ private fun ItemRow(item: Item, onClick: () -> Unit, onQuickDone: () -> Unit, qu
             PriorityBadge(item.priority)
             if (item.status == ItemStatus.PARTIAL) {
                 Text(
-                    "${Quantities.format(item.receivedQuantity)} / ${Quantities.format(item.quantity)} — " + stringResource(R.string.item_remaining, Quantities.format(item.remainingQuantity)),
+                    stringResource(R.string.item_partial_line, Quantities.format(item.receivedQuantity), Quantities.format(item.quantity), Quantities.format(item.remainingQuantity)),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary,
                 )
             }
         }
-        Text("${Quantities.format(item.quantity)} ${item.unit}", Modifier.width(88.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
-        Box(Modifier.width(96.dp), contentAlignment = Alignment.Center) { ItemStatusPill(item.status) }
+        Text("${Quantities.format(item.quantity)} ${item.unit}", Modifier.weight(COL_QTY).padding(horizontal = 2.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
+        Box(Modifier.weight(COL_STATUS), contentAlignment = Alignment.Center) { ItemStatusPill(item.status) }
     }
 }
 

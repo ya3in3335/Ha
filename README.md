@@ -84,7 +84,7 @@ git clone https://github.com/ya3in3335/Ha.git ~/Ha 2>/dev/null || git -C ~/Ha pu
    ./gradlew installDebug
    ```
 
-بدون `app/google-services.json` يُبنى التطبيق ويعرض شاشة توضح أن Firebase غير مُعدّ — لا بيانات وهمية.
+بدون `app/google-services.json` يعمل التطبيق في **وضع العرض**: دخول تجريبي وبيانات تجريبية محلية موسومة بوضوح على كل شاشة، وتُمسح عند إغلاق التطبيق. لتجربته مباشرة: [`demo/jeeb-demo.apk`](demo/jeeb-demo.apk).
 
 خصائص Gradle الاختيارية:
 

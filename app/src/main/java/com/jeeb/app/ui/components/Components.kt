@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.CloudSync
+import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -175,6 +176,19 @@ fun Avatar(name: String?, photoUrl: String?, size: Int = 40) {
         if (!photoUrl.isNullOrBlank()) {
             AsyncImage(model = photoUrl, contentDescription = null, modifier = Modifier.size(size.dp).clip(CircleShape))
         }
+    }
+}
+
+/** Shown in demo mode so sample data is never mistaken for real data. */
+@Composable
+fun DemoStrip() {
+    Row(
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.tertiaryContainer).padding(horizontal = 16.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Default.Science, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onTertiaryContainer)
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(R.string.demo_strip), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onTertiaryContainer)
     }
 }
 

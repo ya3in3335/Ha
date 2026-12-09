@@ -13,14 +13,12 @@ import com.jeeb.app.data.repository.InvitationRepositoryImpl
 import com.jeeb.app.ui.AppViewModel
 import com.jeeb.app.ui.Gate
 import com.jeeb.app.ui.JeebRoot
-import com.jeeb.app.ui.screens.setup.FirebaseNotConfiguredScreen
 import com.jeeb.app.ui.theme.JeebTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    private val firebaseReady by lazy { (application as JeebApplication).firebaseReady }
     private val appViewModel: AppViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,10 +26,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        if (!firebaseReady) {
-            setContent { JeebTheme { FirebaseNotConfiguredScreen() } }
-            return
-        }
+        // Without google-services.json the app runs in demo mode (local sample data, clearly labelled).
         splash.setKeepOnScreenCondition { appViewModel.gate.value == Gate.Loading }
         handleIntent(intent)
         setContent {
@@ -42,7 +37,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (firebaseReady) handleIntent(intent)
+        handleIntent(intent)
     }
 
     private fun handleIntent(intent: Intent?) {

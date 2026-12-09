@@ -152,6 +152,7 @@
     <string name="item_required">المطلوب: %1$s</string>
     <string name="item_received_qty">تم استلام: %1$s</string>
     <string name="item_remaining">المتبقي: %1$s</string>
+    <string name="item_partial_line">وصل %1$s من %2$s · الباقي %3$s</string>
     <string name="item_received_label">الكمية المستلمة</string>
     <string name="item_updated_by">آخر تحديث: @%1$s · %2$s</string>
     <string name="item_invalid_quantity">أدخل كمية صحيحة أكبر من صفر</string>
@@ -258,4 +259,8 @@
     <string name="sync_pending">%1$s تغييرات بانتظار المزامنة</string>
     <string name="sync_syncing">جارٍ المزامنة…</string>
     <string name="sync_pending_item">بانتظار المزامنة</string>
+    <!-- Demo mode (app built without Firebase) -->
+    <string name="demo_strip">وضع العرض · بيانات تجريبية تُمسح عند إغلاق التطبيق</string>
+    <string name="demo_sign_in">دخول تجريبي</string>
+    <string name="demo_sign_in_note">وضع العرض: بيانات تجريبية للتجربة فقط، بدون حساب أو إنترنت. لا تُشارَك مع أحد وتُمسح عند إغلاق التطبيق.</string>
 </resources>

@@ -27,7 +27,7 @@ import com.jeeb.app.domain.repository.ListRepository
 import com.jeeb.app.domain.repository.NotificationRepository
 import com.jeeb.app.domain.repository.SyncRepository
 import com.jeeb.app.domain.repository.WorkspaceRepository
-import dagger.Binds
+import com.jeeb.app.data.demo.*
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -37,6 +37,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import javax.inject.Qualifier
+import javax.inject.Provider
 import javax.inject.Singleton
 
 @Qualifier
@@ -80,16 +81,22 @@ object AppModule {
             .build()
 }
 
+/**
+ * Real (Firebase) repositories normally; local demo repositories when the app was built without
+ * google-services.json. Providers are lazy, so Firebase is never touched in demo mode.
+ */
 @Module
 @InstallIn(SingletonComponent::class)
-abstract class RepositoryModule {
-    @Binds abstract fun auth(impl: AuthRepositoryImpl): AuthRepository
-    @Binds abstract fun workspace(impl: WorkspaceRepositoryImpl): WorkspaceRepository
-    @Binds abstract fun invitations(impl: InvitationRepositoryImpl): InvitationRepository
-    @Binds abstract fun branches(impl: BranchRepositoryImpl): BranchRepository
-    @Binds abstract fun lists(impl: ListRepositoryImpl): ListRepository
-    @Binds abstract fun items(impl: ItemRepositoryImpl): ItemRepository
-    @Binds abstract fun activity(impl: ActivityRepositoryImpl): ActivityRepository
-    @Binds abstract fun notifications(impl: NotificationRepositoryImpl): NotificationRepository
-    @Binds abstract fun sync(impl: SyncRepositoryImpl): SyncRepository
+object RepositoryModule {
+    private inline fun <T> pick(real: Provider<out T>, demo: Provider<out T>): T = if (DemoMode.enabled) demo.get() else real.get()
+
+    @Provides @Singleton fun auth(r: Provider<AuthRepositoryImpl>, d: Provider<DemoAuthRepository>): AuthRepository = pick(r, d)
+    @Provides @Singleton fun workspace(r: Provider<WorkspaceRepositoryImpl>, d: Provider<DemoWorkspaceRepository>): WorkspaceRepository = pick(r, d)
+    @Provides @Singleton fun invitations(r: Provider<InvitationRepositoryImpl>, d: Provider<DemoInvitationRepository>): InvitationRepository = pick(r, d)
+    @Provides @Singleton fun branches(r: Provider<BranchRepositoryImpl>, d: Provider<DemoBranchRepository>): BranchRepository = pick(r, d)
+    @Provides @Singleton fun lists(r: Provider<ListRepositoryImpl>, d: Provider<DemoListRepository>): ListRepository = pick(r, d)
+    @Provides @Singleton fun items(r: Provider<ItemRepositoryImpl>, d: Provider<DemoItemRepository>): ItemRepository = pick(r, d)
+    @Provides @Singleton fun activity(r: Provider<ActivityRepositoryImpl>, d: Provider<DemoActivityRepository>): ActivityRepository = pick(r, d)
+    @Provides @Singleton fun notifications(r: Provider<NotificationRepositoryImpl>, d: Provider<DemoNotificationRepository>): NotificationRepository = pick(r, d)
+    @Provides @Singleton fun sync(r: Provider<SyncRepositoryImpl>, d: Provider<DemoSyncRepository>): SyncRepository = pick(r, d)
 }
