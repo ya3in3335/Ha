@@ -31,8 +31,9 @@ android {
         applicationId = "com.jeeb.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        // Releases built by scripts/cloudshell-release.sh pass these; the defaults are for local builds.
+        versionCode = (project.findProperty("jeeb.versionCode") as String?)?.toInt() ?: 2
+        versionName = (project.findProperty("jeeb.versionName") as String?) ?: "1.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
 

@@ -185,7 +185,19 @@ c_ok "SDK في $SDK_DIR"
 
 c_step "بناء APK الموقّع (5–10 دقائق في أول مرة)"
 MEM_MB=$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo); HEAP=$(( MEM_MB * 55 / 100 )); [ "$HEAP" -gt 4096 ] && HEAP=4096
+# Never build below the version already published (a re-run after releases must not downgrade).
+VERSION_CODE=$(grep -oP 'versionCode = .*\?: \K[0-9]+' "$REPO_DIR/app/build.gradle.kts")
+VERSION_NAME=$(grep -oP 'versionName = .*\?: "\K[^"]+' "$REPO_DIR/app/build.gradle.kts")
+LIVE_MANIFEST=$(curl -fsS "https://$PROJECT_ID.web.app/update.json?t=$(date +%s)" 2>/dev/null || true)
+LIVE_CODE=$(printf '%s' "$LIVE_MANIFEST" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{console.log(JSON.parse(s).versionCode||0)}catch(e){console.log(0)}})")
+KEEP_LIVE_MANIFEST=0
+if [ "${LIVE_CODE:-0}" -ge "$VERSION_CODE" ] 2>/dev/null && [ "${LIVE_CODE:-0}" -gt 0 ]; then
+  VERSION_CODE=$LIVE_CODE
+  VERSION_NAME=$(printf '%s' "$LIVE_MANIFEST" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).versionName))")
+  KEEP_LIVE_MANIFEST=1
+fi
 ( cd "$REPO_DIR" && ./gradlew --no-daemon --console=plain assembleRelease \
+    -Pjeeb.versionCode="$VERSION_CODE" -Pjeeb.versionName="$VERSION_NAME" \
     -Pjeeb.inviteHost="$PROJECT_ID.web.app" \
     -Pjeeb.updateManifestUrl="https://$PROJECT_ID.web.app/update.json" \
     -Dorg.gradle.jvmargs="-Xmx${HEAP}m -Dfile.encoding=UTF-8" -Pkotlin.compiler.execution.strategy=in-process )
@@ -193,9 +205,9 @@ APK="$REPO_DIR/app/build/outputs/apk/release/app-release.apk"
 [ -f "$APK" ] || die "فشل البناء"
 cp "$APK" "$HOME/jeeb.apk"; rm -f "$REPO_DIR/firebase/hosting/jeeb.apk"   # Spark hosting refuses .apk files
 # Forced-update manifest for this build: every installed copy older than this versionCode must update.
-VERSION_CODE=$(grep -oP 'versionCode = \K[0-9]+' "$REPO_DIR/app/build.gradle.kts")
-VERSION_NAME=$(grep -oP 'versionName = "\K[^"]+' "$REPO_DIR/app/build.gradle.kts")
+if [ "$KEEP_LIVE_MANIFEST" = 1 ]; then printf '%s\n' "$LIVE_MANIFEST" > "$REPO_DIR/firebase/hosting/update.json"; else
 node -e "require('fs').writeFileSync('$REPO_DIR/firebase/hosting/update.json', JSON.stringify({versionCode:$VERSION_CODE,versionName:'$VERSION_NAME',apkUrl:'https://github.com/ya3in3335/Ha/releases/latest/download/jeeb.apk',force:true,notes:[]},null,2)+'\n')"
+fi
 c_ok "APK: $(du -h "$APK" | cut -f1)"
 
 # ── 10. deploy backend ──────────────────────────────────────────────────────

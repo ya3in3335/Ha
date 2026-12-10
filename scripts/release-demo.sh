@@ -5,8 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 NAME="${1:?usage: release-demo.sh <versionName> [note ...]}"; shift
 GRADLE=app/build.gradle.kts
-CODE=$(( $(grep -oP 'versionCode = \K[0-9]+' "$GRADLE") + 1 ))
-sed -i -E "s/versionCode = [0-9]+/versionCode = $CODE/; s/versionName = \"[^\"]*\"/versionName = \"$NAME\"/" "$GRADLE"
+CODE=$(( $(grep -oP 'versionCode = .*\?: \K[0-9]+' "$GRADLE") + 1 ))
+sed -i -E "s/(versionCode = .*\?: )[0-9]+/\1$CODE/; s/(versionName = .*\?: )\"[^\"]*\"/\1\"$NAME\"/" "$GRADLE"
 ./gradlew --no-daemon assembleDebug
 cp app/build/outputs/apk/debug/app-debug.apk demo/jeeb-demo.apk
 BRANCH=$(git rev-parse --abbrev-ref HEAD)

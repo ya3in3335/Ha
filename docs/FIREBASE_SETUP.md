@@ -151,3 +151,14 @@ npx firebase emulators:exec --only firestore --project demo-jeeb "npm test"
 - [ ] القواعد والفهارس والدوال والاستضافة منشورة
 - [ ] `jeeb.inviteHost` مضبوط و`assetlinks.json` يحتوي البصمة الصحيحة
 - [ ] App Check مسجّل، ورمز debug مضاف لنسخ التطوير
+
+## نشر تحديث إجباري (بعد الإعداد)
+
+```bash
+cd ~/Ha && git pull -q && bash scripts/cloudshell-release.sh "ميزة جديدة" "إصلاح مشكلة"
+```
+
+يبني APK موقّعاً برقم إصدار أعلى، ويرفعه كإصدار GitHub (`releases/download/vN/jeeb.apk`) لأن خطة Spark
+تمنع ملفات apk على Firebase Hosting، ويتحقق أن رابط التحميل يعمل، ثم ينشر `update.json` على
+`https://<project>.web.app/update.json`. عندها تظهر شاشة التحديث الإجباري لكل نسخة أقدم.
+أول مرة فقط يطلب تسجيل الدخول إلى GitHub عبر https://github.com/login/device.
