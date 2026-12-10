@@ -156,6 +156,18 @@
     <string name="item_received_label">الكمية المستلمة</string>
     <string name="item_updated_by">آخر تحديث: @%1$s · %2$s</string>
     <string name="item_invalid_quantity">أدخل كمية صحيحة أكبر من صفر</string>
+    <string name="item_mode_bulk">قائمة كاملة</string>
+    <string name="item_mode_single">سلعة بسلعة</string>
+    <string name="item_bulk_hint">اكتب السلع سطراً بسطر. يظهر سطر جديد تلقائياً.</string>
+    <string name="item_bulk_row_name">السلعة %1$d</string>
+    <string name="item_bulk_qty">الكمية</string>
+    <string name="item_bulk_add_row">سطر جديد</string>
+    <string name="item_bulk_save">حفظ %1$d سلع</string>
+    <string name="item_bulk_save_empty">اكتب سلعة واحدة على الأقل</string>
+    <string name="item_bulk_remove_row">حذف السطر</string>
+    <string name="workspace_pick_title">اختر مساحة العمل</string>
+    <string name="workspace_pick_body">لديك أكثر من مساحة عمل. اختر واحدة للدخول.</string>
+    <string name="workspace_pick_other">أو أضف مساحة عمل أخرى</string>
     <string name="item_name_required">اسم السلعة مطلوب</string>
 
     <!-- branches -->

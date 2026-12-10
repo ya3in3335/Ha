@@ -84,7 +84,7 @@ import com.jeeb.app.ui.screens.team.InviteScreen
 import com.jeeb.app.ui.screens.team.TeamScreen
 import com.jeeb.app.ui.screens.workspace.CreateWorkspaceScreen
 import com.jeeb.app.ui.screens.workspace.JoinWorkspaceScreen
-import com.jeeb.app.ui.screens.workspace.OnboardingScreen
+import com.jeeb.app.ui.screens.workspace.WorkspaceGateScreen
 import kotlin.reflect.KClass
 
 @Composable
@@ -174,7 +174,7 @@ private fun MainNav(vm: AppViewModel, gate: Gate.Main) {
                 popExitTransition = { fadeOut(tween(160)) + slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(280)) { it / 7 } },
             ) {
                 composable<Route.Onboarding> {
-                    OnboardingScreen(gate.profile, onCreate = { nav.navigate(Route.CreateWorkspace) }, onJoin = { nav.navigate(Route.Join()) })
+                    WorkspaceGateScreen(gate.profile, onCreate = { nav.navigate(Route.CreateWorkspace) }, onJoin = { nav.navigate(Route.Join()) })
                 }
                 composable<Route.CreateWorkspace> { CreateWorkspaceScreen(onBack = nav::popBackStack, onCreated = { nav.navigateClearing(Route.Home) }) }
                 composable<Route.Join> { e ->

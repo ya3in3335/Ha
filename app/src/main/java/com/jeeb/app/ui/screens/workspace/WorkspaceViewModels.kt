@@ -1,7 +1,11 @@
 package com.jeeb.app.ui.screens.workspace
 
 import com.jeeb.app.data.repository.InvitationRepositoryImpl
+import androidx.lifecycle.viewModelScope
 import com.jeeb.app.domain.model.InvitePreview
+import com.jeeb.app.domain.model.Membership
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 import com.jeeb.app.domain.repository.InvitationRepository
 import com.jeeb.app.domain.repository.WorkspaceRepository
 import com.jeeb.app.ui.components.BaseViewModel
@@ -12,6 +16,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import javax.inject.Inject
+
+@HiltViewModel
+class WorkspacePickerViewModel @Inject constructor(private val repo: WorkspaceRepository) : BaseViewModel() {
+    val memberships: StateFlow<List<Membership>> =
+        repo.memberships.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    fun open(workspaceId: String) = launchSafely { repo.setActiveWorkspace(workspaceId) }
+}
 
 @HiltViewModel
 class CreateWorkspaceViewModel @Inject constructor(private val repo: WorkspaceRepository) : BaseViewModel() {

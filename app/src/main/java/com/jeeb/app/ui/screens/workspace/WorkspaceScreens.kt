@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jeeb.app.R
+import com.jeeb.app.domain.model.Membership
 import com.jeeb.app.domain.model.Permission
 import com.jeeb.app.domain.model.Role
 import com.jeeb.app.domain.model.UserProfile
@@ -48,8 +49,20 @@ import com.jeeb.app.ui.components.JeebTopBar
 import com.jeeb.app.ui.components.LoadingButton
 import com.jeeb.app.ui.screens.setup.AppLogo
 
+/**
+ * Shown when no workspace is open. With several workspaces the user picks one (the list comes
+ * first); creating or joining another one is always offered underneath. A single workspace is
+ * opened automatically by the sync layer, so this screen is not shown for it.
+ */
 @Composable
-fun OnboardingScreen(profile: UserProfile, onCreate: () -> Unit, onJoin: () -> Unit) {
+fun OnboardingScreen(
+    profile: UserProfile,
+    onCreate: () -> Unit,
+    onJoin: () -> Unit,
+    memberships: List<Membership> = emptyList(),
+    onPick: (String) -> Unit = {},
+) {
+    val picking = memberships.isNotEmpty()
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -57,11 +70,30 @@ fun OnboardingScreen(profile: UserProfile, onCreate: () -> Unit, onJoin: () -> U
         Spacer(Modifier.height(32.dp))
         AppLogo(72)
         Text(stringResource(R.string.workspace_welcome, profile.username.orEmpty()), style = MaterialTheme.typography.headlineSmall)
-        Text(stringResource(R.string.workspace_onboarding), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(8.dp))
+        if (picking) {
+            Text(stringResource(R.string.workspace_pick_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.workspace_pick_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+            memberships.forEach { m ->
+                ChoiceCard(Icons.Outlined.Storefront, m.workspaceName.ifBlank { "—" }, m.role.labelAr) { onPick(m.workspaceId) }
+            }
+            Text(
+                stringResource(R.string.workspace_pick_other), style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp),
+            )
+        } else {
+            Text(stringResource(R.string.workspace_onboarding), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(8.dp))
+        }
         ChoiceCard(Icons.Outlined.AddBusiness, stringResource(R.string.workspace_create), stringResource(R.string.workspace_create_hint), onCreate)
         ChoiceCard(Icons.Outlined.GroupAdd, stringResource(R.string.workspace_join), stringResource(R.string.join_paste), onJoin)
     }
+}
+
+/** Stateful wrapper used by navigation. */
+@Composable
+fun WorkspaceGateScreen(profile: UserProfile, onCreate: () -> Unit, onJoin: () -> Unit, vm: WorkspacePickerViewModel = hiltViewModel()) {
+    val memberships by vm.memberships.collectAsStateWithLifecycle()
+    OnboardingScreen(profile, onCreate, onJoin, memberships, vm::open)
 }
 
 @Composable

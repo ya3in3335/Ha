@@ -90,9 +90,8 @@ class WorkspaceSyncManager @Inject constructor(
         firestore.collection(FirestorePaths.memberships(uid)).snapshots("memberships").collect { snap ->
             db.membershipDao().replaceAll(uid, snap.documents.map { it.toMembership(uid) })
             val ids = snap.documents.map { it.id }
-            // Active workspace removed (e.g. member removed) → fall back to another one.
-            if (!snap.metadata.isFromCache && (activeWs == null || activeWs !in ids)) {
-                prefs.setActiveWorkspace(ids.firstOrNull())
+            if (!snap.metadata.isFromCache) {
+                WorkspaceAutoSelect.decide(activeWs, ids)?.let { prefs.setActiveWorkspace(it.workspaceId) }
             }
         }
     }
@@ -239,4 +238,20 @@ class WorkspaceSyncManager @Inject constructor(
     }.catch { Log.w(TAG, "listener[$tag] error", it) }
 
     companion object { private const val TAG = "WorkspaceSync" }
+}
+
+/**
+ * Which workspace to open once the server list of memberships is known:
+ * exactly one → open it directly; several → leave none selected so the picker shows;
+ * the active one is still valid → keep it. Null means "change nothing".
+ */
+object WorkspaceAutoSelect {
+    data class Choice(val workspaceId: String?)
+
+    fun decide(active: String?, ids: List<String>): Choice? = when {
+        active != null && active in ids -> null
+        ids.size == 1 -> Choice(ids.single())
+        active != null -> Choice(null) // removed from the active one: show the picker / onboarding
+        else -> null
+    }
 }

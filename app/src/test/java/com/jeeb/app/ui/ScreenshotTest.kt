@@ -1,5 +1,9 @@
 package com.jeeb.app.ui
 
+import com.jeeb.app.domain.model.Role
+
+import com.jeeb.app.domain.model.Membership
+
 import android.app.Application
 import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
@@ -110,7 +114,9 @@ class ScreenshotTest {
         ListDetailsScreen("ws", "L1", {}, {}, {}, {}, ListDetailsViewModel(FakeLists(), FakeItems(), FakeBranches(), FakeWorkspaces(), listState))
     }
     @Test fun itemEditor() = shot("08_add_item") {
-        ItemEditorScreen("ws", "L1", null, null, {}, ItemEditorViewModel(FakeItems(), FakeBranches(), FakeLists(), listState))
+        ItemEditorScreen("ws", "L1", null, null, {}, ItemEditorViewModel(FakeItems(), FakeBranches(), FakeLists(), listState).also { v ->
+            listOf("سكر" to "2", "زيت زيتون" to "3", "ماء معدني" to "12").forEach { (n, q) -> v.updateRow(v.ui.value.rows.last().key) { it.copy(name = n, quantity = q) } }
+        })
     }
     @Test fun branches() = shot("09_branches") { BranchesScreen(BranchesViewModel(FakeWorkspaces(), FakeBranches(), FakeItems())) }
     @Test fun team() = shot("10_team") { TeamScreen({}, {}, TeamViewModel(FakeWorkspaces())) }
@@ -122,6 +128,12 @@ class ScreenshotTest {
     private val profile = UserProfile("u1", "a@x.com", "أحمد", null, "ahmed_store", NotificationPrefs())
 
     @Test fun onboarding() = shot("13_onboarding") { OnboardingScreen(profile, {}, {}) }
+    @Test fun workspacePicker() = shot("24_workspace_picker") {
+        OnboardingScreen(profile, {}, {}, listOf(Membership("ws", "محل المواد الغذائية", Role.ADMIN), Membership("ws2", "فرع الحي الجديد", Role.MEMBER)))
+    }
+    @Test fun itemEditorSingle() = shot("25_add_item_single") {
+        ItemEditorScreen("ws", "L1", null, null, {}, ItemEditorViewModel(FakeItems(), FakeBranches(), FakeLists(), listState).also { it.setMode(com.jeeb.app.ui.screens.items.EntryMode.SINGLE) })
+    }
     @Test fun createWorkspace() = shot("14_create_workspace") { CreateWorkspaceScreen({}, {}, CreateWorkspaceViewModel(FakeWorkspaces()).also { it.name.value = "محل المواد الغذائية" }) }
     @Test fun listEditor() = shot("15_list_editor") { ListEditorScreen("ws", "L1", {}, {}, ListEditorViewModel(FakeLists(), FakeBranches())) }
     @Test fun notifications() = shot("16_notifications") { NotificationsScreen({}, { _, _ -> }, NotificationsViewModel(FakeNotifications())) }
