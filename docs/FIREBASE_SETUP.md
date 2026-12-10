@@ -3,8 +3,8 @@
 هذا الدليل يحوّل المستودع إلى تطبيق يعمل فعلياً على مشروع Firebase الخاص بك.
 بدون هذه الخطوات يُبنى التطبيق ويعمل، لكنه يعرض شاشة «Firebase غير مُعدّ» بدل تسجيل الدخول.
 
-> المتطلبات: Node.js 20، Firebase CLI (`npm i -g firebase-tools`)، JDK 17، Android SDK 35،
-> ومشروع Firebase على خطة **Blaze** (Cloud Functions تتطلبها).
+> المتطلبات: Node.js 20+، Firebase CLI (`npm i -g firebase-tools`)، JDK 17، Android SDK 35،
+> ومشروع Firebase على الخطة **المجانية Spark** — لا حاجة لحساب فوترة ولا لـ Cloud Functions.
 
 ## ⚡ الطريق السريع: أمر واحد في Google Cloud Shell
 
@@ -14,14 +14,14 @@
 git clone https://github.com/ya3in3335/Ha.git ~/Ha 2>/dev/null || git -C ~/Ha pull; bash ~/Ha/scripts/cloudshell-setup.sh
 ```
 
-السكربت `scripts/cloudshell-setup.sh` يُنشئ المشروع، ويربط الفوترة، ويفعّل الواجهات، ويُنشئ Firestore،
+السكربت `scripts/cloudshell-setup.sh` يُنشئ المشروع (أو يستعمل مشروعاً موجوداً)، ويفعّل الواجهات، ويُنشئ Firestore،
 ويولّد مفتاح توقيع، ويسجّل التطبيق وبصماته، وينشر كل شيء، ويبني APK موقّعاً وينشره على
 `https://<project>.web.app/jeeb.apk`. الخطوة اليدوية الوحيدة: تفعيل Google في صفحة تسجيل الدخول (السكربت ينتظرك).
 يمكن إعادة تشغيله بأمان، ويكمل من حيث توقف. لاستخدام مشروع موجود: `bash ~/Ha/scripts/cloudshell-setup.sh my-project-id`.
 
-> **App Check:** يضع السكربت `ENFORCE_APP_CHECK=false` في `firebase/functions/.env` لأن النسخ المثبتة من خارج
-> Google Play لا تجتاز Play Integrity. المصادقة وقواعد الأمان وكل فحوص الخادم تبقى مفعّلة.
-> بعد النشر على Google Play احذف هذا السطر وأعد نشر الدوال.
+> **بدون Cloud Functions:** كل العمليات (اسم المستخدم، مساحات العمل، الدعوات، الأعضاء، سجل النشاط، الإشعارات)
+> يقوم بها التطبيق مباشرة، وقواعد الأمان في `firebase/firestore.rules` تتحقق من كل جزء. الإشعارات تظهر
+> عندما يكون التطبيق مفتوحاً (لا يوجد خادم لإرسال إشعارات push والتطبيق مغلق).
 
 ---
 
@@ -55,21 +55,18 @@ git clone https://github.com/ya3in3335/Ha.git ~/Ha 2>/dev/null || git -C ~/Ha pu
 
 **Firestore Database → Create database** (Production mode). المنطقة المقترحة: `eur3` أو قريبة من `europe-west1`.
 
-## 4. نشر القواعد والفهارس والدوال والاستضافة
+## 4. نشر القواعد والفهارس والاستضافة
 
 ```bash
 cd firebase
 cp .firebaserc.example .firebaserc        # ثم ضع معرّف مشروعك بدل YOUR_FIREBASE_PROJECT_ID
 firebase login
-(cd functions && npm ci)
 firebase deploy --only firestore:rules,firestore:indexes
-firebase deploy --only functions          # المنطقة: europe-west1
 firebase deploy --only hosting            # صفحة الدعوات + assetlinks.json
 ```
 
 > بناء الفهارس (خصوصاً فهرس collection group لـ `items`) قد يستغرق دقائق؛ قبل اكتماله تفشل الاستعلامات المعنية.
 
-إن غيّرت منطقة الدوال فعدّل أيضاً `FUNCTIONS_REGION` في `app/src/main/java/com/jeeb/app/di/AppModule.kt`.
 
 ## 5. روابط الدعوة (App Links)
 
@@ -125,8 +122,7 @@ keyPassword=...
 
 ```bash
 cd firebase
-(cd functions && npm ci && npm run build)
-firebase emulators:start --project demo-jeeb
+firebase emulators:start --only auth,firestore,hosting --project demo-jeeb
 ```
 
 ثم ابنِ التطبيق موجهاً إلى المحاكيات (العنوان `10.0.2.2` من محاكي Android):
@@ -143,12 +139,6 @@ firebase emulators:start --project demo-jeeb
 ```bash
 cd firebase/tests && npm ci
 npx firebase emulators:exec --only firestore --project demo-jeeb "npm test"
-```
-
-### اختبارات الدوال
-
-```bash
-cd firebase/functions && npm test
 ```
 
 ---

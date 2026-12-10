@@ -3,14 +3,16 @@ import { readFileSync } from "node:fs";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import {
   doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp, Timestamp,
-  collectionGroup, query, where, getDocs, collection, increment,
+  collectionGroup, query, where, getDocs, collection, increment, writeBatch,
 } from "firebase/firestore";
 
 const WS = "ws1";
 const OTHER_WS = "ws2";
 let env;
 
-const ADMIN = "adminUid", MEMBER = "memberUid", VIEWER = "viewerUid", STRANGER = "strangerUid";
+const ADMIN = "adminUid", MEMBER = "memberUid", VIEWER = "viewerUid", STRANGER = "strangerUid", NEWBIE = "newbieUid";
+const HASH = "a".repeat(64), HASH2 = "b".repeat(64);
+const allTrue = { createLists: true, editLists: true, addItems: true, editItems: true, deleteItems: true, updateStatus: true, manageBranches: true, viewActivity: true };
 
 const memberPerms = {
   createLists: true, editLists: false, addItems: true, editItems: false,
@@ -19,6 +21,24 @@ const memberPerms = {
 const viewerPerms = Object.fromEntries(Object.keys(memberPerms).map((k) => [k, false]));
 
 const db = (uid) => (uid ? env.authenticatedContext(uid, { email: `${uid}@x.com` }) : env.unauthenticatedContext()).firestore();
+
+function invite(ts, extra = {}) {
+  return {
+    workspaceId: WS, workspaceName: "محل المواد الغذائية", tokenHint: "abcd", role: "member", permissions: memberPerms,
+    createdBy: ADMIN, createdByUsername: "ahmed_store", createdAt: ts, expiresAt: null, maxUses: 2, usedCount: 0,
+    status: "active", ...extra,
+  };
+}
+function activity(uid, username, extra = {}) {
+  return {
+    actorUid: uid, actorUsername: username, action: "list_created", entityType: "list", entityId: "L1",
+    entityName: "x", listId: "L1", previousData: null, newData: null, createdAt: serverTimestamp(), ...extra,
+  };
+}
+const joinMember = (uid, username, inviteId = HASH, extra = {}) => ({
+  uid, username, displayName: username, photoURL: null, role: "member", permissions: memberPerms,
+  joinedAt: serverTimestamp(), invitedBy: ADMIN, status: "active", inviteId, ...extra,
+});
 
 function newList(uid, extra = {}) {
   return {
@@ -59,9 +79,13 @@ beforeEach(async () => {
     await setDoc(doc(f, `workspaces/${WS}/lists/L1`), { ...newList(ADMIN), createdAt: ts, updatedAt: ts });
     await setDoc(doc(f, `workspaces/${WS}/lists/L1/items/I1`), { ...newItem(ADMIN), createdAt: ts, updatedAt: ts });
     await setDoc(doc(f, `workspaces/${WS}/activity/A1`), { action: "list_created", actorUid: ADMIN, createdAt: ts });
-    await setDoc(doc(f, `workspaces/${WS}/invitations/inv1`), { tokenHash: "x", status: "active" });
+    await setDoc(doc(f, `invites/${HASH}`), invite(ts));
+    await setDoc(doc(f, `invites/${HASH2}`), { ...invite(ts), workspaceId: OTHER_WS, createdBy: STRANGER });
     await setDoc(doc(f, `usernames/ahmed_store`), { uid: ADMIN });
     await setDoc(doc(f, `users/${ADMIN}`), { uid: ADMIN, username: "ahmed_store", usernameNormalized: "ahmed_store" });
+    await setDoc(doc(f, `users/${MEMBER}`), { uid: MEMBER, username: "karim_01", usernameNormalized: "karim_01" });
+    await setDoc(doc(f, `users/${STRANGER}`), { uid: STRANGER, username: "nadia", usernameNormalized: "nadia" });
+    await setDoc(doc(f, `users/${NEWBIE}`), { uid: NEWBIE });
   });
 });
 
@@ -87,47 +111,147 @@ describe("authentication & isolation", () => {
   });
 });
 
-describe("server-owned data cannot be forged", () => {
-  it("nobody can write members/roles directly", async () => {
-    await assertFails(setDoc(doc(db(STRANGER), `workspaces/${WS}/members/${STRANGER}`), { uid: STRANGER, role: "admin", status: "active", permissions: {} }));
-    await assertFails(updateDoc(doc(db(MEMBER), `workspaces/${WS}/members/${MEMBER}`), { role: "admin" }));
-    await assertFails(updateDoc(doc(db(ADMIN), `workspaces/${WS}/members/${MEMBER}`), { role: "admin" }));
-    await assertFails(deleteDoc(doc(db(ADMIN), `workspaces/${WS}/members/${ADMIN}`)));
+describe("usernames (client batch, first writer wins)", () => {
+  const claim = (uid, name, display = name) => {
+    const f = db(uid); const b = writeBatch(f);
+    b.set(doc(f, `usernames/${name}`), { uid, username: display, createdAt: serverTimestamp() });
+    b.set(doc(f, `users/${uid}`), { uid, username: display, usernameNormalized: name }, { merge: true });
+    return b.commit();
+  };
+  it("a user without a username can claim a free one", async () => {
+    await assertSucceeds(claim(NEWBIE, "yacin_shop", "Yacin_Shop"));
   });
-  it("workspace docs, invitations, activity are read-only to clients", async () => {
-    await assertFails(updateDoc(doc(db(ADMIN), `workspaces/${WS}`), { name: "x" }));
-    await assertFails(setDoc(doc(db(ADMIN), `workspaces/${WS}/invitations/x`), { status: "active" }));
-    await assertFails(setDoc(doc(db(ADMIN), `workspaces/${WS}/activity/x`), { action: "fake" }));
+  it("taken, reserved, invalid or second usernames are rejected", async () => {
+    await assertFails(claim(NEWBIE, "ahmed_store"));
+    await assertFails(claim(NEWBIE, "admin"));
+    await assertFails(claim(NEWBIE, "admin_x"));
+    await assertFails(claim(NEWBIE, "a__b"));
+    await assertFails(claim(NEWBIE, "9lives"));
+    await assertFails(claim(NEWBIE, "ab"));
+    await assertFails(claim(ADMIN, "second_name"));
+  });
+  it("cannot reserve a name for someone else, or set username without reserving", async () => {
+    await assertFails(setDoc(doc(db(NEWBIE), `usernames/free_name`), { uid: ADMIN, username: "free_name", createdAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db(NEWBIE), `users/${NEWBIE}`), { username: "ghost", usernameNormalized: "ghost" }));
+    await assertFails(setDoc(doc(db(NEWBIE), `usernames/lonely`), { uid: NEWBIE, username: "lonely", createdAt: serverTimestamp() }));
+    await assertFails(deleteDoc(doc(db(ADMIN), `usernames/ahmed_store`)));
+  });
+});
+
+describe("workspaces", () => {
+  const create = (uid, username, ws = "wsNew", name = "مخبزة الحي") => {
+    const f = db(uid); const b = writeBatch(f);
+    b.set(doc(f, `workspaces/${ws}`), { name, ownerUid: uid, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    b.set(doc(f, `workspaces/${ws}/members/${uid}`), { uid, username, displayName: username, photoURL: null, role: "admin", permissions: allTrue, joinedAt: serverTimestamp(), invitedBy: null, status: "active" });
+    b.set(doc(f, `users/${uid}/memberships/${ws}`), { workspaceId: ws, workspaceName: name, role: "admin", joinedAt: serverTimestamp() });
+    b.set(doc(f, `workspaces/${ws}/activity/a1`), activity(uid, username, { action: "workspace_created", entityType: "workspace", entityId: ws, listId: null }));
+    return b.commit();
+  };
+  it("a user with a username creates a workspace and becomes its admin", async () => {
+    await assertSucceeds(create(MEMBER, "karim_01"));
+    await assertSucceeds(getDoc(doc(db(MEMBER), `workspaces/wsNew`)));
+  });
+  it("no username, bad name, or someone else's existing workspace → rejected", async () => {
+    await assertFails(create(NEWBIE, "nobody"));
+    await assertFails(create(MEMBER, "karim_01", "wsNew", "x"));
+    await assertFails(create(MEMBER, "karim_01", WS));
+  });
+  it("cannot make yourself admin of an existing workspace", async () => {
+    await assertFails(setDoc(doc(db(STRANGER), `workspaces/${WS}/members/${STRANGER}`), { uid: STRANGER, username: "nadia", role: "admin", status: "active", permissions: allTrue, joinedAt: serverTimestamp(), invitedBy: null }));
+    await assertFails(updateDoc(doc(db(MEMBER), `workspaces/${WS}/members/${MEMBER}`), { role: "admin" }));
+  });
+  it("only admins rename", async () => {
+    await assertSucceeds(updateDoc(doc(db(ADMIN), `workspaces/${WS}`), { name: "محل جديد", updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db(MEMBER), `workspaces/${WS}`), { name: "محل جديد", updatedAt: serverTimestamp() }));
+  });
+});
+
+describe("members", () => {
+  it("admin changes roles/permissions but never demotes the owner", async () => {
+    await assertSucceeds(updateDoc(doc(db(ADMIN), `workspaces/${WS}/members/${MEMBER}`), { role: "admin", permissions: allTrue }));
+    await assertFails(updateDoc(doc(db(ADMIN), `workspaces/${WS}/members/${ADMIN}`), { role: "member" }));
+    await assertFails(updateDoc(doc(db(ADMIN), `workspaces/${WS}/members/${MEMBER}`), { role: "god" }));
+    await assertFails(updateDoc(doc(db(ADMIN), `workspaces/${WS}/members/${MEMBER}`), { permissions: { hack: true } }));
+  });
+  it("admin removes members; owner can be neither removed nor leave; members may leave", async () => {
+    await assertSucceeds(deleteDoc(doc(db(ADMIN), `workspaces/${WS}/members/${VIEWER}`)));
+    await assertFails(deleteDoc(doc(db(ADMIN), `workspaces/${WS}/members/${ADMIN}`)));
+    await assertFails(deleteDoc(doc(db(MEMBER), `workspaces/${WS}/members/${ADMIN}`)));
+    await assertSucceeds(deleteDoc(doc(db(MEMBER), `workspaces/${WS}/members/${MEMBER}`)));
+  });
+});
+
+describe("invitations", () => {
+  const join = (uid, username, inviteId = HASH, usedAfter = 1, status = "active", memberExtra = {}) => {
+    const f = db(uid); const b = writeBatch(f);
+    b.set(doc(f, `workspaces/${WS}/members/${uid}`), joinMember(uid, username, inviteId, memberExtra));
+    b.update(doc(f, `invites/${inviteId}`), { usedCount: usedAfter, status, lastUsedAt: serverTimestamp() });
+    b.set(doc(f, `users/${uid}/memberships/${WS}`), { workspaceId: WS, workspaceName: "محل المواد الغذائية", role: "member", joinedAt: serverTimestamp() });
+    b.set(doc(f, `workspaces/${WS}/activity/join_${uid}`), activity(uid, username, { action: "invite_accepted", entityType: "member", entityId: uid, listId: null }));
+    return b.commit();
+  };
+  it("anyone signed in can read an invite by its hash, but only admins can list", async () => {
+    await assertSucceeds(getDoc(doc(db(STRANGER), `invites/${HASH}`)));
+    await assertSucceeds(getDocs(query(collection(db(ADMIN), "invites"), where("workspaceId", "==", WS))));
+    await assertFails(getDocs(query(collection(db(MEMBER), "invites"), where("workspaceId", "==", WS))));
+    await assertFails(getDocs(collection(db(STRANGER), "invites")));
+  });
+  it("a valid invite lets a user join with exactly the invited role", async () => {
+    await assertSucceeds(join(STRANGER, "nadia"));
+    await assertSucceeds(getDoc(doc(db(STRANGER), `workspaces/${WS}/lists/L1`)));
+  });
+  it("cannot escalate the role, skip the use counter, or reuse a joined member doc", async () => {
+    await assertFails(join(STRANGER, "nadia", HASH, 1, "active", { role: "admin", permissions: allTrue }));
+    await assertFails(join(STRANGER, "nadia", HASH, 0));
+    await assertFails(join(STRANGER, "nadia", HASH2));
+    await assertFails(setDoc(doc(db(STRANGER), `workspaces/${WS}/members/${STRANGER}`), joinMember(STRANGER, "nadia")));
+  });
+  it("exhausted, revoked and expired invites are refused", async () => {
+    await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), `invites/${HASH}`), { usedCount: 2, status: "exhausted" }));
+    await assertFails(join(STRANGER, "nadia", HASH, 3));
+    await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), `invites/${HASH}`), { usedCount: 0, status: "revoked" }));
+    await assertFails(join(STRANGER, "nadia"));
+    await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), `invites/${HASH}`), { status: "active", expiresAt: Timestamp.fromMillis(Date.now() - 1000) }));
+    await assertFails(join(STRANGER, "nadia"));
+  });
+  it("the last use marks the invite exhausted", async () => {
+    await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), `invites/${HASH}`), { usedCount: 1 }));
+    await assertFails(join(STRANGER, "nadia", HASH, 2, "active"));
+    await assertSucceeds(join(STRANGER, "nadia", HASH, 2, "exhausted"));
+  });
+  it("only admins create (as themselves) and revoke invites", async () => {
+    const inv = { ...invite(serverTimestamp()), createdAt: serverTimestamp() };
+    await assertSucceeds(setDoc(doc(db(ADMIN), `invites/${"c".repeat(64)}`), inv));
+    await assertFails(setDoc(doc(db(MEMBER), `invites/${"d".repeat(64)}`), { ...inv, createdBy: MEMBER, createdByUsername: "karim_01" }));
+    await assertFails(setDoc(doc(db(ADMIN), `invites/${"e".repeat(64)}`), { ...inv, role: "admin", usedCount: 5 }));
+    await assertFails(setDoc(doc(db(ADMIN), `invites/short`), inv));
+    await assertFails(updateDoc(doc(db(MEMBER), `invites/${HASH}`), { status: "revoked", revokedBy: MEMBER, revokedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(db(ADMIN), `invites/${HASH}`), { status: "revoked", revokedBy: ADMIN, revokedAt: serverTimestamp() }));
+  });
+});
+
+describe("activity log", () => {
+  it("members append entries as themselves only; never edit or delete", async () => {
+    await assertSucceeds(setDoc(doc(db(MEMBER), `workspaces/${WS}/activity/x1`), activity(MEMBER, "karim_01")));
+    await assertFails(setDoc(doc(db(MEMBER), `workspaces/${WS}/activity/x2`), activity(ADMIN, "ahmed_store")));
+    await assertFails(setDoc(doc(db(MEMBER), `workspaces/${WS}/activity/x3`), activity(MEMBER, "ahmed_store")));
+    await assertFails(setDoc(doc(db(STRANGER), `workspaces/${WS}/activity/x4`), activity(STRANGER, "nadia")));
     await assertFails(updateDoc(doc(db(ADMIN), `workspaces/${WS}/activity/A1`), { action: "fake" }));
     await assertFails(deleteDoc(doc(db(ADMIN), `workspaces/${WS}/activity/A1`)));
-  });
-  it("invitations readable by admins only", async () => {
-    await assertSucceeds(getDoc(doc(db(ADMIN), `workspaces/${WS}/invitations/inv1`)));
-    await assertFails(getDoc(doc(db(MEMBER), `workspaces/${WS}/invitations/inv1`)));
   });
   it("activity readable by admins (and viewActivity members)", async () => {
     await assertSucceeds(getDoc(doc(db(ADMIN), `workspaces/${WS}/activity/A1`)));
     await assertFails(getDoc(doc(db(MEMBER), `workspaces/${WS}/activity/A1`)));
   });
-  it("usernames cannot be written by clients", async () => {
-    await assertSucceeds(getDoc(doc(db(MEMBER), `usernames/ahmed_store`)));
-    await assertFails(setDoc(doc(db(MEMBER), `usernames/new_name`), { uid: MEMBER }));
-    await assertFails(deleteDoc(doc(db(ADMIN), `usernames/ahmed_store`)));
-  });
 });
 
-describe("users", () => {
-  it("user can create own profile without username", async () => {
-    await assertSucceeds(setDoc(doc(db(MEMBER), `users/${MEMBER}`), { uid: MEMBER, email: `${MEMBER}@x.com`, displayName: "M", createdAt: serverTimestamp() }));
-  });
-  it("user cannot self-assign a username or create others' profiles", async () => {
-    await assertFails(setDoc(doc(db(MEMBER), `users/${MEMBER}`), { uid: MEMBER, username: "boss" }));
-    await assertFails(setDoc(doc(db(MEMBER), `users/${VIEWER}`), { uid: VIEWER }));
-    await assertFails(updateDoc(doc(db(ADMIN), `users/${ADMIN}`), { username: "other" }));
-    await assertSucceeds(updateDoc(doc(db(ADMIN), `users/${ADMIN}`), { displayName: "أحمد" }));
-  });
-  it("profiles are private", async () => {
-    await assertFails(getDoc(doc(db(MEMBER), `users/${ADMIN}`)));
+describe("memberships cache", () => {
+  it("own entries only for workspaces you belong to; admins may sync names", async () => {
+    await assertFails(setDoc(doc(db(STRANGER), `users/${STRANGER}/memberships/${WS}`), { workspaceId: WS, workspaceName: "x", role: "admin", joinedAt: serverTimestamp() }));
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), `users/${MEMBER}/memberships/${WS}`), { workspaceId: WS, workspaceName: "محل", role: "member" }));
+    await assertSucceeds(updateDoc(doc(db(ADMIN), `users/${MEMBER}/memberships/${WS}`), { workspaceName: "محل جديد" }));
+    await assertFails(updateDoc(doc(db(MEMBER), `users/${MEMBER}/memberships/${WS}`), { role: "admin" }));
+    await assertFails(getDoc(doc(db(ADMIN), `users/${MEMBER}/memberships/${WS}`)));
   });
 });
 
@@ -210,7 +334,38 @@ describe("notifications & tokens", () => {
     await assertSucceeds(setDoc(doc(db(MEMBER), `users/${MEMBER}/fcmTokens/${t}`), { token: t, platform: "android", updatedAt: serverTimestamp() }));
     await assertFails(setDoc(doc(db(MEMBER), `users/${ADMIN}/fcmTokens/${t}`), { token: t, platform: "android", updatedAt: serverTimestamp() }));
   });
-  it("users cannot create notifications", async () => {
-    await assertFails(setDoc(doc(db(MEMBER), `users/${MEMBER}/notifications/n1`), { title: "x" }));
+  it("members notify other members of their workspace; nobody forges or self-notifies", async () => {
+    const n = (sender, extra = {}) => ({ type: "itemAdded", title: "سلعة جديدة", body: "x", workspaceId: WS, listId: "L1", read: false, createdAt: serverTimestamp(), senderUid: sender, ...extra });
+    await assertSucceeds(setDoc(doc(db(MEMBER), `users/${ADMIN}/notifications/n1`), n(MEMBER)));
+    await assertFails(setDoc(doc(db(STRANGER), `users/${ADMIN}/notifications/n2`), n(STRANGER)));
+    await assertFails(setDoc(doc(db(MEMBER), `users/${ADMIN}/notifications/n3`), n(ADMIN)));
+    await assertFails(setDoc(doc(db(MEMBER), `users/${MEMBER}/notifications/n4`), n(MEMBER)));
+    await assertFails(setDoc(doc(db(MEMBER), `users/${ADMIN}/notifications/n5`), n(MEMBER, { type: "phishing" })));
+  });
+  it("a batch notifying 15 members stays within the rules' document-access limit", async () => {
+    const f = db(MEMBER); const b = writeBatch(f);
+    for (let i = 0; i < 15; i++) b.set(doc(f, `users/u${i}/notifications/n${i}`), { type: "itemAdded", title: "t", body: "b", workspaceId: WS, listId: "L1", read: false, createdAt: serverTimestamp(), senderUid: MEMBER });
+    b.set(doc(f, `workspaces/${WS}/activity/batch`), activity(MEMBER, "karim_01"));
+    await assertSucceeds(b.commit());
+  });
+});
+
+describe("list cascades (done by clients without Cloud Functions)", () => {
+  it("list owner deletes all items then the list, in batches", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const f = ctx.firestore(); const ts = Timestamp.now();
+      await setDoc(doc(f, `workspaces/${WS}/lists/L7`), { ...newList(MEMBER), createdAt: ts, updatedAt: ts });
+      for (let i = 0; i < 20; i++) await setDoc(doc(f, `workspaces/${WS}/lists/L7/items/i${i}`), { ...newItem(ADMIN), listId: "L7", createdAt: ts, updatedAt: ts });
+    });
+    const f = db(MEMBER); const b = writeBatch(f);
+    for (let i = 0; i < 20; i++) b.delete(doc(f, `workspaces/${WS}/lists/L7/items/i${i}`));
+    await assertSucceeds(b.commit());
+    await assertSucceeds(deleteDoc(doc(f, `workspaces/${WS}/lists/L7`)));
+  });
+  it("archive flag follows the list, and only by someone allowed to archive", async () => {
+    await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), `workspaces/${WS}/lists/L1`), { archived: true }));
+    await assertFails(updateDoc(doc(db(MEMBER), `workspaces/${WS}/lists/L1/items/I1`), { listArchived: true }));
+    await assertSucceeds(updateDoc(doc(db(ADMIN), `workspaces/${WS}/lists/L1/items/I1`), { listArchived: true }));
+    await assertFails(updateDoc(doc(db(ADMIN), `workspaces/${WS}/lists/L1/items/I1`), { listArchived: false }));
   });
 });

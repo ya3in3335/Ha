@@ -2,8 +2,8 @@
 # ─────────────────────────────────────────────────────────────────────────────
 #  Jeeb App — one-shot setup for Google Cloud Shell (https://shell.cloud.google.com)
 #
-#  Creates/uses a Firebase project, links billing (Blaze), enables APIs, creates Firestore,
-#  registers the Android app + signing key, deploys rules/indexes/functions/hosting,
+#  Creates/uses a Firebase project, enables APIs, creates Firestore, registers the Android app +
+#  signing key, deploys rules/indexes/hosting (free Spark plan: no billing, no Cloud Functions),
 #  installs the Android SDK, builds a signed release APK and publishes it at
 #  https://<project>.web.app/jeeb.apk so you can install it straight from your phone.
 #
@@ -17,7 +17,7 @@ trap 'printf "\n\033[1;31m✘ توقف السكربت عند السطر %s (ال
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 KEYS_DIR="$HOME/jeeb-keys"          # keystore + chosen project id live here (back this folder up!)
 PACKAGE="com.jeeb.app"
-FIRESTORE_LOCATION="eur3"           # functions run in europe-west1
+FIRESTORE_LOCATION="eur3"
 SDK_DIR="${ANDROID_HOME:-$HOME/android-sdk}"
 
 c_ok()   { printf '\033[1;32m✔ %s\033[0m\n' "$*"; }
@@ -88,39 +88,31 @@ fi
 gcloud config set project "$PROJECT_ID" >/dev/null 2>&1
 c_ok "المشروع جاهز"
 
-# ── 3. billing (Blaze — Cloud Functions requires it) ────────────────────────
-c_step "ربط الفوترة (خطة Blaze مطلوبة للدوال السحابية؛ الاستخدام الصغير يبقى غالباً ضمن الحصة المجانية)"
-if [ "$(gcloud billing projects describe "$PROJECT_ID" --format='value(billingEnabled)' 2>/dev/null)" != "True" ]; then
-  find_billing() { gcloud billing accounts list --filter='open=true' --format='value(name)' 2>/dev/null | sed -n 1p || true; }
-  BILLING=$(find_billing)
-  if [ -z "$BILLING" ]; then
-    echo
-    echo "  ┌────────────────────────────────────────────────────────────────────────────┐"
-    echo "  │ لا يوجد حساب فوترة. افتح الرابط التالي وأنشئ حساباً (بطاقة Visa أو Mastercard).     │"
-    echo "  │ Google تعطي رصيداً تجريبياً، والاستخدام الصغير يبقى غالباً مجانياً ضمن الحصة المجانية. │"
-    echo "  └────────────────────────────────────────────────────────────────────────────┘"
-    echo "  https://console.cloud.google.com/billing/create"
-    echo
-    echo "  السكربت ينتظر ويتحقق تلقائياً كل 20 ثانية… (لا تغلق هذه النافذة)"
-    until [ -n "$BILLING" ]; do sleep 20; printf '.'; BILLING=$(find_billing); done; echo
-  fi
-  gcloud billing projects link "$PROJECT_ID" --billing-account="${BILLING##*/}" >/dev/null
-fi
-c_ok "الفوترة مفعّلة"
+# ── 3. plan ─────────────────────────────────────────────────────────────────
+# Everything runs on the free Spark plan: Auth + Firestore + Hosting, no Cloud Functions → no billing needed.
+c_ok "الخطة المجانية (Spark) — لا حاجة لحساب فوترة"
 
 # ── 4. APIs ─────────────────────────────────────────────────────────────────
 c_step "تفعيل واجهات Google Cloud (قد يستغرق دقيقة)"
 gcloud services enable --project "$PROJECT_ID" \
-  firestore.googleapis.com cloudfunctions.googleapis.com cloudbuild.googleapis.com \
-  artifactregistry.googleapis.com run.googleapis.com eventarc.googleapis.com pubsub.googleapis.com \
-  fcm.googleapis.com identitytoolkit.googleapis.com firebaseappcheck.googleapis.com \
-  firebasehosting.googleapis.com storage.googleapis.com >/dev/null
+  firestore.googleapis.com identitytoolkit.googleapis.com firebasehosting.googleapis.com \
+  fcm.googleapis.com firebaseappcheck.googleapis.com >/dev/null
 c_ok "الواجهات مفعّلة"
 
 # ── 5. Firestore ────────────────────────────────────────────────────────────
 c_step "قاعدة بيانات Firestore"
-if ! gcloud firestore databases describe --database='(default)' --project "$PROJECT_ID" >/dev/null 2>&1; then
-  gcloud firestore databases create --location="$FIRESTORE_LOCATION" --project "$PROJECT_ID" >/dev/null
+db_exists() { gcloud firestore databases describe --database='(default)' --project "$PROJECT_ID" >/dev/null 2>&1; }
+if ! db_exists; then
+  gcloud firestore databases create --location="$FIRESTORE_LOCATION" --project "$PROJECT_ID" >/dev/null 2>&1 \
+    || firebase firestore:databases:create "(default)" --location "$FIRESTORE_LOCATION" --project "$PROJECT_ID" >/dev/null 2>&1 \
+    || true
+fi
+if ! db_exists; then
+  echo
+  echo "  أنشئ قاعدة البيانات يدوياً: افتح الرابط ← Create database ← Production mode ← eur3 (أو أي موقع) ← Create"
+  echo "  https://console.firebase.google.com/project/$PROJECT_ID/firestore"
+  echo "  السكربت ينتظر ويتحقق كل 15 ثانية…"
+  until db_exists; do sleep 15; printf '.'; done; echo
 fi
 c_ok "Firestore ($FIRESTORE_LOCATION)"
 
@@ -207,18 +199,15 @@ node -e "require('fs').writeFileSync('$REPO_DIR/firebase/hosting/update.json', J
 c_ok "APK: $(du -h "$APK" | cut -f1)"
 
 # ── 10. deploy backend ──────────────────────────────────────────────────────
-c_step "نشر القواعد والفهارس والدوال والاستضافة"
+c_step "نشر قواعد الأمان والفهارس والاستضافة"
 cd "$REPO_DIR/firebase"
 echo "{ \"projects\": { \"default\": \"$PROJECT_ID\" } }" > .firebaserc
-# Side-loaded APKs can't pass Play Integrity, so App Check is not enforced on functions (Auth + rules still apply).
-echo "ENFORCE_APP_CHECK=false" > functions/.env
 node -e "const f='hosting/.well-known/assetlinks.json';const fs=require('fs');const a=JSON.parse(fs.readFileSync(f));a[0].target.sha256_cert_fingerprints=['$SHA256'];fs.writeFileSync(f,JSON.stringify(a,null,2)+'\n')"
-( cd functions && npm ci --silent >/dev/null )
 firebase hosting:sites:create "$PROJECT_ID" --project "$PROJECT_ID" >/dev/null 2>&1 || true
 for attempt in 1 2 3 4; do
-  if firebase deploy --only firestore,functions,hosting --project "$PROJECT_ID" --force --non-interactive; then break; fi
-  [ "$attempt" = 4 ] && die "فشل النشر. أعد تشغيل نفس الأمر بعد دقائق (أذونات Eventarc تحتاج أحياناً وقتاً في أول نشر)."
-  c_warn "إعادة المحاولة بعد 60 ثانية (طبيعي في أول نشر للدوال)…"; sleep 60
+  if firebase deploy --only firestore,hosting --project "$PROJECT_ID" --force --non-interactive; then break; fi
+  [ "$attempt" = 4 ] && die "فشل النشر. أعد تشغيل نفس الأمر بعد دقائق ."
+  c_warn "إعادة المحاولة بعد 60 ثانية …"; sleep 60
 done
 c_ok "تم النشر"
 

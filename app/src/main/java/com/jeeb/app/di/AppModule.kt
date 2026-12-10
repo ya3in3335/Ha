@@ -6,7 +6,6 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.firestoreSettings
 import com.google.firebase.firestore.memoryCacheSettings
-import com.google.firebase.functions.FirebaseFunctions
 import com.jeeb.app.BuildConfig
 import com.jeeb.app.data.local.JeebDatabase
 import com.jeeb.app.data.repository.ActivityRepositoryImpl
@@ -44,7 +43,6 @@ import javax.inject.Singleton
 @Retention(AnnotationRetention.BINARY)
 annotation class ApplicationScope
 
-const val FUNCTIONS_REGION = "europe-west1"
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -67,11 +65,6 @@ object AppModule {
     fun firestore(): FirebaseFirestore = FirebaseFirestore.getInstance().apply {
         if (BuildConfig.USE_EMULATORS) useEmulator("10.0.2.2", 8080)
         firestoreSettings = firestoreSettings { setLocalCacheSettings(memoryCacheSettings { }) }
-    }
-
-    @Provides @Singleton
-    fun functions(): FirebaseFunctions = FirebaseFunctions.getInstance(FUNCTIONS_REGION).apply {
-        if (BuildConfig.USE_EMULATORS) useEmulator("10.0.2.2", 5001)
     }
 
     @Provides @Singleton

@@ -52,7 +52,7 @@ app/src/main/java/com/jeeb/app/
 └── ui/            Compose + Material 3: theme, components, navigation, screens/* (ViewModel لكل شاشة)
 firebase/
 ├── firestore.rules, firestore.indexes.json
-├── functions/     TypeScript Cloud Functions (callables + triggers)
+├── functions/     Cloud Functions قديمة (مرجع فقط، لا تُنشر — التطبيق يعمل على الخطة المجانية)
 ├── hosting/       صفحة فتح الدعوة + assetlinks.json
 └── tests/         اختبارات قواعد الأمان على المحاكي
 ```
@@ -100,11 +100,9 @@ git clone https://github.com/ya3in3335/Ha.git ~/Ha 2>/dev/null || git -C ~/Ha pu
 # Android: وحدات + Robolectric (Room دون اتصال، صندوق الصادر) + لقطات الشاشات (تُحفظ في app/build/screenshots)
 ./gradlew testDebugUnitTest
 
-# قواعد أمان Firestore (29 اختبار) على المحاكي
+# قواعد أمان Firestore (42 اختبار) على المحاكي
 cd firebase/tests && npm ci && npx firebase emulators:exec --only firestore --project demo-jeeb "npm test"
 
-# منطق Cloud Functions
-cd firebase/functions && npm ci && npm test
 ```
 
 ## الإصدار

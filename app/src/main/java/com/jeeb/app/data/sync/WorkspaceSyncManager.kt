@@ -47,9 +47,12 @@ class WorkspaceSyncManager @Inject constructor(
     private val db: JeebDatabase,
     private val prefs: SessionPreferences,
     private val scheduler: SyncScheduler,
+    private val notifier: com.jeeb.app.data.messaging.LocalNotifier,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
     private var started = false
+    private val seenNotifications = mutableSetOf<String>()
+    private var seededNotifications = false
 
     val authUid: Flow<String?> = callbackFlow {
         val l = FirebaseAuth.AuthStateListener { trySend(it.currentUser?.uid) }
@@ -95,10 +98,26 @@ class WorkspaceSyncManager @Inject constructor(
     }
 
     private suspend fun syncNotifications(uid: String) {
+        seenNotifications.clear(); seededNotifications = false
         firestore.collection(FirestorePaths.notifications(uid))
             .orderBy("createdAt", Query.Direction.DESCENDING).limit(100)
             .snapshots("notifications").collect { snap ->
                 db.notificationDao().replaceAll(uid, snap.documents.map { it.toNotification(uid) })
+                // Without a push server, new notifications are surfaced while the app is running.
+                if (!snap.metadata.isFromCache) {
+                    val fresh = snap.documents.filter { it.id !in seenNotifications && it.getBoolean("read") != true }
+                    if (seededNotifications && fresh.isNotEmpty()) {
+                        @Suppress("UNCHECKED_CAST")
+                        val prefs = runCatching {
+                            firestore.document(FirestorePaths.user(uid)).get().await().get("notificationPrefs") as? Map<String, Any?>
+                        }.getOrNull().orEmpty()
+                        if (prefs["enabled"] != false) fresh.filter { prefs[it.getString("type")] != false }.forEach {
+                            notifier.show(it.id, it.getString("title").orEmpty(), it.getString("body").orEmpty(), it.getString("workspaceId"), it.getString("listId"))
+                        }
+                    }
+                    seenNotifications += snap.documents.map { it.id }
+                    seededNotifications = true
+                }
             }
     }
 

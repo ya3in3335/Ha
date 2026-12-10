@@ -2,18 +2,22 @@
 
 ## Firestore layout
 
+No Cloud Functions: the app runs on Firebase's free **Spark** plan. Every multi-document operation is a
+client batch/transaction, and `firestore.rules` checks each part against the others with `getAfter()`
+(see `ServerlessBackend.kt`). The old TypeScript functions in `firebase/functions` are kept for
+reference only and are **not deployed**.
+
 | Path | Written by | Notes |
 |---|---|---|
-| `users/{uid}` | client (own profile fields only) / functions (`username`) | display name, notification prefs |
-| `users/{uid}/fcmTokens/{token}` | client (own) | FCM registration |
-| `users/{uid}/memberships/{ws}` | **functions only** | mirror of membership for fast workspace listing |
-| `users/{uid}/notifications/{id}` | functions create; client may mark read / delete own | in‑app notifications |
-| `usernames/{normalized}` | **functions only** (`claimUsername`, transaction) | unique, case-insensitive username reservation |
-| `inviteLookup/{sha256(token)}` | **functions only** | maps hashed token → invitation; raw token never stored |
-| `workspaces/{ws}` | functions | name, owner |
-| `workspaces/{ws}/members/{uid}` | **functions only** | role (`admin`/`member`) + permission keys |
-| `workspaces/{ws}/invitations/{id}` | **functions only** | role, permissions, expiry, maxUses, usedCount, status |
-| `workspaces/{ws}/activity/{id}` | **functions only** (triggers) | immutable audit log |
+| `users/{uid}` | owner; `username` only once, in the same batch as its `usernames/{name}` reservation | display name, notification prefs |
+| `users/{uid}/fcmTokens/{token}` | client (own) | FCM registration (unused without a push server) |
+| `users/{uid}/memberships/{ws}` | the member (only while a member) / workspace admins (name & role sync) | cache for the workspace switcher; access itself is decided by `members` |
+| `users/{uid}/notifications/{id}` | any active member of `workspaceId` (as `senderUid`), never to self; owner marks read / deletes | in‑app notifications, shown as system notifications while the app runs |
+| `usernames/{normalized}` | create-only, validated name, first writer wins | unique, case-insensitive username reservation |
+| `invites/{sha256(token)}` | admins create/revoke; invitee bumps `usedCount` only in the batch that creates their member doc | role, permissions, expiry, maxUses, usedCount, status; raw token never stored; listing = admins only |
+| `workspaces/{ws}` | creator (with their admin member doc, same batch) / admins rename | name, owner |
+| `workspaces/{ws}/members/{uid}` | founder (admin) or invitee (exact invited role, valid invite); admins change roles/remove | the owner always stays admin and can't be removed or leave → never zero admins |
+| `workspaces/{ws}/activity/{id}` | the acting member, as themselves; append-only | audit log |
 | `workspaces/{ws}/branches/{id}` | client, rules-validated | name, description, order |
 | `workspaces/{ws}/lists/{id}` | client, rules-validated | title, dates, branchIds, notes, status, archived |
 | `workspaces/{ws}/lists/{id}/items/{id}` | client, rules-validated | name, quantity, unit, branchId, priority, status, receivedQuantity, remainingQuantity |
@@ -26,7 +30,7 @@ schema, and the right role/permission.
 
 `createLists, editLists, addItems, editItems, deleteItems, updateStatus, manageBranches, viewActivity`.
 Admins hold all of them implicitly. Member defaults: `createLists, addItems, updateStatus`.
-The last admin can't be demoted or removed; the owner can't be removed.
+The owner is always an admin: they can't be demoted, removed, or leave, so a workspace never loses its last admin.
 
 ## Wire values
 

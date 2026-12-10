@@ -6,9 +6,10 @@ rules_version = '2';
 // Principles
 //  • Every read/write requires Firebase Auth.
 //  • Workspace data is visible only to ACTIVE members of that workspace.
-//  • Roles, members, invitations, usernames, memberships and the activity log
-//    are written ONLY by Cloud Functions (Admin SDK bypasses rules) → clients can
-//    never grant themselves a role, join without an invite, or forge history.
+//  • No Cloud Functions (works on the free Spark plan): every multi-document
+//    operation is a client batch, and these rules check each part against the
+//    others with getAfter() → a client can never grant itself a role, join
+//    without a valid invite, take a used username, or log as someone else.
 //  • Branches / lists / items are written by clients (offline-friendly) but every
 //    write is checked against the member's role + permissions and the schema.
 //  • Every client write must bump `version` by exactly 1 and stamp
@@ -53,6 +54,27 @@ service cloud.firestore {
         && unchanged(['createdBy', 'createdAt', 'workspaceId']);
     }
 
+    function userPath(uid) { return /databases/$(database)/documents/users/$(uid); }
+    function wsPath(ws) { return /databases/$(database)/documents/workspaces/$(ws); }
+    function memberPathFor(ws, uid) { return /databases/$(database)/documents/workspaces/$(ws)/members/$(uid); }
+    function invitePath(id) { return /databases/$(database)/documents/invites/$(id); }
+    function myUsername() { return get(userPath(me())).data.get('username', null); }
+    function ownerOf(ws) { return get(wsPath(ws)).data.ownerUid; }
+    function isMemberAfter(ws) {
+      return signedIn() && existsAfter(memberPath(ws)) && getAfter(memberPath(ws)).data.status == 'active';
+    }
+    function validRole(r) { return r in ['admin', 'member']; }
+    function validPerms(p) {
+      return p is map
+        && p.keys().hasOnly(['createLists', 'editLists', 'addItems', 'editItems', 'deleteItems',
+                             'updateStatus', 'manageBranches', 'viewActivity'])
+        && p.get('createLists', false) is bool && p.get('editLists', false) is bool
+        && p.get('addItems', false) is bool && p.get('editItems', false) is bool
+        && p.get('deleteItems', false) is bool && p.get('updateStatus', false) is bool
+        && p.get('manageBranches', false) is bool && p.get('viewActivity', false) is bool;
+    }
+    function validWorkspaceName(n) { return str(n, 2, 60) && n == n.trim(); }
+
     // ── users ────────────────────────────────────────────────────────────────
     match /users/{userId} {
       function validPrefs(d) {
@@ -60,18 +82,28 @@ service cloud.firestore {
           'enabled', 'listCreated', 'itemAdded', 'listUpdated', 'listCompleted',
           'inviteAccepted', 'inviteRevoked', 'itemStatusChanged']));
       }
+      // A username may be set exactly once, together with its usernames/{name} reservation (same batch).
+      function claimsUsername(d) {
+        return d.usernameNormalized is string
+          && d.username is string && d.username.lower() == d.usernameNormalized
+          && getAfter(/databases/$(database)/documents/usernames/$(d.usernameNormalized)).data.uid == me();
+      }
       allow read: if signedIn() && me() == userId;
       allow create: if signedIn() && me() == userId
-        && incoming().keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'createdAt', 'lastLoginAt', 'notificationPrefs'])
+        && incoming().keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'createdAt', 'lastLoginAt',
+                                      'notificationPrefs', 'username', 'usernameNormalized'])
         && incoming().uid == userId
-        && (!('email' in incoming()) || incoming().email == request.auth.token.email)
+        && (!('email' in incoming()) || incoming().email == null || incoming().email == request.auth.token.email)
         && optStr(incoming(), 'displayName', 100) && optStr(incoming(), 'photoURL', 1000)
-        && validPrefs(incoming());
-      // username / usernameNormalized are server-owned (claimUsername function).
+        && validPrefs(incoming())
+        && (!('username' in incoming()) || claimsUsername(incoming()));
       allow update: if signedIn() && me() == userId
-        && incoming().diff(resource.data).affectedKeys().hasOnly(['displayName', 'photoURL', 'lastLoginAt', 'notificationPrefs'])
+        && incoming().diff(resource.data).affectedKeys().hasOnly(['displayName', 'photoURL', 'lastLoginAt',
+                                                                  'notificationPrefs', 'username', 'usernameNormalized'])
         && optStr(incoming(), 'displayName', 100) && optStr(incoming(), 'photoURL', 1000)
-        && validPrefs(incoming());
+        && validPrefs(incoming())
+        && (!incoming().diff(resource.data).affectedKeys().hasAny(['username', 'usernameNormalized'])
+            || (resource.data.get('username', null) == null && claimsUsername(incoming())));
       allow delete: if false;
 
       match /fcmTokens/{token} {
@@ -80,46 +112,167 @@ service cloud.firestore {
           && incoming().keys().hasOnly(['token', 'platform', 'updatedAt'])
           && incoming().token == token && str(token, 10, 4096);
       }
+      // Cache of the workspaces a user belongs to (drives the workspace switcher; access itself is
+      // always decided by workspaces/{ws}/members/{uid}).
       match /memberships/{workspaceId} {
+        function validMembership(d) {
+          return d.keys().hasOnly(['workspaceId', 'workspaceName', 'role', 'joinedAt'])
+            && d.workspaceId == workspaceId && str(d.workspaceName, 1, 60) && validRole(d.role);
+        }
         allow read: if signedIn() && me() == userId;
-        allow write: if false;
+        allow create: if signedIn() && me() == userId && validMembership(incoming())
+          && isMemberAfter(workspaceId)
+          && incoming().role == getAfter(memberPath(workspaceId)).data.role;
+        // Admins keep every member's cached name/role in step (rename, role change).
+        allow update: if signedIn() && validMembership(incoming())
+          && incoming().diff(resource.data).affectedKeys().hasOnly(['workspaceName', 'role'])
+          && (isAdmin(workspaceId) || (me() == userId && isMember(workspaceId)
+              && incoming().role == memberData(workspaceId).role));
+        allow delete: if signedIn() && (me() == userId || isAdmin(workspaceId));
       }
+      // In-app notifications are written by the member whose action caused them.
       match /notifications/{notificationId} {
         allow read, delete: if signedIn() && me() == userId;
         allow update: if signedIn() && me() == userId
           && incoming().diff(resource.data).affectedKeys().hasOnly(['read'])
           && incoming().read is bool;
-        allow create: if false;
+        allow create: if signedIn() && me() != userId
+          && incoming().keys().hasOnly(['type', 'title', 'body', 'workspaceId', 'listId', 'read', 'createdAt', 'senderUid'])
+          && incoming().type in ['listCreated', 'itemAdded', 'listUpdated', 'listCompleted',
+                                 'inviteAccepted', 'inviteRevoked', 'itemStatusChanged']
+          && str(incoming().title, 1, 160) && str(incoming().body, 0, 300)
+          && incoming().workspaceId is string && isMember(incoming().workspaceId)
+          && (incoming().listId == null || incoming().listId is string)
+          && incoming().read == false && incoming().senderUid == me() && incoming().createdAt == request.time;
       }
     }
 
-    // Public username registry — readable for availability checks, written only by claimUsername().
+    // ── usernames: unique, case-insensitive registry (create-only → first writer wins) ──
     match /usernames/{name} {
+      function validName(n) {
+        return n.size() >= 3 && n.size() <= 20
+          && n.matches('^[a-z][a-z0-9_]*[a-z0-9]$') && !n.matches('.*__.*')
+          && !n.matches('^(admin|support).*')
+          && !(n in ['admin', 'administrator', 'root', 'system', 'support', 'help', 'helpdesk', 'moderator', 'mod',
+                     'staff', 'owner', 'official', 'security', 'api', 'null', 'undefined', 'anonymous', 'user',
+                     'users', 'jeeb', 'jeebapp', 'jeeb_app', 'firebase', 'google', 'android', 'test', 'info',
+                     'contact', 'billing', 'settings', 'invite', 'invites', 'workspace', 'me', 'you', 'everyone']);
+      }
       allow read: if signedIn();
-      allow write: if false;
+      allow create: if signedIn() && validName(name)
+        && incoming().keys().hasOnly(['uid', 'username', 'createdAt'])
+        && incoming().uid == me() && incoming().createdAt == request.time
+        && incoming().username is string && incoming().username.lower() == name
+        && (!exists(userPath(me())) || get(userPath(me())).data.get('username', null) == null)
+        && getAfter(userPath(me())).data.usernameNormalized == name;
+      allow update, delete: if false;
     }
-    match /inviteLookup/{tokenHash} {
-      allow read, write: if false;
+
+    // ── invitations: invites/{sha256(token)} ────────────────────────────────
+    // The raw token only lives in the invite link; knowing it (hence its hash) is the capability to join.
+    match /invites/{inviteId} {
+      function usable(inv) {
+        return inv.status == 'active'
+          && (inv.expiresAt == null || inv.expiresAt > request.time)
+          && (inv.maxUses == null || inv.usedCount < inv.maxUses);
+      }
+      allow get: if signedIn();
+      allow list: if signedIn() && isAdmin(resource.data.workspaceId);
+      allow create: if signedIn() && inviteId.matches('^[0-9a-f]{64}$')
+        && incoming().keys().hasOnly(['workspaceId', 'workspaceName', 'tokenHint', 'role', 'permissions', 'createdBy',
+                                      'createdByUsername', 'createdAt', 'expiresAt', 'maxUses', 'usedCount', 'status'])
+        && incoming().workspaceId is string && isAdmin(incoming().workspaceId)
+        && str(incoming().workspaceName, 1, 60) && str(incoming().tokenHint, 0, 8)
+        && validRole(incoming().role) && validPerms(incoming().permissions)
+        && incoming().createdBy == me() && incoming().createdByUsername == myUsername()
+        && incoming().createdAt == request.time
+        && (incoming().expiresAt == null || incoming().expiresAt is timestamp)
+        && (incoming().maxUses == null || (incoming().maxUses is int && incoming().maxUses >= 1 && incoming().maxUses <= 1000))
+        && incoming().usedCount == 0 && incoming().status == 'active';
+      // Admin revokes.
+      allow update: if signedIn() && isAdmin(resource.data.workspaceId)
+        && incoming().diff(resource.data).affectedKeys().hasOnly(['status', 'revokedAt', 'revokedBy'])
+        && incoming().status == 'revoked' && incoming().revokedBy == me() && incoming().revokedAt == request.time;
+      // Invitee consumes one use — only in the same batch that creates their member document from this invite.
+      allow update: if signedIn() && usable(resource.data)
+        && incoming().diff(resource.data).affectedKeys().hasOnly(['usedCount', 'status', 'lastUsedAt'])
+        && incoming().usedCount == resource.data.usedCount + 1
+        && incoming().status == ((resource.data.maxUses != null && incoming().usedCount >= resource.data.maxUses) ? 'exhausted' : 'active')
+        && incoming().lastUsedAt == request.time
+        && !exists(memberPathFor(resource.data.workspaceId, me()))
+        && getAfter(memberPathFor(resource.data.workspaceId, me())).data.inviteId == inviteId;
+      allow delete: if false;
     }
 
     // ── workspaces ───────────────────────────────────────────────────────────
     match /workspaces/{ws} {
       allow read: if isMember(ws);
-      allow write: if false; // createWorkspace / renameWorkspace functions
+      // Created together with the founder's admin member document (same batch).
+      allow create: if signedIn()
+        && incoming().keys().hasOnly(['name', 'ownerUid', 'createdAt', 'updatedAt'])
+        && incoming().ownerUid == me() && validWorkspaceName(incoming().name)
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time
+        && myUsername() != null
+        && getAfter(memberPath(ws)).data.role == 'admin';
+      allow update: if isAdmin(ws)
+        && incoming().diff(resource.data).affectedKeys().hasOnly(['name', 'updatedAt'])
+        && validWorkspaceName(incoming().name) && incoming().updatedAt == request.time;
+      allow delete: if false;
 
       match /members/{memberUid} {
+        function memberShape(d) {
+          return d.keys().hasOnly(['uid', 'username', 'displayName', 'photoURL', 'role', 'permissions',
+                                   'joinedAt', 'invitedBy', 'status', 'inviteId'])
+            && d.uid == me() && d.username == myUsername() && d.username != null
+            && optStr(d, 'displayName', 100) && optStr(d, 'photoURL', 1000)
+            && d.joinedAt == request.time && d.status == 'active'
+            && validRole(d.role) && validPerms(d.permissions);
+        }
+        function founder(d) {
+          return !exists(wsPath(ws)) && getAfter(wsPath(ws)).data.ownerUid == me()
+            && d.role == 'admin' && d.invitedBy == null && !('inviteId' in d);
+        }
+        function joinsByInvite(d) {
+          return d.inviteId is string
+            && get(invitePath(d.inviteId)).data.workspaceId == ws
+            && get(invitePath(d.inviteId)).data.status == 'active'
+            && (get(invitePath(d.inviteId)).data.expiresAt == null || get(invitePath(d.inviteId)).data.expiresAt > request.time)
+            && (get(invitePath(d.inviteId)).data.maxUses == null
+                || get(invitePath(d.inviteId)).data.usedCount < get(invitePath(d.inviteId)).data.maxUses)
+            && d.role == get(invitePath(d.inviteId)).data.role
+            && d.permissions == get(invitePath(d.inviteId)).data.permissions
+            && d.invitedBy == get(invitePath(d.inviteId)).data.createdBy
+            && getAfter(invitePath(d.inviteId)).data.usedCount == get(invitePath(d.inviteId)).data.usedCount + 1;
+        }
         allow read: if isMember(ws);
-        allow write: if false; // acceptInvitation / updateMember / removeMember functions
-      }
-
-      match /invitations/{inviteId} {
-        allow read: if isAdmin(ws);
-        allow write: if false; // createInvitation / revokeInvitation functions
+        allow create: if signedIn() && memberUid == me() && memberShape(incoming())
+          && (founder(incoming()) || joinsByInvite(incoming()));
+        // Admins change role/permissions; the owner always stays admin (so a workspace never loses its last admin).
+        allow update: if isAdmin(ws)
+          && incoming().diff(resource.data).affectedKeys().hasOnly(['role', 'permissions'])
+          && validRole(incoming().role) && validPerms(incoming().permissions)
+          && (memberUid != ownerOf(ws) || incoming().role == 'admin');
+        // Admins remove others; anyone but the owner may leave.
+        allow delete: if signedIn() && memberUid != ownerOf(ws)
+          && ((isAdmin(ws) && memberUid != me()) || (memberUid == me() && isMember(ws)));
       }
 
       match /activity/{activityId} {
         allow read: if isAdmin(ws) || can(ws, 'viewActivity');
-        allow write: if false; // written by triggers only — tamper-proof
+        // Append-only log: written by the member who acted, never edited or deleted.
+        allow create: if (isMember(ws) || isMemberAfter(ws))
+          && incoming().keys().hasOnly(['actorUid', 'actorUsername', 'action', 'entityType', 'entityId',
+                                        'entityName', 'listId', 'previousData', 'newData', 'createdAt'])
+          && incoming().actorUid == me() && incoming().actorUsername == myUsername()
+          && str(incoming().action, 1, 40)
+          && incoming().entityType in ['workspace', 'member', 'invitation', 'branch', 'list', 'item']
+          && str(incoming().entityId, 1, 128)
+          && optStr(incoming(), 'entityName', 160)
+          && (incoming().listId == null || incoming().listId is string)
+          && (incoming().previousData == null || incoming().previousData is map)
+          && (incoming().newData == null || incoming().newData is map)
+          && incoming().createdAt == request.time;
+        allow update, delete: if false;
       }
 
       // ── branches ───────────────────────────────────────────────────────────
@@ -217,7 +370,14 @@ service cloud.firestore {
               || resource.data.createdBy == me()
               || (can(ws, 'updateStatus') && statusOnly())
             );
-          allow delete: if isMember(ws) && (can(ws, 'deleteItems') || resource.data.createdBy == me());
+          // Archive flag mirrored from the parent list (keeps the active-items query small).
+          allow update: if isMember(ws)
+            && incoming().diff(resource.data).affectedKeys().hasOnly(['listArchived'])
+            && incoming().listArchived == listDoc().archived
+            && (can(ws, 'editLists') || listDoc().createdBy == me());
+          // Item owners / deleteItems; plus whoever may delete the whole list (cascade before deleting it).
+          allow delete: if isMember(ws) && (can(ws, 'deleteItems') || resource.data.createdBy == me()
+            || isAdmin(ws) || listDoc().createdBy == me());
         }
       }
     }

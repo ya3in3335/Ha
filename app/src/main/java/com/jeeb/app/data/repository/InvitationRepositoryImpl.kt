@@ -5,7 +5,7 @@ import com.google.firebase.firestore.Query
 import com.jeeb.app.BuildConfig
 import com.jeeb.app.data.prefs.SessionPreferences
 import com.jeeb.app.data.remote.FirestorePaths
-import com.jeeb.app.data.remote.FunctionsDataSource
+import com.jeeb.app.data.remote.ServerlessBackend
 import com.jeeb.app.data.remote.toInvitation
 import com.jeeb.app.domain.model.CreatedInvitation
 import com.jeeb.app.domain.model.Invitation
@@ -22,14 +22,13 @@ import javax.inject.Singleton
 @Singleton
 class InvitationRepositoryImpl @Inject constructor(
     private val firestore: FirebaseFirestore,
-    private val functions: FunctionsDataSource,
+    private val backend: ServerlessBackend,
     private val prefs: SessionPreferences,
 ) : InvitationRepository {
 
     /** Invitations are admin-only and need the server anyway, so they are not cached in Room. */
     override fun invitations(workspaceId: String): Flow<List<Invitation>> = callbackFlow {
-        val reg = firestore.collection(FirestorePaths.invitations(workspaceId))
-            .orderBy("createdAt", Query.Direction.DESCENDING).limit(50)
+        val reg = backend.invitationsQuery(workspaceId)
             .addSnapshotListener { snap, err ->
                 if (err != null) { close(err); return@addSnapshotListener }
                 trySend(snap?.documents?.map { it.toInvitation() }.orEmpty())
@@ -40,45 +39,15 @@ class InvitationRepositoryImpl @Inject constructor(
     override suspend fun create(
         workspaceId: String, role: Role, permissions: Set<Permission>, expiresInHours: Int?, maxUses: Int?,
     ): CreatedInvitation {
-        val r = functions.call(
-            "createInvitation",
-            mapOf(
-                "workspaceId" to workspaceId, "role" to role.wire, "permissions" to Permission.toMap(permissions),
-                "expiresInHours" to expiresInHours, "maxUses" to maxUses,
-            ),
-        )
-        val token = r["token"] as String
-        return CreatedInvitation(
-            inviteId = r["inviteId"] as String,
-            token = token,
-            link = inviteLink(token),
-            expiresAt = (r["expiresAt"] as? Number)?.toLong(),
-            maxUses = (r["maxUses"] as? Number)?.toInt(),
-        )
+        return backend.createInvitation(workspaceId, role, permissions, expiresInHours, maxUses)
     }
 
-    override suspend fun revoke(workspaceId: String, inviteId: String) {
-        functions.call("revokeInvitation", mapOf("workspaceId" to workspaceId, "inviteId" to inviteId))
-    }
+    override suspend fun revoke(workspaceId: String, inviteId: String) = backend.revokeInvitation(workspaceId, inviteId)
 
-    @Suppress("UNCHECKED_CAST")
-    override suspend fun preview(token: String): InvitePreview {
-        val r = functions.call("previewInvitation", mapOf("token" to token))
-        return InvitePreview(
-            workspaceId = r["workspaceId"] as String,
-            workspaceName = r["workspaceName"] as? String ?: "",
-            invitedBy = r["invitedBy"] as? String,
-            role = Role.from(r["role"] as? String),
-            permissions = Permission.fromMap(r["permissions"] as? Map<String, Boolean>),
-            valid = r["valid"] == true,
-            problem = r["problem"] as? String,
-            alreadyMember = r["alreadyMember"] == true,
-        )
-    }
+    override suspend fun preview(token: String): InvitePreview = backend.previewInvitation(token)
 
     override suspend fun accept(token: String): String {
-        val r = functions.call("acceptInvitation", mapOf("token" to token))
-        val ws = r["workspaceId"] as String
+        val ws = backend.acceptInvitation(token)
         prefs.setActiveWorkspace(ws)
         prefs.setPendingInviteToken(null)
         return ws
@@ -88,7 +57,7 @@ class InvitationRepositoryImpl @Inject constructor(
     override suspend fun setPendingToken(token: String?) = prefs.setPendingInviteToken(token).let { }
 
     companion object {
-        fun inviteLink(token: String) = "https://${BuildConfig.INVITE_HOST}/invite/$token"
+        fun inviteLink(token: String) = ServerlessBackend.inviteLink(token)
 
         /** Accepts a raw token or any invite link (https://host/invite/TOKEN or jeeb://invite/TOKEN). */
         fun extractToken(input: String): String? {

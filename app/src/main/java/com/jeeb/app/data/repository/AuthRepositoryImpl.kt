@@ -10,7 +10,7 @@ import com.google.firebase.messaging.FirebaseMessaging
 import com.jeeb.app.data.local.JeebDatabase
 import com.jeeb.app.data.prefs.SessionPreferences
 import com.jeeb.app.data.remote.FirestorePaths
-import com.jeeb.app.data.remote.FunctionsDataSource
+import com.jeeb.app.data.remote.ServerlessBackend
 import com.jeeb.app.di.ApplicationScope
 import com.jeeb.app.domain.model.NotificationPrefs
 import com.jeeb.app.domain.model.UserProfile
@@ -29,7 +29,7 @@ import javax.inject.Singleton
 class AuthRepositoryImpl @Inject constructor(
     private val auth: FirebaseAuth,
     private val firestore: FirebaseFirestore,
-    private val functions: FunctionsDataSource,
+    private val backend: ServerlessBackend,
     private val db: JeebDatabase,
     private val prefs: SessionPreferences,
     @ApplicationScope private val scope: CoroutineScope,
@@ -121,12 +121,11 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     override suspend fun checkUsername(username: String): Pair<Boolean, String> {
-        val r = functions.call("checkUsername", mapOf("username" to username))
-        return (r["available"] == true) to (r["message"] as? String ?: "")
+        return backend.checkUsername(username)
     }
 
     override suspend fun claimUsername(username: String) {
-        functions.call("claimUsername", mapOf("username" to username))
+        backend.claimUsername(username)
         // Force a fresh read so the onboarding gate opens immediately.
         val uid = currentUid ?: return
         firestore.document(FirestorePaths.user(uid)).get().await()

@@ -13,6 +13,7 @@ import com.jeeb.app.data.local.JeebDatabase
 import com.jeeb.app.data.local.PendingOpEntity
 import com.jeeb.app.data.local.SyncFailureEntity
 import com.jeeb.app.data.remote.FieldCodec
+import com.jeeb.app.data.remote.ServerlessBackend
 import com.jeeb.app.data.remote.TimeValue
 import com.jeeb.app.data.remote.toBranch
 import com.jeeb.app.data.remote.toItem
@@ -45,6 +46,7 @@ class OutboxProcessor @Inject constructor(
     private val firestore: FirebaseFirestore,
     private val auth: FirebaseAuth,
     private val db: JeebDatabase,
+    private val backend: ServerlessBackend,
 ) {
     enum class Outcome { DONE, RETRY }
 
@@ -60,9 +62,10 @@ class OutboxProcessor @Inject constructor(
             if (batch.isEmpty()) return Outcome.DONE
             for (op in batch) {
                 try {
-                    apply(op, uid)
+                    val change = apply(op, uid)
                     opDao.delete(op.id)
                     settle(op)
+                    afterWrite(op, change)
                 } catch (e: DeletedRemotely) {
                     opDao.delete(op.id)
                     fail(op, "تم حذف هذا العنصر من قبل مستخدم آخر، لذلك لم يتم حفظ تعديلك")
@@ -85,11 +88,19 @@ class OutboxProcessor @Inject constructor(
         Outcome.DONE
     }
 
-    private suspend fun apply(op: PendingOpEntity, uid: String) {
+    /** What a pushed op changed, for the activity log and notifications (done client-side, no Cloud Functions). */
+    private data class Change(val before: Map<String, Any?>?, val after: Map<String, Any?>?)
+
+    private suspend fun apply(op: PendingOpEntity, uid: String): Change {
         val ref = firestore.document(op.path)
         val fields = FieldCodec.decode(op.fieldsJson).mapValues { toFirestore(it.value) }
-        when (op.op) {
-            "delete" -> ref.delete().await()
+        return when (op.op) {
+            "delete" -> {
+                val before = runCatching { ref.get().await().data }.getOrNull()
+                if (op.entityType == "list") deleteItemsOf(ref.path)
+                ref.delete().await()
+                Change(before, null)
+            }
             "create" -> firestore.runTransaction { tx ->
                 val snap = tx.get(ref)
                 if (!snap.exists()) {
@@ -97,19 +108,123 @@ class OutboxProcessor @Inject constructor(
                         "createdBy" to uid, "createdAt" to FieldValue.serverTimestamp(),
                         "updatedBy" to uid, "updatedAt" to FieldValue.serverTimestamp(), "version" to 1L,
                     ))
+                    Change(null, fields)
                 } else {
                     // A previous attempt reached the server but the ack was lost → treat as update.
                     tx.update(ref, merged(op, snap, fields - setOf("createdBy", "createdAt"), uid))
+                    Change(snap.data, null) // already logged by the first attempt
                 }
-                null
             }.await()
-            "update" -> firestore.runTransaction { tx ->
+            else -> firestore.runTransaction { tx ->
                 val snap = tx.get(ref)
                 if (!snap.exists()) throw DeletedRemotely()
-                tx.update(ref, merged(op, snap, fields, uid))
-                null
+                val m = merged(op, snap, fields, uid)
+                tx.update(ref, m)
+                Change(snap.data, (snap.data.orEmpty()) + m)
             }.await()
         }
+    }
+
+    /** A list is deleted together with its items (formerly a server trigger). */
+    private suspend fun deleteItemsOf(listPath: String) {
+        val items = firestore.collection("$listPath/items").get(Source.SERVER).await().documents
+        items.chunked(200).forEach { chunk ->
+            firestore.batch().apply { chunk.forEach { delete(it.reference) } }.commit().await()
+        }
+    }
+
+    /** Archive flag mirrored onto items so the active-items query stays small (formerly a server trigger). */
+    private suspend fun propagateArchive(listPath: String, archived: Boolean) {
+        val items = firestore.collection("$listPath/items").get(Source.SERVER).await().documents
+            .filter { it.getBoolean("listArchived") != archived }
+        items.chunked(200).forEach { chunk ->
+            firestore.batch().apply { chunk.forEach { update(it.reference, "listArchived", archived) } }.commit().await()
+        }
+    }
+
+    private suspend fun afterWrite(op: PendingOpEntity, change: Change) {
+        if (op.op == "create" && change.after == null) return
+        runCatching {
+            val diff = diff(change.before, change.after)
+            if (change.before != null && change.after != null && diff.first.isEmpty() && diff.second.isEmpty()) return@runCatching
+            if (op.entityType == "list" && "archived" in diff.second.keys) {
+                propagateArchive(op.path, change.after?.get("archived") == true)
+            }
+            record(op, change, diff.first, diff.second)
+        }.onFailure { Log.w(TAG, "activity/notify failed for ${op.path}", it) }
+    }
+
+    private suspend fun record(op: PendingOpEntity, change: Change, prev: Map<String, Any?>, next: Map<String, Any?>) {
+        val ws = op.workspaceId
+        val created = change.before == null
+        val deleted = change.after == null
+        val data = change.after ?: change.before.orEmpty()
+        when (op.entityType) {
+            "branch" -> {
+                val action = if (created) "branch_created" else if (deleted) "branch_deleted" else "branch_updated"
+                backend.logActivity(ws, action, "branch", op.entityId, data["name"] as? String,
+                    previous = prev.takeUnless { created }, next = next.takeUnless { deleted })
+            }
+            "list" -> {
+                val title = data["title"] as? String ?: ""
+                val action = when {
+                    deleted -> "list_deleted"
+                    created -> "list_created"
+                    "archived" in next -> if (next["archived"] == true) "list_archived" else "list_unarchived"
+                    "status" in next && next["status"] == "completed" -> "list_completed"
+                    else -> "list_updated"
+                }
+                backend.logActivity(ws, action, "list", op.entityId, title, listId = op.entityId.takeUnless { deleted },
+                    previous = prev.takeUnless { created || deleted }, next = next.takeUnless { created || deleted })
+                when (action) {
+                    "list_created" -> backend.notify(ws, "listCreated", "قائمة جديدة", "تم إنشاء قائمة «$title»", op.entityId)
+                    "list_completed" -> backend.notify(ws, "listCompleted", "تم إتمام الطلب", "اكتملت قائمة «$title»", op.entityId)
+                    "list_updated" -> backend.notify(ws, "listUpdated", "تعديل قائمة", "تم تعديل قائمة «$title»", op.entityId)
+                }
+            }
+            "item" -> {
+                val listId = op.path.substringAfter("/lists/").substringBefore('/')
+                val name = data["name"] as? String ?: ""
+                val action = when {
+                    created -> "item_added"
+                    deleted -> "item_deleted"
+                    "status" in next || "receivedQuantity" in next -> "item_status_changed"
+                    "quantity" in next -> "item_quantity_changed"
+                    else -> "item_updated"
+                }
+                backend.logActivity(ws, action, "item", op.entityId, name, listId = listId,
+                    previous = prev.takeUnless { created }, next = next.takeUnless { deleted })
+                val listTitle = db.listDao().get(listId)?.title.orEmpty()
+                if (action == "item_added") {
+                    backend.notify(ws, "itemAdded", "سلعة جديدة", "أضيفت «$name» إلى «$listTitle»", listId)
+                } else if (action == "item_status_changed") {
+                    val status = ITEM_STATUS_AR[data["status"] as? String] ?: (data["status"] as? String).orEmpty()
+                    backend.notify(ws, "itemStatusChanged", "«$name»: $status", "في قائمة «$listTitle»", listId)
+                }
+            }
+        }
+    }
+
+    /** Business fields that differ between two versions of a document (bookkeeping fields ignored). */
+    private fun diff(before: Map<String, Any?>?, after: Map<String, Any?>?): Pair<Map<String, Any?>, Map<String, Any?>> {
+        val prev = mutableMapOf<String, Any?>()
+        val next = mutableMapOf<String, Any?>()
+        val keys = (before.orEmpty().keys + after.orEmpty().keys) - BOOKKEEPING
+        for (k in keys) {
+            val a = before?.get(k).normalized()
+            val b = after?.get(k).normalized()
+            if (a != b) { prev[k] = a; next[k] = b }
+        }
+        return prev to next
+    }
+
+    private fun Any?.normalized(): Any? = when (this) {
+        is Timestamp -> toDate().time
+        is FieldValue -> null
+        is Int -> toLong()
+        is Float -> toDouble()
+        is Number -> if (toDouble() == toLong().toDouble()) toLong() else toDouble()
+        else -> this
     }
 
     /** Field-level merge on top of the current server document. */
@@ -189,5 +304,13 @@ class OutboxProcessor @Inject constructor(
         else -> "تعذر حفظ التعديل (${code.name})"
     }
 
-    companion object { private const val TAG = "OutboxProcessor" }
+    companion object {
+        private const val TAG = "OutboxProcessor"
+        private val BOOKKEEPING = setOf("updatedAt", "updatedBy", "version", "createdAt", "createdBy",
+            "statusUpdatedAt", "statusUpdatedBy", "workspaceId", "listId", "listArchived", "remainingQuantity")
+        private val ITEM_STATUS_AR = mapOf(
+            "not_ordered" to "لم يتم طلبها", "ordered" to "تم إرسال الطلب", "preparing" to "قيد التجهيز",
+            "partial" to "تم إحضار جزء", "received" to "تم الإحضار", "unavailable" to "غير متوفرة", "cancelled" to "ملغاة",
+        )
+    }
 }

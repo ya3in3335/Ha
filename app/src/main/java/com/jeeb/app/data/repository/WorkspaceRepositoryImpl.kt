@@ -4,7 +4,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.jeeb.app.data.local.JeebDatabase
 import com.jeeb.app.data.local.toDomain
 import com.jeeb.app.data.prefs.SessionPreferences
-import com.jeeb.app.data.remote.FunctionsDataSource
+import com.jeeb.app.data.remote.ServerlessBackend
 import com.jeeb.app.domain.model.Member
 import com.jeeb.app.domain.model.Membership
 import com.jeeb.app.domain.model.Permission
@@ -24,7 +24,7 @@ class WorkspaceRepositoryImpl @Inject constructor(
     private val auth: FirebaseAuth,
     private val db: JeebDatabase,
     private val prefs: SessionPreferences,
-    private val functions: FunctionsDataSource,
+    private val backend: ServerlessBackend,
     private val authUid: AuthUidProvider,
 ) : WorkspaceRepository {
 
@@ -37,14 +37,13 @@ class WorkspaceRepositoryImpl @Inject constructor(
     override suspend fun setActiveWorkspace(workspaceId: String) = prefs.setActiveWorkspace(workspaceId).let { }
 
     override suspend fun createWorkspace(name: String): String {
-        val r = functions.call("createWorkspace", mapOf("name" to name))
-        val id = r["workspaceId"] as String
+        val id = backend.createWorkspace(name)
         prefs.setActiveWorkspace(id)
         return id
     }
 
     override suspend fun renameWorkspace(workspaceId: String, name: String) {
-        functions.call("renameWorkspace", mapOf("workspaceId" to workspaceId, "name" to name))
+        backend.renameWorkspace(workspaceId, name)
     }
 
     override fun members(workspaceId: String): Flow<List<Member>> =
@@ -55,18 +54,15 @@ class WorkspaceRepositoryImpl @Inject constructor(
     }
 
     override suspend fun updateMember(workspaceId: String, uid: String, role: Role, permissions: Set<Permission>) {
-        functions.call(
-            "updateMember",
-            mapOf("workspaceId" to workspaceId, "uid" to uid, "role" to role.wire, "permissions" to Permission.toMap(permissions)),
-        )
+        backend.updateMember(workspaceId, uid, role, permissions)
     }
 
     override suspend fun removeMember(workspaceId: String, uid: String) {
-        functions.call("removeMember", mapOf("workspaceId" to workspaceId, "uid" to uid))
+        backend.removeMember(workspaceId, uid)
     }
 
     override suspend fun leaveWorkspace(workspaceId: String) {
-        functions.call("leaveWorkspace", mapOf("workspaceId" to workspaceId))
+        backend.leaveWorkspace(workspaceId)
         prefs.setActiveWorkspace(null)
     }
 }
