@@ -203,7 +203,7 @@ c_step "نشر قواعد الأمان والفهارس والاستضافة"
 cd "$REPO_DIR/firebase"
 echo "{ \"projects\": { \"default\": \"$PROJECT_ID\" } }" > .firebaserc
 node -e "const f='hosting/.well-known/assetlinks.json';const fs=require('fs');const a=JSON.parse(fs.readFileSync(f));a[0].target.sha256_cert_fingerprints=['$SHA256'];fs.writeFileSync(f,JSON.stringify(a,null,2)+'\n')"
-firebase hosting:sites:create "$PROJECT_ID" --project "$PROJECT_ID" >/dev/null 2>&1 || true
+timeout 90 firebase hosting:sites:create "$PROJECT_ID" --project "$PROJECT_ID" --non-interactive </dev/null >/dev/null 2>&1 || true
 for attempt in 1 2 3 4; do
   if firebase deploy --only firestore,hosting --project "$PROJECT_ID" --force --non-interactive; then break; fi
   [ "$attempt" = 4 ] && die "فشل النشر. أعد تشغيل نفس الأمر بعد دقائق ."
