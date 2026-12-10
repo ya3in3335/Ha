@@ -31,8 +31,8 @@ android {
         applicationId = "com.jeeb.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
 
@@ -44,9 +44,21 @@ android {
         // Set to true to talk to the local Firebase Emulator Suite (10.0.2.2 from the Android emulator).
         val useEmulators = (project.findProperty("jeeb.useEmulators") as String?)?.toBoolean() ?: false
         buildConfigField("boolean", "USE_EMULATORS", useEmulators.toString())
+        // Forced-update manifest (JSON with versionCode/versionName/apkUrl/notes). Empty string disables the check.
+        val updateUrl = (project.findProperty("jeeb.updateManifestUrl") as String?)
+            ?: "https://raw.githubusercontent.com/ya3in3335/Ha/ccr-418347a0-vzkh4k/demo/update.json"
+        buildConfigField("String", "UPDATE_MANIFEST_URL", "\"$updateUrl\"")
     }
 
     signingConfigs {
+        // Fixed debug key committed to the repo, so every demo APK can install over the previous one
+        // (an update signed with a different key is rejected by Android).
+        getByName("debug") {
+            storeFile = rootProject.file("app/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (keystoreProps.isNotEmpty()) {
             create("release") {
                 storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))

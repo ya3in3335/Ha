@@ -84,6 +84,16 @@ class ScreenshotTest {
 
     private val listState = SavedStateHandle(mapOf("ws" to "ws", "listId" to "L1"))
 
+    private val updateInfo = com.jeeb.app.update.UpdateInfo(
+        versionCode = 3, versionName = "1.2.0", apkUrl = "https://example.com/jeeb.apk",
+        notes = listOf("تحسينات في سرعة المزامنة", "إصلاح مشاكل صغيرة"),
+    )
+    @Test fun forcedUpdate() = shot("22_forced_update") {
+        com.jeeb.app.update.ForcedUpdateScreen(updateInfo, com.jeeb.app.update.DownloadPhase.Idle, {}, {}, currentVersion = "1.1.0")
+    }
+    @Test fun forcedUpdateDownloadingDark() = shot("23_forced_update_downloading_dark", ThemeMode.DARK) {
+        com.jeeb.app.update.ForcedUpdateScreen(updateInfo, com.jeeb.app.update.DownloadPhase.Downloading(0.42f), {}, {}, currentVersion = "1.1.0")
+    }
     @Test fun login() = shot("01_login") { LoginScreen(LoginViewModel(FakeAuth())) }
     @Test fun username() = shot("02_username") { UsernameScreen(UsernameViewModel(FakeAuth()).also { it.onInput("ahmed_store") }) }
     @Test fun join() = shot("03_join") {

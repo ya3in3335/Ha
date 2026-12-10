@@ -13,3 +13,17 @@ Built from the debug variant (the exact build covered by `DemoFlowTest`).
 
 To get the real, shared app: follow [../docs/FIREBASE_SETUP.md](../docs/FIREBASE_SETUP.md).
 A real build is signed with a different key, so uninstall this demo before installing it.
+
+
+## التحديث الإجباري
+
+عند كل فتح للتطبيق يقرأ الملف `demo/update.json` من GitHub. إذا كان `versionCode` فيه أكبر من الإصدار المثبّت تظهر بطاقة تحديث تغطي التطبيق كاملًا ولا يمكن إغلاقها حتى يُثبَّت الإصدار الجديد (يُحمَّل داخل التطبيق ثم يفتح مثبّت أندرويد). آخر نسخة من الملف تُحفظ، فتبقى البطاقة حتى بدون إنترنت.
+
+لنشر تحديث جديد:
+
+```bash
+scripts/release-demo.sh 1.2.0 "ميزة جديدة" "إصلاح مشكلة"
+git add demo app/build.gradle.kts && git commit -m "Release 1.2.0" && git push
+```
+
+كل الإصدارات موقّعة بنفس المفتاح `app/debug.keystore` (مفتاح تجريبي فقط) حتى يُثبَّت التحديث فوق النسخة القديمة.

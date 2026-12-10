@@ -270,4 +270,16 @@
     <string name="login_chip_branches">✦ فروع منظمة</string>
     <string name="login_chip_team">✦ فريق لحظي</string>
     <string name="login_chip_offline">✦ بدون إنترنت</string>
+    <string name="update_badge">تحديث إجباري</string>
+    <string name="update_title">إصدار جديد متوفر</string>
+    <string name="update_body">يجب تحديث التطبيق لمتابعة استخدامه. التحديث سريع وبياناتك تبقى محفوظة.</string>
+    <string name="update_current">الإصدار الحالي</string>
+    <string name="update_new">الإصدار الجديد</string>
+    <string name="update_whats_new">ما الجديد</string>
+    <string name="update_now">تحديث الآن</string>
+    <string name="update_downloading">جاري التحميل…</string>
+    <string name="update_install">تثبيت التحديث</string>
+    <string name="update_failed">تعذّر تحميل التحديث. تحقّق من الاتصال بالإنترنت وحاول مجددًا.</string>
+    <string name="update_browser">التحميل من المتصفح</string>
+    <string name="update_required_note">لا يمكن استخدام التطبيق قبل التحديث.</string>
 </resources>

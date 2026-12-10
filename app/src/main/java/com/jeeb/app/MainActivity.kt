@@ -14,12 +14,19 @@ import com.jeeb.app.ui.AppViewModel
 import com.jeeb.app.ui.Gate
 import com.jeeb.app.ui.JeebRoot
 import com.jeeb.app.ui.theme.JeebTheme
+import com.jeeb.app.update.ForcedUpdateScreen
+import com.jeeb.app.update.UpdateManager
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     private val appViewModel: AppViewModel by viewModels()
+    @Inject lateinit var updates: UpdateManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
@@ -31,8 +38,22 @@ class MainActivity : ComponentActivity() {
         handleIntent(intent)
         setContent {
             val theme by appViewModel.theme.collectAsStateWithLifecycle()
-            JeebTheme(theme) { JeebRoot(appViewModel) }
+            val update by updates.state.collectAsStateWithLifecycle()
+            JeebTheme(theme) {
+                Box(Modifier.fillMaxSize()) {
+                    JeebRoot(appViewModel)
+                    // Mandatory update card on top of everything whenever a newer version is published.
+                    update.info?.let { info ->
+                        ForcedUpdateScreen(info, update.phase, onUpdate = updates::startUpdate, onBrowser = updates::openInBrowser)
+                    }
+                }
+            }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updates.check()
     }
 
     override fun onNewIntent(intent: Intent) {
