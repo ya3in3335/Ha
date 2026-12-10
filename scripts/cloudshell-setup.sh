@@ -58,13 +58,30 @@ c_ok "Firebase CLI جاهز"
 # ── 2. project ──────────────────────────────────────────────────────────────
 PROJECT_ID="${1:-$(cat "$KEYS_DIR/project" 2>/dev/null || true)}"
 if [ -z "$PROJECT_ID" ]; then
+  # Reuse a Jeeb project created by an earlier run (Cloud Shell's home folder may have been reset).
+  PROJECT_ID=$(gcloud projects list --filter='projectId~^jeeb- AND lifecycleState=ACTIVE' --format='value(projectId)' --sort-by=createTime 2>/dev/null | sed -n 1p || true)
+  [ -n "$PROJECT_ID" ] && c_ok "وُجد مشروع سابق: $PROJECT_ID — سيُعاد استخدامه"
+fi
+if [ -z "$PROJECT_ID" ]; then
   PROJECT_ID="jeeb-$(node -e "const c='abcdefghijklmnopqrstuvwxyz0123456789';const b=require('crypto').randomBytes(6);let s='';for(const x of b)s+=c[x%c.length];console.log(s)")"
 fi
 echo "$PROJECT_ID" > "$KEYS_DIR/project"
 c_step "المشروع: $PROJECT_ID"
 if ! gcloud projects describe "$PROJECT_ID" >/dev/null 2>&1; then
-  firebase projects:create "$PROJECT_ID" -n "Jeeb App" \
-    || die "تعذّر إنشاء المشروع. إن كانت أول مرة تستخدم Firebase فافتح https://console.firebase.google.com مرة ووافق على الشروط ثم أعد التشغيل."
+  # gcloud creates the Cloud project (clear error messages), then Firebase is added on top.
+  if ! gcloud projects create "$PROJECT_ID" --name="Jeeb App"; then
+    rm -f "$KEYS_DIR/project"
+    die "تعذّر إنشاء مشروع Google Cloud (انظر السبب بالأعلى). إن كان السبب حدّ عدد المشاريع فاحذف مشروعاً قديماً من https://console.cloud.google.com/cloud-resource-manager أو أعد التشغيل مع اسم مشروع موجود: bash ~/Ha/scripts/cloudshell-setup.sh <PROJECT_ID>"
+  fi
+  sleep 10
+  for attempt in 1 2 3; do
+    firebase projects:addfirebase "$PROJECT_ID" && break
+    if [ "$attempt" = 3 ]; then
+      tail -n 15 firebase-debug.log 2>/dev/null || true
+      die "تعذّر إضافة Firebase للمشروع. افتح https://console.firebase.google.com مرة واحدة ووافق على الشروط، ثم أعد تشغيل نفس الأمر."
+    fi
+    sleep 20
+  done
 elif ! firebase projects:list --json | json "o.result.map(p=>p.projectId).join('\n')" | grep -qx "$PROJECT_ID"; then
   firebase projects:addfirebase "$PROJECT_ID"
 fi
