@@ -191,11 +191,11 @@ MEM_MB=$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo); HEAP=$(( MEM_MB * 
     -Dorg.gradle.jvmargs="-Xmx${HEAP}m -Dfile.encoding=UTF-8" -Pkotlin.compiler.execution.strategy=in-process )
 APK="$REPO_DIR/app/build/outputs/apk/release/app-release.apk"
 [ -f "$APK" ] || die "فشل البناء"
-cp "$APK" "$REPO_DIR/firebase/hosting/jeeb.apk"
+cp "$APK" "$HOME/jeeb.apk"; rm -f "$REPO_DIR/firebase/hosting/jeeb.apk"   # Spark hosting refuses .apk files
 # Forced-update manifest for this build: every installed copy older than this versionCode must update.
 VERSION_CODE=$(grep -oP 'versionCode = \K[0-9]+' "$REPO_DIR/app/build.gradle.kts")
 VERSION_NAME=$(grep -oP 'versionName = "\K[^"]+' "$REPO_DIR/app/build.gradle.kts")
-node -e "require('fs').writeFileSync('$REPO_DIR/firebase/hosting/update.json', JSON.stringify({versionCode:$VERSION_CODE,versionName:'$VERSION_NAME',apkUrl:'https://$PROJECT_ID.web.app/jeeb.apk',force:true,notes:[]},null,2)+'\n')"
+node -e "require('fs').writeFileSync('$REPO_DIR/firebase/hosting/update.json', JSON.stringify({versionCode:$VERSION_CODE,versionName:'$VERSION_NAME',apkUrl:'https://github.com/ya3in3335/Ha/releases/latest/download/jeeb.apk',force:true,notes:[]},null,2)+'\n')"
 c_ok "APK: $(du -h "$APK" | cut -f1)"
 
 # ── 10. deploy backend ──────────────────────────────────────────────────────
@@ -217,7 +217,8 @@ cat <<EOF
 ════════════════════════════════════════════════════════════════════════════
   ✅ جاهز!
 
-  📱 نزّل التطبيق على هاتفك من:   https://$PROJECT_ID.web.app/jeeb.apk
+  📱 التطبيق: ~/jeeb.apk  (يُنزَّل الآن تلقائياً؛ أو:  cloudshell download ~/jeeb.apk)
+     الخطة المجانية لا تسمح باستضافة ملفات apk على Firebase.
      (اسمح بالتثبيت من مصادر غير معروفة عند الطلب)
 
   🔗 روابط الدعوة ستكون بالشكل:  https://$PROJECT_ID.web.app/invite/…
@@ -230,4 +231,4 @@ cat <<EOF
      تنزيله:  cloudshell download $KS
 ════════════════════════════════════════════════════════════════════════════
 EOF
-command -v cloudshell >/dev/null && cloudshell download "$APK" 2>/dev/null || true
+command -v cloudshell >/dev/null && cloudshell download "$HOME/jeeb.apk" 2>/dev/null || true
