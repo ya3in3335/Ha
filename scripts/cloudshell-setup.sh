@@ -32,8 +32,12 @@ mkdir -p "$KEYS_DIR"
 c_step "التحقق من الأدوات / Checking tools"
 command -v gcloud >/dev/null || die "gcloud غير موجود — شغّل هذا السكربت داخل Google Cloud Shell."
 command -v node >/dev/null   || die "Node.js غير موجود."
-if ! command -v firebase >/dev/null; then
-  npm install -g firebase-tools@13 >/dev/null 2>&1 || sudo npm install -g firebase-tools@13 >/dev/null
+# Functions run on Node 24, which needs a recent Firebase CLI (v14+).
+FB_MAJOR=$(firebase --version 2>/dev/null | cut -d. -f1 || true)
+if [ -z "$FB_MAJOR" ] || [ "$FB_MAJOR" -lt 14 ]; then
+  c_warn "تحديث Firebase CLI…"
+  npm install -g firebase-tools@latest >/dev/null 2>&1 || sudo npm install -g firebase-tools@latest >/dev/null
+  hash -r
 fi
 JAVA_MAJOR=$(java -version 2>&1 | sed -nE 's/.*version "([0-9]+).*/\1/p' | head -1 || true)
 if [ -z "${JAVA_MAJOR}" ] || [ "${JAVA_MAJOR}" -lt 17 ]; then
@@ -70,8 +74,19 @@ c_ok "المشروع جاهز"
 # ── 3. billing (Blaze — Cloud Functions requires it) ────────────────────────
 c_step "ربط الفوترة (خطة Blaze مطلوبة للدوال السحابية؛ الاستخدام الصغير يبقى غالباً ضمن الحصة المجانية)"
 if [ "$(gcloud billing projects describe "$PROJECT_ID" --format='value(billingEnabled)' 2>/dev/null)" != "True" ]; then
-  BILLING=$(gcloud billing accounts list --filter='open=true' --format='value(name)' 2>/dev/null | sed -n 1p || true)
-  [ -n "$BILLING" ] || die "لا يوجد حساب فوترة. أنشئ واحداً من https://console.cloud.google.com/billing/create ثم أعد تشغيل نفس الأمر."
+  find_billing() { gcloud billing accounts list --filter='open=true' --format='value(name)' 2>/dev/null | sed -n 1p || true; }
+  BILLING=$(find_billing)
+  if [ -z "$BILLING" ]; then
+    echo
+    echo "  ┌────────────────────────────────────────────────────────────────────────────┐"
+    echo "  │ لا يوجد حساب فوترة. افتح الرابط التالي وأنشئ حساباً (بطاقة Visa أو Mastercard).     │"
+    echo "  │ Google تعطي رصيداً تجريبياً، والاستخدام الصغير يبقى غالباً مجانياً ضمن الحصة المجانية. │"
+    echo "  └────────────────────────────────────────────────────────────────────────────┘"
+    echo "  https://console.cloud.google.com/billing/create"
+    echo
+    echo "  السكربت ينتظر ويتحقق تلقائياً كل 20 ثانية… (لا تغلق هذه النافذة)"
+    until [ -n "$BILLING" ]; do sleep 20; printf '.'; BILLING=$(find_billing); done; echo
+  fi
   gcloud billing projects link "$PROJECT_ID" --billing-account="${BILLING##*/}" >/dev/null
 fi
 c_ok "الفوترة مفعّلة"
@@ -163,10 +178,15 @@ c_step "بناء APK الموقّع (5–10 دقائق في أول مرة)"
 MEM_MB=$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo); HEAP=$(( MEM_MB * 55 / 100 )); [ "$HEAP" -gt 4096 ] && HEAP=4096
 ( cd "$REPO_DIR" && ./gradlew --no-daemon --console=plain assembleRelease \
     -Pjeeb.inviteHost="$PROJECT_ID.web.app" \
+    -Pjeeb.updateManifestUrl="https://$PROJECT_ID.web.app/update.json" \
     -Dorg.gradle.jvmargs="-Xmx${HEAP}m -Dfile.encoding=UTF-8" -Pkotlin.compiler.execution.strategy=in-process )
 APK="$REPO_DIR/app/build/outputs/apk/release/app-release.apk"
 [ -f "$APK" ] || die "فشل البناء"
 cp "$APK" "$REPO_DIR/firebase/hosting/jeeb.apk"
+# Forced-update manifest for this build: every installed copy older than this versionCode must update.
+VERSION_CODE=$(grep -oP 'versionCode = \K[0-9]+' "$REPO_DIR/app/build.gradle.kts")
+VERSION_NAME=$(grep -oP 'versionName = "\K[^"]+' "$REPO_DIR/app/build.gradle.kts")
+node -e "require('fs').writeFileSync('$REPO_DIR/firebase/hosting/update.json', JSON.stringify({versionCode:$VERSION_CODE,versionName:'$VERSION_NAME',apkUrl:'https://$PROJECT_ID.web.app/jeeb.apk',force:true,notes:[]},null,2)+'\n')"
 c_ok "APK: $(du -h "$APK" | cut -f1)"
 
 # ── 10. deploy backend ──────────────────────────────────────────────────────
@@ -196,6 +216,8 @@ cat <<EOF
 
   🔗 روابط الدعوة ستكون بالشكل:  https://$PROJECT_ID.web.app/invite/…
   🛠  لوحة Firebase:              https://console.firebase.google.com/project/$PROJECT_ID
+
+  ℹ️  إن كانت النسخة التجريبية مثبتة على هاتفك فاحذفها أولاً (مفتاح توقيع مختلف).
 
   ⚠️  احتفظ بنسخة من المجلد $KEYS_DIR (مفتاح التوقيع وكلمة سره).
      بدونه لا يمكنك إصدار تحديثات تُثبَّت فوق النسخة الحالية.
