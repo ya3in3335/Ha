@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>جيب — إعلان</title>
+<style>
+@font-face { font-family: Kufi; src: url(fonts/ReemKufi.ttf); font-display: block; }
+@font-face { font-family: Plex; src: url(fonts/plex_arabic_medium.ttf); font-weight: 500; font-display: block; }
+@font-face { font-family: Plex; src: url(fonts/plex_arabic_semibold.ttf); font-weight: 600; font-display: block; }
+@font-face { font-family: Plex; src: url(fonts/plex_arabic_bold.ttf); font-weight: 700; font-display: block; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #030816; }
+#stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: Plex, sans-serif; color: #fff;
+  background: radial-gradient(120% 70% at 50% 35%, #0b1f5e 0%, #050d2b 55%, #02060f 100%); }
+.abs { position: absolute; }
+.blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; }
+.scene { position: absolute; inset: 0; opacity: 0; }
+.head { position: absolute; left: 70px; right: 70px; top: 250px; text-align: center; font-family: Plex; font-weight: 700;
+  font-size: 96px; line-height: 1.35; text-shadow: 0 6px 40px rgba(0,0,0,.45); }
+.head .hl { color: #F5B83D; }
+.sub { position: absolute; left: 90px; right: 90px; text-align: center; font-weight: 600; font-size: 50px; line-height: 1.5; color: #C9D6FF; }
+/* phone */
+.phone { position: absolute; left: 50%; width: 600px; height: 1180px; margin-left: -300px; border-radius: 76px; padding: 18px;
+  background: linear-gradient(160deg, #2a3350, #0c1122 60%, #1b2440);
+  box-shadow: 0 2px 10px rgba(0,0,0,.5), 0 40px 120px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.25); }
+.phone .screen { width: 100%; height: 100%; border-radius: 60px; overflow: hidden; background: #fff; position: relative; }
+.phone .screen img { width: 100%; display: block; position: absolute; top: 0; left: 0; }
+.phone .notch { position: absolute; top: 34px; left: 50%; width: 120px; height: 34px; margin-left: -60px; border-radius: 20px; background: #05070d; z-index: 3; }
+.phone .glare { position: absolute; inset: 18px; border-radius: 60px; pointer-events: none;
+  background: linear-gradient(115deg, rgba(255,255,255,0) 35%, rgba(255,255,255,.16) 48%, rgba(255,255,255,0) 60%); background-size: 300% 100%; z-index: 4; }
+/* cards */
+.card { position: absolute; border-radius: 34px; padding: 26px 34px; font-weight: 700; font-size: 44px; color: #0b1430;
+  background: linear-gradient(180deg, #ffffff, #eef3ff); box-shadow: 0 2px 10px rgba(0,0,0,.25), 0 28px 70px rgba(2,8,30,.55), inset 0 1px 0 #fff;
+  display: flex; align-items: center; gap: 22px; white-space: nowrap; }
+.chip { display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; padding: 10px 24px; font-size: 34px; font-weight: 700; }
+.note { position: absolute; width: 330px; padding: 30px 30px 36px; font-family: Kufi; font-size: 50px; line-height: 1.35; color: #3b2a07; text-align: center;
+  background: linear-gradient(170deg, #ffe58a, #f7cf4f); box-shadow: 0 2px 8px rgba(0,0,0,.3), 0 26px 60px rgba(0,0,0,.5); border-radius: 6px; }
+.bubble { position: absolute; max-width: 520px; padding: 24px 34px; font-size: 44px; font-weight: 600; border-radius: 40px; color: #0b1430;
+  background: #fff; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+.bubble.me { background: #dcf8c6; }
+.bubble small { display: block; font-size: 26px; color: #6b7690; font-weight: 500; margin-top: 4px; }
+.ring { position: absolute; border-radius: 50%; border: 10px solid rgba(147,180,255,.9); }
+.btn { position: absolute; left: 50%; transform: translateX(-50%); padding: 34px 90px; border-radius: 999px; font-weight: 700; font-size: 60px; color: #0b2a8f;
+  background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.3), 0 30px 80px rgba(37,99,235,.55); overflow: hidden; white-space: nowrap; }
+.btn .sweep { position: absolute; top: 0; bottom: 0; width: 160px; background: linear-gradient(90deg, transparent, rgba(37,99,235,.25), transparent); }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+#vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(85% 60% at 50% 45%, transparent 55%, rgba(0,0,0,.55) 100%); }
+#grain { position: absolute; inset: -40px; background: url(assets/grain.png); mix-blend-mode: overlay; opacity: .5; pointer-events: none; }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob" id="b1" style="width:900px;height:900px;background:#1D4ED8;left:-300px;top:-200px"></div>
+  <div class="blob" id="b2" style="width:800px;height:800px;background:#3B9BF6;right:-320px;top:900px"></div>
+  <div class="blob" id="b3" style="width:700px;height:700px;background:#b4232a;left:190px;top:600px;opacity:0"></div>
+
+  <!-- A · chaos -->
+  <div class="scene" id="A">
+    <div class="head" id="A_h1">عييت من <span class="hl">الكواغط</span><br>والميساجات؟</div>
+    <div id="A_items"></div>
+    <div class="head" id="A_h2" style="top:1430px;font-size:96px;color:#ff6b6b">واش ناقص؟!</div>
+  </div>
+
+  <!-- B · slam -->
+  <div class="scene" id="B">
+    <div class="ring" id="B_ring"></div>
+    <div class="ring" id="B_ring2"></div>
+    <svg id="B_logo" class="abs" width="420" height="420" viewBox="0 0 108 108" style="left:330px;top:520px">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient></defs>
+      <rect x="4" y="4" width="100" height="100" rx="26" fill="url(#lg)"/>
+      <path fill="#fff" d="M32,34 L76,34 L76,62 C76,72 68,80 58,80 L50,80 C40,80 32,72 32,62 Z"/>
+      <path stroke="#E9A23B" stroke-width="3" stroke-linecap="round" d="M32,44 L76,44"/>
+      <path id="B_check" stroke="#1D4ED8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M43,60 L51,68 L66,53" stroke-dasharray="40" stroke-dashoffset="40"/>
+    </svg>
+    <div class="head" id="B_word" style="top:1000px;font-size:230px;line-height:1.2;font-family:Kufi">جيب</div>
+    <div class="head" id="B_tag" style="top:1300px;font-size:96px;color:#BFD3FF">حتى يفرغ <span class="hl">الجيب</span></div>
+  </div>
+
+  <!-- C · bulk list -->
+  <div class="scene" id="C">
+    <div class="head" id="C_h">قائمة <span class="hl">وحدة</span>… فيها كلّش</div>
+    <div class="phone" id="C_phone" style="top:520px"><div class="notch"></div><div class="screen"><img id="C_img" src="assets/08_add_item.jpg"></div><div class="glare"></div></div>
+    <div id="C_rows"></div>
+    <div id="C_branches"></div>
+  </div>
+
+  <!-- D · receiving -->
+  <div class="scene" id="D">
+    <div class="head" id="D_h">الخدامين يعلّمو<br><span class="hl">واش جابو</span></div>
+    <div class="phone" id="D_phone" style="top:560px"><div class="notch"></div><div class="screen"><img src="assets/06_list_details.jpg"></div><div class="glare"></div></div>
+    <div class="card" id="D_c1" style="left:70px;top:900px"><span class="chip" style="background:#dcfce7;color:#15803d">✓ تمّ</span>عصير · 12 حبة</div>
+    <div class="card" id="D_c2" style="right:60px;top:1180px;flex-direction:column;align-items:stretch;gap:14px">
+      <div style="display:flex;gap:18px;align-items:center"><span class="chip" style="background:#fff1d6;color:#b45309">جزئي</span>ماء معدني</div>
+      <div style="height:18px;border-radius:9px;background:#e3e9f7;overflow:hidden"><div id="D_bar" style="height:100%;width:0;background:linear-gradient(90deg,#F5B83D,#e98a1b);border-radius:9px"></div></div>
+      <div style="font-size:34px;color:#475273;font-weight:600">وصل <span id="D_num" class="ltr">0</span> من <span class="ltr">20</span> · الباقي <span id="D_left" class="ltr">20</span></div>
+    </div>
+  </div>
+
+  <!-- E · team -->
+  <div class="scene" id="E">
+    <div class="head" id="E_h">عرّض <span class="hl">فريقك</span> برابط</div>
+    <div class="phone" id="E_phone" style="top:560px"><div class="notch"></div><div class="screen"><img src="assets/10_team.jpg"></div><div class="glare"></div></div>
+    <div class="card" id="E_link" style="left:50%;top:470px;transform:translateX(-50%);font-size:46px">
+      <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.4" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>
+      رابط دعوة
+    </div>
+    <div id="E_people"></div>
+  </div>
+
+  <!-- F · offline -->
+  <div class="scene" id="F">
+    <div class="head" id="F_h">يخدم <span class="hl">بلا أنترنت</span></div>
+    <div class="phone" id="F_phone" style="top:560px"><div class="notch"></div><div class="screen"><img src="assets/07_list_details_dark.jpg"></div><div class="glare"></div></div>
+    <div class="card" id="F_badge" style="left:50%;top:1330px;transform:translateX(-50%);font-size:48px">
+      <svg id="F_wifi" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0"/><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor"/><path id="F_slash" d="M3 3l18 18" stroke="#dc2626"/></svg>
+      <span id="F_txt">بلا ريزو</span>
+    </div>
+    <svg id="F_sync" class="abs" width="240" height="240" viewBox="0 0 24 24" fill="none" stroke="#93C5FD" stroke-width="1.6" stroke-linecap="round" style="left:420px;top:880px">
+      <path d="M20 12a8 8 0 0 1-14.3 4.9"/><path d="M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.5 3.5v4h-4"/><path d="M5.5 20.5v-4h4"/>
+    </svg>
+  </div>
+
+  <!-- G · lockup -->
+  <div class="scene" id="G">
+    <svg id="G_logo" class="abs" width="360" height="360" viewBox="0 0 108 108" style="left:360px;top:420px">
+      <rect x="4" y="4" width="100" height="100" rx="26" fill="url(#lg)"/>
+      <path fill="#fff" d="M32,34 L76,34 L76,62 C76,72 68,80 58,80 L50,80 C40,80 32,72 32,62 Z"/>
+      <path stroke="#E9A23B" stroke-width="3" stroke-linecap="round" d="M32,44 L76,44"/>
+      <path stroke="#1D4ED8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M43,60 L51,68 L66,53"/>
+    </svg>
+    <div class="head" id="G_word" style="top:850px;font-size:100px;line-height:1.3;white-space:nowrap;left:0;right:0">جيب حتى يفرغ الجيب</div>
+    <div class="sub" id="G_sub" style="top:1130px">قوائم مشتريات محلّك… مع فريقك، بالفروع</div>
+    <div class="btn" id="G_btn" style="top:1320px"><div class="sweep" id="G_sweep"></div>حمّلو ضرك</div>
+    <div class="sub" id="G_feat" style="top:1540px;font-size:36px;color:#8FA7E8">قوائم · فروع · فريق · بلا أنترنت</div>
+  </div>
+
+  <div id="flash"></div>
+  <div id="vignette"></div>
+  <div id="grain"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const E = {
+  lin: x => x,
+  out: x => 1 - Math.pow(1 - x, 3),
+  in: x => x * x * x,
+  io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  back: x => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); },
+};
+// interpolate with clamping, like Remotion's interpolate(extrapolate: 'clamp')
+function k(t, t0, t1, v0, v1, ease = E.out) { const p = clamp((t - t0) / (t1 - t0)); return v0 + (v1 - v0) * ease(p); }
+// damped spring 0→1 starting at t0
+function spring(t, t0, stiff = 170, damp = 13) {
+  if (t < t0) return 0;
+  const x = t - t0, w0 = Math.sqrt(stiff), z = damp / (2 * w0);
+  if (z >= 1) return 1 - Math.exp(-w0 * x) * (1 + w0 * x);
+  const w1 = w0 * Math.sqrt(1 - z * z);
+  return 1 - Math.exp(-z * w0 * x) * (Math.cos(w1 * x) + (z * w0 / w1) * Math.sin(w1 * x));
+}
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// Scene windows (seconds). Voice-over segments are placed to these in the audio mix.
+const S = { A: [0, 5.62], B: [5.62, 8.4], C: [8.4, 12.65], D: [12.65, 17.75], E: [17.75, 21.7], F: [21.7, 26.2], G: [26.2, 31.0] };
+const DURATION = 31.0;
+
+function sceneAlpha(t, [a, b], fadeIn = .25, fadeOut = .22) {
+  if (t < a - fadeIn || t > b) return 0;
+  return Math.min(k(t, a - fadeIn, a, 0, 1, E.lin), k(t, b - fadeOut, b, 1, 0, E.lin));
+}
+
+// ── A: notes & messages ──────────────────────────────────────────────────────
+const chaos = [
+  { type: 'note', txt: 'نسيت<br>الزيت!', x: 80, y: 640, r: -9, at: .35 },
+  { type: 'bubble', txt: 'واش نجيب من السوق؟<small>منذ دقيقة</small>', x: 470, y: 600, r: 4, at: .7 },
+  { type: 'note', txt: 'شحال من<br>كيس دقيق؟', x: 640, y: 860, r: 8, at: 1.05 },
+  { type: 'bubble me', txt: 'جبت السكر<small>البارح</small>', x: 90, y: 1010, r: -5, at: 1.5 },
+  { type: 'bubble', txt: 'كاش واحد جاب الحليب؟', x: 380, y: 1150, r: 3, at: 1.95 },
+  { type: 'note', txt: 'الما<br>خلاص!', x: 120, y: 1260, r: -12, at: 2.4 },
+  { type: 'bubble me', txt: 'قداش بقا؟؟<small>الآن</small>', x: 560, y: 1330, r: -4, at: 2.8 },
+  { type: 'note', txt: 'جيب<br>الصابون', x: 700, y: 520, r: 11, at: 3.15 },
+];
+const box = $('A_items');
+chaos.forEach((c, i) => {
+  const el = document.createElement('div');
+  el.className = c.type; el.innerHTML = c.txt; el.style.left = c.x + 'px'; el.style.top = c.y + 'px';
+  c.el = el; c.dx = (rnd() - .5) * 2; c.dy = (rnd() - .5) * 2; box.appendChild(el);
+});
+
+// ── C: rows typed in, branches ───────────────────────────────────────────────
+const rows = [
+  { n: 'سكر', q: '2', u: 'كيس', at: 9.15 },
+  { n: 'زيت زيتون', q: '3', u: 'قطعة', at: 9.6 },
+  { n: 'ماء معدني', q: '12', u: 'حبة', at: 10.05 },
+];
+rows.forEach((r, i) => {
+  const el = document.createElement('div');
+  el.className = 'card'; el.style.right = '40px'; el.style.top = (720 + i * 150) + 'px'; el.style.fontSize = '42px'; el.style.padding = '20px 30px';
+  el.innerHTML = `<span class="chip" style="background:#1D4ED8;color:#fff;padding:6px 20px">${i + 1}</span><span class="nm"></span><span class="chip" style="background:#eef3ff;color:#1D4ED8"><span class="ltr">×${r.q}</span> ${r.u}</span>`;
+  r.el = el; r.nm = el.querySelector('.nm'); $('C_rows').appendChild(el);
+});
+const branches = [{ n: 'فرع المشروبات', at: 11.0 }, { n: 'فرع المواد الغذائية', at: 11.3 }, { n: 'فرع التنظيف', at: 11.6 }];
+branches.forEach((b, i) => {
+  const el = document.createElement('div');
+  el.className = 'card'; el.style.left = '50px'; el.style.top = (1250 + i * 120) + 'px'; el.style.fontSize = '38px'; el.style.padding = '16px 28px';
+  el.innerHTML = `<span class="chip" style="background:#1D4ED8;color:#fff;padding:4px 16px" class="ltr">0${i + 1}</span>${b.n}`;
+  b.el = el; $('C_branches').appendChild(el);
+});
+
+// ── E: people joining ────────────────────────────────────────────────────────
+const people = [
+  { i: 'ك', n: 'karim_01', role: 'مسؤول', c: '#1D4ED8', x: 40, y: 830, at: 19.0 },
+  { i: 'م', n: 'mourad', role: 'عضو', c: '#0f766e', x: 600, y: 1060, at: 19.45 },
+  { i: 'س', n: 'sara_dz', role: 'عضو', c: '#b45309', x: 60, y: 1290, at: 19.9 },
+];
+people.forEach(p => {
+  const el = document.createElement('div');
+  el.className = 'card'; el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; el.style.fontSize = '38px'; el.style.padding = '18px 28px';
+  el.innerHTML = `<span style="width:70px;height:70px;border-radius:50%;background:${p.c};color:#fff;display:flex;align-items:center;justify-content:center;font-size:38px">${p.i}</span>
+    <span><span class="ltr" style="display:block">@${p.n}</span><span class="chip" style="background:#eef3ff;color:${p.c};font-size:28px;padding:4px 16px">${p.role}</span></span>`;
+  p.el = el; $('E_people').appendChild(el);
+});
+
+function phoneIn(el, t, t0, baseTop) {
+  const p = spring(t, t0, 120, 14);
+  el.style.transform = `translateY(${(1 - p) * 900}px) rotate(${(1 - p) * 8}deg)`;
+  el.querySelector('.glare').style.backgroundPosition = `${k(t, t0 + .3, t0 + 1.6, 100, -100, E.io)}% 0`;
+}
+function headIn(el, t, t0) {
+  const p = spring(t, t0, 200, 16);
+  el.style.opacity = clamp(p * 1.4); el.style.transform = `translateY(${(1 - p) * 60}px) scale(${.92 + .08 * p})`;
+}
+function pop(el, t, t0, from = .4, extra = '') {
+  const p = spring(t, t0, 260, 15);
+  el.style.opacity = t < t0 ? 0 : clamp((t - t0) * 8);
+  el.style.transform = `${extra} scale(${from + (1 - from) * p})`;
+}
+
+window.seek = function (t) {
+  // background drift
+  $('b1').style.transform = `translate(${Math.sin(t * .4) * 80}px, ${Math.cos(t * .3) * 60}px)`;
+  $('b2').style.transform = `translate(${Math.cos(t * .35) * 90}px, ${Math.sin(t * .45) * 70}px)`;
+  $('b3').style.opacity = t < 5.62 ? k(t, 2.0, 5.0, 0, .55, E.lin) : 0;
+  $('grain').style.transform = `translate(${(Math.floor(t * 30) * 37) % 40 - 20}px, ${(Math.floor(t * 30) * 53) % 40 - 20}px)`;
+
+  // A
+  const a = sceneAlpha(t, S.A, 0.01, 0.05); $('A').style.opacity = a;
+  if (a > 0) {
+    headIn($('A_h1'), t, .1);
+    const suck = k(t, 4.55, 5.6, 0, 1, E.in);
+    chaos.forEach((c, i) => {
+      const p = spring(t, c.at, 230, 12);
+      const shake = t > 3.3 ? Math.sin(t * 40 + i) * k(t, 3.3, 4.5, 0, 9, E.lin) : 0;
+      const cx = 540 - (c.x + 170), cy = 980 - (c.y + 60);
+      c.el.style.opacity = t < c.at ? 0 : clamp((t - c.at) * 7) * (1 - suck * .2);
+      c.el.style.transform = `translate(${cx * suck + shake}px, ${cy * suck}px) rotate(${c.r * p + shake * .4 + suck * 180 * c.dx}deg) scale(${(.3 + .7 * p) * (1 - suck * .85)})`;
+    });
+    pop($('A_h2'), t, 4.45, .5);
+    $('A_h1').style.transform += ` translateY(${-k(t, 4.55, 5.5, 0, 140, E.in)}px)`;
+    $('A_h1').style.opacity = clamp(Number($('A_h1').style.opacity) * (1 - k(t, 4.8, 5.5, 0, 1, E.lin)));
+  }
+
+  // B
+  const b = sceneAlpha(t, S.B, 0.01, 0.25); $('B').style.opacity = b;
+  if (b > 0) {
+    const s = spring(t, 5.62, 220, 11);
+    $('B_logo').style.transform = `scale(${s}) rotate(${(1 - s) * -25}deg)`;
+    $('B_check').style.strokeDashoffset = k(t, 5.85, 6.25, 40, 0, E.out);
+    [['B_ring', 5.62], ['B_ring2', 5.8]].forEach(([id, t0]) => {
+      const p = k(t, t0, t0 + .9, 0, 1, E.out), r = 200 + p * 900;
+      Object.assign($(id).style, { width: r + 'px', height: r + 'px', left: (540 - r / 2) + 'px', top: (730 - r / 2) + 'px', opacity: t < t0 ? 0 : (1 - p) * .8 });
+    });
+    pop($('B_word'), t, 6.05, .3);
+    headIn($('B_tag'), t, 6.4);
+    const zoom = k(t, 7.4, 8.4, 1, 1.08, E.in); $('B').style.transform = `scale(${zoom})`;
+  }
+
+  // C
+  const c = sceneAlpha(t, S.C); $('C').style.opacity = c;
+  if (c > 0) {
+    headIn($('C_h'), t, 8.45);
+    phoneIn($('C_phone'), t, 8.35, 520);
+    $('C_phone').style.transform += ` translateX(${-k(t, 8.9, 9.4, 0, 150)}px) scale(${k(t, 8.9, 9.4, 1, .86)})`;
+    rows.forEach(r => {
+      pop(r.el, t, r.at, .6, `translateX(${(1 - spring(t, r.at, 200, 16)) * -120}px)`);
+      const chars = Math.floor(clamp((t - r.at) / .35) * r.n.length);
+      r.nm.textContent = r.n.slice(0, Math.max(chars, t >= r.at ? 1 : 0));
+    });
+    branches.forEach(bx => pop(bx.el, t, bx.at, .5, `translateX(${(1 - spring(t, bx.at, 200, 16)) * 120}px)`));
+  }
+
+  // D
+  const d = sceneAlpha(t, S.D); $('D').style.opacity = d;
+  if (d > 0) {
+    headIn($('D_h'), t, 12.7);
+    phoneIn($('D_phone'), t, 12.6, 560);
+    $('D_phone').style.transform += ` scale(.9)`;
+    pop($('D_c1'), t, 14.0, .5, `rotate(-3deg)`);
+    pop($('D_c2'), t, 15.6, .5, `rotate(2deg)`);
+    const fill = k(t, 15.9, 16.9, 0, 12, E.io);
+    $('D_bar').style.width = (fill / 20 * 100) + '%';
+    $('D_num').textContent = Math.round(fill); $('D_left').textContent = 20 - Math.round(fill);
+  }
+
+  // E
+  const e = sceneAlpha(t, S.E); $('E').style.opacity = e;
+  if (e > 0) {
+    headIn($('E_h'), t, 17.8);
+    phoneIn($('E_phone'), t, 17.7, 560);
+    $('E_phone').style.transform += ` scale(.88)`;
+    pop($('E_link'), t, 18.75, .4, 'translateX(-50%)');
+    people.forEach(p => pop(p.el, t, p.at, .4, `translateY(${(1 - spring(t, p.at, 200, 15)) * 80}px)`));
+  }
+
+  // F
+  const f = sceneAlpha(t, S.F); $('F').style.opacity = f;
+  if (f > 0) {
+    headIn($('F_h'), t, 21.75);
+    phoneIn($('F_phone'), t, 21.65, 560);
+    $('F_phone').style.transform += ` scale(.88)`;
+    const online = t >= 23.45;
+    pop($('F_badge'), t, 22.4, .5, 'translateX(-50%)');
+    $('F_wifi').style.color = online ? '#16a34a' : '#94a3b8';
+    $('F_wifi').style.stroke = online ? '#16a34a' : '#94a3b8';
+    $('F_slash').style.opacity = online ? 0 : 1;
+    $('F_txt').textContent = t < 23.45 ? 'بلا ريزو… والخدمة ماشية' : (t < 24.75 ? 'رجع الريزو… مزامنة' : 'تمت المزامنة ✓');
+    const spin = t >= 23.45 && t < 25.4;
+    $('F_sync').style.opacity = spin ? k(t, 23.45, 23.7, 0, 1, E.lin) * k(t, 25.0, 25.4, 1, 0, E.lin) : 0;
+    $('F_sync').style.transform = `rotate(${(t - 23.45) * 300}deg)`;
+    $('F_phone').querySelector('.screen').style.filter = online ? 'none' : `grayscale(${k(t, 22.3, 22.8, 0, .7)})`;
+  }
+
+  // G
+  const g = sceneAlpha(t, S.G, .2, .01); $('G').style.opacity = g;
+  if (g > 0) {
+    const s = spring(t, 26.25, 220, 12);
+    $('G_logo').style.transform = `scale(${s})`;
+    headIn($('G_word'), t, 26.4);
+    headIn($('G_sub'), t, 26.75);
+    pop($('G_btn'), t, 27.05, .5, 'translateX(-50%)');
+    $('G_sweep').style.left = k(t, 27.6, 28.6, -200, 700, E.io) + 'px';
+    const pulse = t > 28.8 ? 1 + Math.sin((t - 28.8) * 6) * .025 : 1;
+    $('G_btn').style.transform += ` scale(${pulse})`;
+    headIn($('G_feat'), t, 27.6);
+    $('G_logo').style.filter = `drop-shadow(0 0 ${30 + Math.sin(t * 3) * 10}px rgba(59,130,246,.7))`;
+  }
+
+  // flash on the slam and the lockup
+  const fl = t < 5.6 ? 0 : k(t, 5.6, 5.95, .95, 0, E.out);
+  const fl2 = t < 26.2 ? 0 : k(t, 26.2, 26.5, .5, 0, E.out);
+  $('flash').style.opacity = Math.max(fl, fl2);
+  $('stage').style.transform = t >= 5.6 && t < 5.9 ? `translate(${Math.sin(t * 90) * 14}px, ${Math.cos(t * 80) * 10}px)` : 'none';
+};
+window.DURATION = DURATION;
+window.seek(0);
+</script>
+</body>
+</html>
