@@ -31,11 +31,28 @@ class JeebApplication : Application(), Configuration.Provider {
         syncManager.get().start()
     }
 
+    /**
+     * High-importance channel: notifications drop down from the top of the screen (heads-up), with sound
+     * and vibration. A channel's importance can't be raised once created, so the old default-importance
+     * channel is replaced by a new id.
+     */
     private fun createNotificationChannel() {
-        val channel = NotificationChannel(CHANNEL_UPDATES, getString(R.string.channel_updates), NotificationManager.IMPORTANCE_DEFAULT)
-            .apply { description = getString(R.string.channel_updates_desc) }
-        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        val nm = getSystemService(NotificationManager::class.java)
+        nm.deleteNotificationChannel(OLD_CHANNEL)
+        val channel = NotificationChannel(CHANNEL_UPDATES, getString(R.string.channel_updates), NotificationManager.IMPORTANCE_HIGH).apply {
+            description = getString(R.string.channel_updates_desc)
+            enableVibration(true)
+            vibrationPattern = longArrayOf(0, 180, 90, 180)
+            enableLights(true)
+            lightColor = 0xFF1D3FBF.toInt()
+            setShowBadge(true)
+            lockscreenVisibility = android.app.Notification.VISIBILITY_PRIVATE
+        }
+        nm.createNotificationChannel(channel)
     }
 
-    companion object { const val CHANNEL_UPDATES = "jeeb_updates" }
+    companion object {
+        const val CHANNEL_UPDATES = "jeeb_alerts"
+        private const val OLD_CHANNEL = "jeeb_updates"
+    }
 }

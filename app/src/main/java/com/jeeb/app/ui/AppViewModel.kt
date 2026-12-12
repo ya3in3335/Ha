@@ -63,4 +63,10 @@ class AppViewModel @Inject constructor(
         _listLink.value = ListDeepLink(workspaceId, listId)
     }
     fun consumeListLink() { _listLink.value = null }
+
+    private val _supportLink = MutableStateFlow(false)
+    /** A "support replied" notification was tapped. */
+    val supportLink: StateFlow<Boolean> = _supportLink
+    fun onOpenSupport() { _supportLink.value = true }
+    fun consumeSupportLink() { _supportLink.value = false }
 }

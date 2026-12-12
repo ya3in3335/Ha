@@ -37,20 +37,8 @@ class JeebMessagingService : FirebaseMessagingService() {
             android.os.Build.VERSION.SDK_INT >= 33
         ) return
 
-        val intent = Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra(MainActivity.EXTRA_WORKSPACE_ID, message.data["workspaceId"])
-            putExtra(MainActivity.EXTRA_LIST_ID, message.data["listId"])
-        }
-        val pending = PendingIntent.getActivity(this, message.hashCode(), intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val n = NotificationCompat.Builder(this, JeebApplication.CHANNEL_UPDATES)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(title)
-            .setContentText(body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-            .setAutoCancel(true)
-            .setContentIntent(pending)
-            .build()
-        NotificationManagerCompat.from(this).notify(System.currentTimeMillis().toInt(), n)
+        val id = message.messageId ?: System.currentTimeMillis().toString()
+        val n = LocalNotifier.build(this, id, title, body, message.data["workspaceId"], message.data["listId"], message.data["type"])
+        NotificationManagerCompat.from(this).notify(id.hashCode(), n)
     }
 }

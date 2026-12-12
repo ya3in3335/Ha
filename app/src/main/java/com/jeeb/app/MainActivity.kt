@@ -70,11 +70,13 @@ class MainActivity : ComponentActivity() {
         }
         val ws = intent.getStringExtra(EXTRA_WORKSPACE_ID)
         val list = intent.getStringExtra(EXTRA_LIST_ID)
-        if (!ws.isNullOrBlank() && !list.isNullOrBlank()) appViewModel.onOpenList(ws, list)
+        if (intent.getStringExtra(EXTRA_TYPE) == "support") appViewModel.onOpenSupport()
+        else if (!ws.isNullOrBlank() && !list.isNullOrBlank()) appViewModel.onOpenList(ws, list)
     }
 
     companion object {
         const val EXTRA_WORKSPACE_ID = "workspaceId"
         const val EXTRA_LIST_ID = "listId"
+        const val EXTRA_TYPE = "type"
     }
 }

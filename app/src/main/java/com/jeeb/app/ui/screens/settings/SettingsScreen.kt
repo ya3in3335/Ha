@@ -21,6 +21,8 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.GroupAdd
 import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material.icons.outlined.SupportAgent
+import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -114,6 +116,7 @@ fun SettingsScreen(
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(it) } }
     var confirmLeave by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     Scaffold(topBar = { JeebTopBar(stringResource(R.string.settings_title)) }, snackbarHost = { SnackbarHost(snackbar) }) { p ->
@@ -151,6 +154,19 @@ fun SettingsScreen(
                         Toggle(stringResource(R.string.notif_itemStatusChanged), prefs.itemStatusChanged) { vm.setPrefs(prefs.copy(itemStatusChanged = it)) }
                         Toggle(stringResource(R.string.notif_inviteAccepted), prefs.inviteAccepted) { vm.setPrefs(prefs.copy(inviteAccepted = it)) }
                         Toggle(stringResource(R.string.notif_inviteRevoked), prefs.inviteRevoked) { vm.setPrefs(prefs.copy(inviteRevoked = it)) }
+                        Nav(Icons.Outlined.NotificationsActive, "جرّب إشعار (يهبط من الفوق)", onClick = {
+                            if (Build.VERSION.SDK_INT >= 33) permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            com.jeeb.app.data.messaging.LocalNotifier(context).show(
+                                "test_" + System.currentTimeMillis(), "جيب 👋", "هكذا تظهر الإشعارات: من فوق الشاشة، بالصوت والاهتزاز.", null, null,
+                            )
+                        })
+                        Nav(Icons.Outlined.Tune, "إعدادات الإشعارات في الهاتف", onClick = {
+                            // Some phones (e.g. Xiaomi) keep "floating / pop-up" notifications off until the user allows them here.
+                            runCatching {
+                                context.startActivity(android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName))
+                            }
+                        })
                     }
                 }
             }

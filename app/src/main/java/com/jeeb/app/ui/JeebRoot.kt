@@ -133,6 +133,10 @@ private fun MainNav(vm: AppViewModel, gate: Gate.Main) {
             nav.navigate(Route.Join(token))
         }
     }
+    val supportLink by vm.supportLink.collectAsStateWithLifecycle()
+    LaunchedEffect(supportLink, ws) {
+        if (supportLink && ws != null) { vm.consumeSupportLink(); nav.navigate(Route.Support) }
+    }
     LaunchedEffect(listLink, ws) {
         val link = listLink ?: return@LaunchedEffect
         if (ws == link.workspaceId) {

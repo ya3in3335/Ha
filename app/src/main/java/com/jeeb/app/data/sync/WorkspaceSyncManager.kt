@@ -111,7 +111,7 @@ class WorkspaceSyncManager @Inject constructor(
                             firestore.document(FirestorePaths.user(uid)).get().await().get("notificationPrefs") as? Map<String, Any?>
                         }.getOrNull().orEmpty()
                         if (prefs["enabled"] != false) fresh.filter { prefs[it.getString("type")] != false }.forEach {
-                            notifier.show(it.id, it.getString("title").orEmpty(), it.getString("body").orEmpty(), it.getString("workspaceId"), it.getString("listId"))
+                            notifier.show(it.id, it.getString("title").orEmpty(), it.getString("body").orEmpty(), it.getString("workspaceId"), it.getString("listId"), it.getString("type"))
                         }
                     }
                     seenNotifications += snap.documents.map { it.id }
