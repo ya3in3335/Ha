@@ -194,6 +194,8 @@ internal fun DocumentSnapshot.toPlan(): WorkspacePlan = WorkspacePlan(
     referralCode = getString("referralCode"),
     referredBy = getString("referredBy"),
     partnerCode = getString("partnerCode"),
+    gift = getBoolean("gift") == true,
+    giftNote = getString("giftNote"),
 )
 
 internal fun DocumentSnapshot.toConfig(): BillingConfig {
@@ -210,5 +212,9 @@ internal fun DocumentSnapshot.toConfig(): BillingConfig {
         launchUsed = n("launch.used") ?: d.launchUsed,
         partnerDiscountPct = n("partnerDiscountPct") ?: d.partnerDiscountPct,
         enabled = getBoolean("enabled") ?: true,
+        salePctRaw = n("sale.pct") ?: 0,
+        saleUntil = getTimestamp("sale.until")?.toDate()?.time,
+        saleLabel = getString("sale.label")?.takeIf { it.isNotBlank() },
+        promo = getString("promo")?.takeIf { it.isNotBlank() },
     )
 }

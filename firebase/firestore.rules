@@ -20,6 +20,13 @@ service cloud.firestore {
 
     // ── helpers ──────────────────────────────────────────────────────────────
     function signedIn() { return request.auth != null; }
+    // App owner (admin panel at /admin): a verified Google email listed in owners/{email}.
+    // owners/ is written only from the console / scripts/cloudshell-admin.sh, never by clients.
+    function isOwner() {
+      return signedIn() && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && exists(/databases/$(database)/documents/owners/$(request.auth.token.email));
+    }
     function me() { return request.auth.uid; }
 
     function memberPath(ws) {
@@ -88,7 +95,7 @@ service cloud.firestore {
           && d.username is string && d.username.lower() == d.usernameNormalized
           && getAfter(/databases/$(database)/documents/usernames/$(d.usernameNormalized)).data.uid == me();
       }
-      allow read: if signedIn() && me() == userId;
+      allow read: if signedIn() && me() == userId || isOwner();
       allow create: if signedIn() && me() == userId
         && incoming().keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'createdAt', 'lastLoginAt',
                                       'notificationPrefs', 'username', 'usernameNormalized'])
@@ -123,7 +130,7 @@ service cloud.firestore {
           return d.keys().hasOnly(['workspaceId', 'workspaceName', 'role', 'joinedAt'])
             && d.workspaceId == workspaceId && str(d.workspaceName, 1, 60) && validRole(d.role);
         }
-        allow read: if signedIn() && me() == userId;
+        allow read: if signedIn() && me() == userId || isOwner();
         allow create: if signedIn() && me() == userId && validMembership(incoming())
           && isMemberAfter(workspaceId)
           && incoming().role == getAfter(memberPath(workspaceId)).data.role;
@@ -148,6 +155,12 @@ service cloud.firestore {
           && incoming().workspaceId is string && isMember(incoming().workspaceId)
           && (incoming().listId == null || incoming().listId is string)
           && incoming().read == false && incoming().senderUid == me() && incoming().createdAt == request.time;
+        // Announcements from the app owner to every user.
+        allow create: if isOwner()
+          && incoming().keys().hasOnly(['type', 'title', 'body', 'workspaceId', 'listId', 'read', 'createdAt', 'senderUid'])
+          && incoming().type == 'announcement'
+          && str(incoming().title, 1, 160) && str(incoming().body, 0, 600)
+          && incoming().read == false && incoming().createdAt == request.time;
       }
     }
 
@@ -229,7 +242,11 @@ service cloud.firestore {
       }
       function touched() { return incoming().diff(resource.data).affectedKeys(); }
 
-      allow read: if isMember(ws);
+      allow read: if isMember(ws) || isOwner();
+      // The owner can set any plan (gifts, corrections) but not rename or re-own a shop.
+      allow update: if isOwner()
+        && incoming().diff(resource.data).affectedKeys().hasOnly(['plan', 'planUntil', 'trial', 'gift', 'giftNote', 'updatedAt'])
+        && incoming().get('plan', 'free') in ['free', 'trader', 'business'];
       // Created together with the founder's admin member document (same batch).
       allow create: if signedIn()
         && incoming().keys().hasOnly(['name', 'ownerUid', 'createdAt', 'updatedAt', 'plan', 'planUntil', 'trial'])
@@ -288,7 +305,7 @@ service cloud.firestore {
             && d.invitedBy == get(invitePath(d.inviteId)).data.createdBy
             && getAfter(invitePath(d.inviteId)).data.usedCount == get(invitePath(d.inviteId)).data.usedCount + 1;
         }
-        allow read: if isMember(ws);
+        allow read: if isMember(ws) || isOwner();
         allow create: if signedIn() && memberUid == me() && memberShape(incoming())
           && (founder(incoming()) || joinsByInvite(incoming()));
         // Admins change role/permissions; the owner always stays admin (so a workspace never loses its last admin).
@@ -430,7 +447,7 @@ service cloud.firestore {
     // Referral codes: one per workspace, created by its admin together with workspaces/{ws}.referralCode.
     match /referralCodes/{code} {
       allow get: if signedIn();
-      allow list: if false;
+      allow list: if isOwner();
       allow create: if signedIn() && code.matches('^[A-Z0-9]{6}$')
         && incoming().keys().hasOnly(['ws', 'createdBy', 'createdAt'])
         && incoming().createdBy == me() && incoming().createdAt == request.time
@@ -441,15 +458,37 @@ service cloud.firestore {
     // Wholesaler partners: created by the owner (console); clients only check a code exists.
     match /partners/{code} {
       allow get: if signedIn();
+      allow list: if isOwner();
+      allow create, update: if isOwner() && code.matches('^[A-Z0-9]{4,12}$')
+        && incoming().keys().hasOnly(['name', 'phone', 'rate', 'active', 'createdAt', 'note'])
+        && str(incoming().name, 1, 80) && incoming().rate is number && incoming().rate >= 0 && incoming().rate <= 0.5
+        && incoming().active is bool;
+      allow delete: if false;
+      // Commissions are recorded by the billing server; the owner only marks them paid.
+      match /earnings/{id} {
+        allow read: if isOwner();
+        allow update: if isOwner() && incoming().diff(resource.data).affectedKeys().hasOnly(['paid', 'paidAt'])
+          && incoming().paid is bool;
+      }
+    }
+    // Owners list: each owner can check their own entry (the panel uses it to open).
+    match /owners/{email} {
+      allow get: if signedIn() && request.auth.token.email == email;
       allow list, write: if false;
-      match /earnings/{id} { allow read, write: if false; }
     }
     // Prices / launch places, maintained by the owner and the billing server.
     match /config/{docId} {
       allow get: if signedIn();
-      allow list, write: if false;
+      allow list: if false;
+      // Prices and offers are edited by the owner from the panel (launch.used is kept by the server).
+      allow create, update: if isOwner() && docId == 'billing'
+        && incoming().keys().hasOnly(['prices', 'launch', 'partnerDiscountPct', 'enabled', 'sale', 'promo', 'updatedAt'])
+        && incoming().get('partnerDiscountPct', 0) is int && incoming().get('partnerDiscountPct', 0) <= 50;
     }
-    // payments/{checkoutId}: billing server only (default deny).
+    // payments/{checkoutId}: written by the billing server, readable by the owner.
+    match /payments/{id} {
+      allow read: if isOwner();
+    }
 
     // Collection-group access to items (dashboard + offline sync of every active item in a workspace).
     // Queries MUST filter on workspaceId so the rule can be proven for every result.

@@ -236,6 +236,7 @@ fun PlansContent(
     LazyColumn(modifier, contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 40.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { StatusCard(ui, onTrial, local.busy) }
         item { UsageCard(ui) }
+        if (ui.config.salePct(ui.now) > 0 || ui.config.promo != null) item { OfferBanner(ui.config, ui.now) }
         if (ui.config.launchLeft > 0 && ui.current != PlanTier.BUSINESS) item { LaunchBanner(ui.config) }
         item {
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
@@ -287,6 +288,8 @@ private fun StatusCard(ui: PlansUi, onTrial: () -> Unit, busy: Boolean) {
             }
             val days = ui.plan.daysLeft(ui.now)
             val line = when {
+                ui.plan.gift && ui.current != PlanTier.FREE && ui.plan.isLifetime -> "هدية من إدارة التطبيق 🎁 — مدى الحياة"
+                ui.plan.gift && ui.current != PlanTier.FREE -> "هدية من إدارة التطبيق 🎁 — باقي $days يوم"
                 ui.plan.isTrialActive(ui.now) -> "تجربة مجانية — باقي $days يوم"
                 ui.current != PlanTier.FREE -> "مفعّلة — باقي $days يوم"
                 ui.plan.trial || ui.plan.paidOnce -> "انتهت المدة، رجعت المساحة للخطة المجانية"
@@ -327,6 +330,26 @@ private fun UsageCard(ui: PlansUi) {
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun OfferBanner(config: BillingConfig, now: Long) {
+    val pct = config.salePct(now)
+    Row(
+        Modifier.fillMaxWidth().background(Jeeb.extras.danger.copy(alpha = .10f), MaterialTheme.shapes.large)
+            .border(1.dp, Jeeb.extras.danger.copy(alpha = .35f), MaterialTheme.shapes.large).padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Outlined.Redeem, null, tint = Jeeb.extras.danger)
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            if (pct > 0) {
+                val until = config.saleUntil?.let { " حتى ${java.text.SimpleDateFormat("d/M", java.util.Locale.ROOT).format(java.util.Date(it))}" }.orEmpty()
+                Text("${config.saleLabel ?: "عرض خاص"}: تخفيض $pct% على كل الخطط$until", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
+            }
+            config.promo?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         }
     }
 }

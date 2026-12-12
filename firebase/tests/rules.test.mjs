@@ -471,3 +471,57 @@ describe("plans & billing", () => {
     await assertFails(getDocs(collection(a, "partners")));
   });
 });
+
+describe("app owner (admin panel)", () => {
+  const BOSS = "bossUid";
+  const boss = () => env.authenticatedContext(BOSS, { email: "boss@x.com", email_verified: true }).firestore();
+  const unverified = () => env.authenticatedContext("fakeBoss", { email: "boss@x.com", email_verified: false }).firestore();
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const f = ctx.firestore();
+      await setDoc(doc(f, "owners/boss@x.com"), { addedAt: Timestamp.now() });
+      await setDoc(doc(f, "payments/p1"), { ws: WS, amount: 1900 });
+      await setDoc(doc(f, "partners/GROS16"), { name: "جملة", rate: 0.2, active: true });
+      await setDoc(doc(f, "partners/GROS16/earnings/p1"), { ws: WS, commission: 380, paid: false });
+    });
+  });
+
+  it("reads every shop, user, payment and partner", async () => {
+    const f = boss();
+    await assertSucceeds(getDocs(collection(f, "workspaces")));
+    await assertSucceeds(getDocs(collection(f, `workspaces/${WS}/members`)));
+    await assertSucceeds(getDocs(query(collection(f, "users"), where("email", "==", "adminUid@x.com"))));
+    await assertSucceeds(getDocs(collection(f, `users/${ADMIN}/memberships`)));
+    await assertSucceeds(getDocs(collection(f, "payments")));
+    await assertSucceeds(getDocs(collection(f, "partners/GROS16/earnings")));
+    await assertSucceeds(getDoc(doc(f, "owners/boss@x.com")));
+  });
+  it("gives a free plan (gift) and edits offers, partners and commissions", async () => {
+    const f = boss();
+    await assertSucceeds(updateDoc(doc(f, `workspaces/${WS}`), { plan: "business", planUntil: Timestamp.fromDate(new Date("2100-01-01")), gift: true, giftNote: "جائزة", updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(f, `workspaces/${WS}`), { plan: "free", gift: false, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(f, `workspaces/${WS}`), { ownerUid: BOSS }));
+    await assertFails(updateDoc(doc(f, `workspaces/${WS}`), { plan: "gold" }));
+    await assertSucceeds(setDoc(doc(f, "config/billing"), { prices: { trader: { month: 190, year: 1900 } }, sale: { pct: 30, label: "رمضان" }, promo: "عرض رمضان", enabled: true, partnerDiscountPct: 10 }));
+    await assertFails(setDoc(doc(f, "config/other"), { x: 1 }));
+    await assertSucceeds(setDoc(doc(f, "partners/NEW1"), { name: "تاجر جملة", rate: 0.2, active: true }));
+    await assertFails(setDoc(doc(f, "partners/NEW2"), { name: "طماع", rate: 0.9, active: true }));
+    await assertSucceeds(updateDoc(doc(f, "partners/GROS16/earnings/p1"), { paid: true, paidAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(f, "partners/GROS16/earnings/p1"), { commission: 9999 }));
+    await assertFails(setDoc(doc(f, "payments/fake"), { ws: WS, amount: 0 }));
+  });
+  it("sends announcements to users", async () => {
+    const f = boss();
+    const n = { type: "announcement", title: "عرض", body: "تخفيض 30%", workspaceId: null, listId: null, read: false, createdAt: serverTimestamp(), senderUid: BOSS };
+    await assertSucceeds(setDoc(doc(f, `users/${MEMBER}/notifications/a1`), n));
+    await assertFails(setDoc(doc(db(ADMIN), `users/${MEMBER}/notifications/a2`), n));
+  });
+  it("nobody else gets these powers, not even with the same unverified email", async () => {
+    await assertFails(getDocs(collection(unverified(), "workspaces")));
+    await assertFails(getDocs(collection(db(ADMIN), "payments")));
+    await assertFails(updateDoc(doc(db(ADMIN), `workspaces/${WS}`), { plan: "business", gift: true, updatedAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(db(ADMIN), "config/billing"), { promo: "x" }));
+    await assertFails(setDoc(doc(db(ADMIN), "owners/adminUid@x.com"), { addedAt: serverTimestamp() }));
+    await assertFails(getDoc(doc(db(ADMIN), "owners/boss@x.com")));
+  });
+});

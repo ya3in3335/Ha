@@ -24,6 +24,11 @@ test("prices: launch, lock-in, partner discount", () => {
   assert.equal(price(cfg, "business", "year", {}), 7900);
   assert.equal(price(mergeConfig({ prices: { trader: { month: 190 } } }), "trader", "month", {}), 190);
   assert.throws(() => price(cfg, "gold", "year", {}));
+  // owner's sale: 30 % until a date, combined with the partner discount
+  const sale = mergeConfig({ sale: { pct: 30, until: NOW + DAY_MS } });
+  assert.equal(price(sale, "trader", "month", {}, NOW), 203);
+  assert.equal(price(sale, "trader", "month", { partnerCode: "G" }, NOW), 183);
+  assert.equal(price(sale, "trader", "month", {}, NOW + 2 * DAY_MS), 290);
 });
 
 test("grant: trial days kept, referral bonus once, upgrades start now", () => {

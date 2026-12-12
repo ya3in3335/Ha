@@ -47,6 +47,7 @@ export function mergeConfig(raw) {
     },
     partnerDiscountPct: n(c.partnerDiscountPct, DEFAULT_CONFIG.partnerDiscountPct),
     enabled: c.enabled !== false,
+    sale: { pct: n(c.sale?.pct, 0), until: typeof c.sale?.until === "number" ? c.sale.until : null },
   };
 }
 
@@ -54,13 +55,19 @@ export function launchApplies(config, plan, period, ws) {
   return plan === "trader" && period === "year" && (ws?.launchLocked === true || config.launch.total - config.launch.used > 0);
 }
 
-/** Amount in DZD for one payment. */
-export function price(config, plan, period, ws) {
+export function salePct(config, now) {
+  const s = config.sale || {};
+  return s.pct > 0 && (s.until == null || s.until > now) ? Math.min(90, s.pct) : 0;
+}
+
+/** Amount in DZD for one payment (launch price → owner's sale → partner discount). */
+export function price(config, plan, period, ws, now = Date.now()) {
   const base = config.prices[plan]?.[period];
   if (!base) throw new Error("bad plan");
   const amount = launchApplies(config, plan, period, ws) ? Math.min(base, config.launch.price) : base;
-  const discount = ws?.partnerCode ? Math.min(50, Math.max(0, config.partnerDiscountPct)) : 0;
-  return Math.ceil((amount * (100 - discount)) / 100);
+  const sale = salePct(config, now);
+  const partner = ws?.partnerCode ? Math.min(50, Math.max(0, config.partnerDiscountPct)) : 0;
+  return Math.ceil(((amount * (100 - sale)) / 100) * ((100 - partner) / 100) - 1e-9);
 }
 
 /**
@@ -76,6 +83,7 @@ export function computeGrant({ now, plan, period, ws, referrer, launch }) {
     planUntil: current + (PERIOD_DAYS[period] + bonus) * DAY_MS,
     trial: false,
     paidOnce: true,
+    gift: false,
   };
   const lockLaunch = launch && ws.launchLocked !== true;
   if (lockLaunch) update.launchLocked = true;

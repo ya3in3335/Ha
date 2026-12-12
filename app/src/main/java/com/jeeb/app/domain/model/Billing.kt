@@ -62,14 +62,15 @@ object Plans {
      * The launch price applies to the yearly Trader plan while launch places remain, or forever
      * for a workspace that already locked it in. A partner (wholesaler) code takes a percentage off.
      */
-    fun price(config: BillingConfig, tier: PlanTier, period: BillingPeriod, plan: WorkspacePlan?): Int {
+    fun price(config: BillingConfig, tier: PlanTier, period: BillingPeriod, plan: WorkspacePlan?, now: Long = System.currentTimeMillis()): Int {
         if (tier == PlanTier.FREE) return 0
         val base = config.prices[tier]?.get(period) ?: return 0
         val launch = tier == PlanTier.TRADER && period == BillingPeriod.YEAR &&
             (plan?.launchLocked == true || config.launchLeft > 0)
         val amount = if (launch) minOf(base, config.launchPrice) else base
-        val discount = if (plan?.partnerCode != null) config.partnerDiscountPct.coerceIn(0, 50) else 0
-        return ceil(amount * (100 - discount) / 100.0).toInt()
+        val sale = config.salePct(now)
+        val partner = if (plan?.partnerCode != null) config.partnerDiscountPct.coerceIn(0, 50) else 0
+        return ceil(amount * (100 - sale) / 100.0 * (100 - partner) / 100.0 - 1e-9).toInt()
     }
 
     fun launchApplies(config: BillingConfig, tier: PlanTier, period: BillingPeriod, plan: WorkspacePlan?): Boolean =
@@ -94,7 +95,13 @@ data class WorkspacePlan(
     val referralCode: String? = null,
     val referredBy: String? = null,
     val partnerCode: String? = null,
+    /** Given for free by the app owner (admin panel). */
+    val gift: Boolean = false,
+    val giftNote: String? = null,
 ) {
+    /** A gift that runs past 2090 is shown as "for life". */
+    val isLifetime: Boolean get() = (until ?: 0) > LIFETIME_AFTER
+
     fun effective(now: Long = System.currentTimeMillis()): PlanTier =
         if (tier != PlanTier.FREE && until != null && until > now) tier else PlanTier.FREE
 
@@ -105,6 +112,8 @@ data class WorkspacePlan(
 
     /** A code (referral or partner) can only be entered before the first payment, once. */
     val canEnterCode: Boolean get() = !paidOnce && referredBy == null && partnerCode == null
+
+    companion object { const val LIFETIME_AFTER = 3_786_000_000_000L } // ≈ 2090
 }
 
 /** config/billing — editable by the owner from the Firebase console; defaults used when missing. */
@@ -115,8 +124,17 @@ data class BillingConfig(
     val launchUsed: Int = 0,
     val partnerDiscountPct: Int = 10,
     val enabled: Boolean = true,
+    /** Limited-time sale set by the owner: percent off every paid plan until [saleUntil] (null = no end). */
+    val salePctRaw: Int = 0,
+    val saleUntil: Long? = null,
+    val saleLabel: String? = null,
+    /** Free text offer shown on the plans screen. */
+    val promo: String? = null,
 ) {
     val launchLeft: Int get() = max(0, launchTotal - launchUsed)
+
+    fun salePct(now: Long = System.currentTimeMillis()): Int =
+        if (salePctRaw > 0 && (saleUntil == null || saleUntil > now)) salePctRaw.coerceAtMost(90) else 0
 
     companion object {
         val DEFAULT_PRICES = mapOf(

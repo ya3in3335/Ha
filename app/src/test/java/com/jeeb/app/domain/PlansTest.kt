@@ -41,6 +41,12 @@ class PlansTest {
         assertEquals(261, Plans.price(cfg, PlanTier.TRADER, BillingPeriod.MONTH, WorkspacePlan(partnerCode = "GROS1")))
         assertEquals(0, Plans.price(cfg, PlanTier.FREE, BillingPeriod.YEAR, null))
         assertEquals(2, Plans.yearlySavingMonths(cfg, PlanTier.TRADER))
+        // Owner's sale (same numbers as billing/test): 30 % until tomorrow, then gone.
+        val sale = cfg.copy(salePctRaw = 30, saleUntil = now + day)
+        assertEquals(203, Plans.price(sale, PlanTier.TRADER, BillingPeriod.MONTH, null, now))
+        assertEquals(183, Plans.price(sale, PlanTier.TRADER, BillingPeriod.MONTH, WorkspacePlan(partnerCode = "G"), now))
+        assertEquals(290, Plans.price(sale, PlanTier.TRADER, BillingPeriod.MONTH, null, now + 2 * day))
+        assertTrue(WorkspacePlan(PlanTier.BUSINESS, java.time.Instant.parse("2100-01-01T00:00:00Z").toEpochMilli(), gift = true).isLifetime)
     }
 
     @Test fun limitsBlockOnlyAtTheLimit() {
