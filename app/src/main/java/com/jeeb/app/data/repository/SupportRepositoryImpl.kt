@@ -36,6 +36,7 @@ class SupportRepositoryImpl @Inject constructor(
     private val auth: FirebaseAuth,
     private val firestore: FirebaseFirestore,
     authUid: AuthUidProvider,
+    private val push: com.jeeb.app.data.messaging.PushClient,
 ) : SupportRepository {
 
     override val messages: Flow<List<SupportMessage>> = authUid.uid.flatMapLatest { uid ->
@@ -76,6 +77,7 @@ class SupportRepositoryImpl @Inject constructor(
                 "lastFrom" to "user", "unreadOwner" to true,
             ), SetOptions.merge())
         }.commit().await()
+        push.notifyOwner()
         Unit
     }
 

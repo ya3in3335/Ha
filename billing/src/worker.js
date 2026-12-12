@@ -5,6 +5,7 @@
 //   POST /webhook    Chargily → "checkout.paid" (HMAC-SHA256 "signature" header). The checkout is
 //                    re-read from Chargily, then the plan is granted in ONE atomic Firestore commit
 //                    guarded by payments/{checkoutId} (exists = false), so a retried webhook is a no-op.
+//   POST /notify, /notify-owner, /announce  push notifications through FCM (see "Push notifications").
 //   GET  /health     → ok
 //
 // The Firebase project stays on the free Spark plan: no Cloud Functions, the Worker writes with a
@@ -136,7 +137,7 @@ async function googleToken(env, fetchFn) {
   const iat = Math.floor(Date.now() / 1000);
   const header = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const claims = b64url(JSON.stringify({
-    iss: sa.client_email, scope: "https://www.googleapis.com/auth/datastore",
+    iss: sa.client_email, scope: "https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase.messaging",
     aud: "https://oauth2.googleapis.com/token", iat, exp: iat + 3600,
   }));
   const pem = sa.private_key.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
@@ -196,6 +197,16 @@ class Firestore {
     const j = await res.json();
     return fromValue({ mapValue: { fields: j.fields || {} } });
   }
+  /** Documents of a collection: [{ id, data }]. */
+  async list(path, pageSize = 100) {
+    const res = await this.fetch(`${this.base}/${path}?pageSize=${pageSize}`, { headers: await this.headers() });
+    if (!res.ok) return [];
+    const j = await res.json();
+    return (j.documents || []).map((d) => ({ id: d.name.split("/").pop(), data: fromValue({ mapValue: { fields: d.fields || {} } }) }));
+  }
+  async remove(path) {
+    await this.fetch(`${this.base}/${path}`, { method: "DELETE", headers: await this.headers() });
+  }
   /** Atomic commit. Returns false when a precondition failed (already processed). */
   async commit(writes) {
     const res = await this.fetch(`${this.base}:commit`, { method: "POST", headers: await this.headers(), body: JSON.stringify({ writes }) });
@@ -228,14 +239,19 @@ export function metadataOf(m) {
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8" } });
 
-async function verifyIdToken(env, fetchFn, idToken) {
+async function lookupUser(env, fetchFn, idToken) {
   const res = await fetchFn(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${env.FIREBASE_WEB_API_KEY}`, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken }),
   });
   if (!res.ok) return null;
   const j = await res.json();
-  return j.users?.[0]?.localId || null;
+  const u = j.users?.[0];
+  return u ? { uid: u.localId, email: (u.email || "").toLowerCase(), emailVerified: u.emailVerified === true } : null;
 }
+async function verifyIdToken(env, fetchFn, idToken) {
+  return (await lookupUser(env, fetchFn, idToken))?.uid || null;
+}
+const bearer = (request) => (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
 
 export async function handleCheckout(request, env, fetchFn = fetch) {
   const auth = request.headers.get("Authorization") || "";
@@ -415,6 +431,92 @@ export async function handlePaddleWebhook(request, env, fetchFn = fetch, now = D
   });
 }
 
+// ── Push notifications (FCM) ─────────────────────────────────────────────────
+// The apps write notification documents themselves (security rules check them), then ask this server to
+// deliver them as push messages, so they arrive even when the app is closed. Data-only, high priority:
+// the app shows them itself (heads-up), with the same id as its in-app listener (no duplicates).
+
+const PUSH_MAX_AGE_MS = 10 * 60_000;
+const strData = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined).map(([k, v]) => [k, String(v)]));
+
+/** Sends one FCM message. Returns "ok", "gone" (token no longer valid) or "error". */
+async function fcmSend(env, fetchFn, message) {
+  const res = await fetchFn(`https://fcm.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/messages:send`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${await googleToken(env, fetchFn)}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ message: { ...message, android: { priority: "HIGH", ttl: "86400s" } } }),
+  });
+  if (res.ok) return "ok";
+  const text = await res.text();
+  return res.status === 404 || /UNREGISTERED|INVALID_ARGUMENT.*token/i.test(text) ? "gone" : "error";
+}
+
+async function sendToTokens(env, fetchFn, fs, tokens, data) {
+  let sent = 0;
+  for (const t of tokens) {
+    const r = await fcmSend(env, fetchFn, { token: t.token, data });
+    if (r === "ok") sent++;
+    else if (r === "gone" && t.path) await fs.remove(t.path);
+  }
+  return sent;
+}
+
+/** POST /notify {paths: ["users/<uid>/notifications/<id>", ...]} — notifications the caller just wrote. */
+export async function handleNotify(request, env, fetchFn = fetch, now = Date.now()) {
+  const caller = await verifyIdToken(env, fetchFn, bearer(request));
+  if (!caller) return json(401, { error: "سجّل الدخول" });
+  const body = await request.json().catch(() => ({}));
+  const paths = Array.isArray(body.paths) ? body.paths.slice(0, 50) : [];
+  const fs = new Firestore(env, fetchFn);
+  let sent = 0;
+  for (const path of paths) {
+    const m = /^users\/([A-Za-z0-9_-]{1,128})\/notifications\/([A-Za-z0-9_-]{1,128})$/.exec(String(path));
+    if (!m) continue;
+    const [, to, id] = m;
+    const n = await fs.get(path);
+    // Only the sender may trigger a push, once, shortly after writing it.
+    if (!n || n.senderUid !== caller || n.pushedAt || !n.createdAt || now - n.createdAt > PUSH_MAX_AGE_MS) continue;
+    const user = (await fs.get(`users/${to}`)) || {};
+    const prefs = user.notificationPrefs || {};
+    if (prefs.enabled === false || (n.type && prefs[n.type] === false)) continue;
+    const tokens = (await fs.list(`users/${to}/fcmTokens`)).map((d) => ({ token: d.data.token || d.id, path: `users/${to}/fcmTokens/${d.id}` }));
+    sent += await sendToTokens(env, fetchFn, fs, tokens, strData({
+      id, title: n.title, body: n.body, type: n.type, workspaceId: n.workspaceId, listId: n.listId,
+    }));
+    await fs.commit([updateWrite(fs, path, { pushedAt: new Date(now) })]);
+  }
+  return json(200, { sent });
+}
+
+/** POST /notify-owner — the caller just wrote to support: tell the owner's devices (admin app). */
+export async function handleNotifyOwner(request, env, fetchFn = fetch, now = Date.now()) {
+  const caller = await verifyIdToken(env, fetchFn, bearer(request));
+  if (!caller) return json(401, { error: "سجّل الدخول" });
+  const fs = new Firestore(env, fetchFn);
+  const t = await fs.get(`support/${caller}`);
+  if (!t || t.lastFrom !== "user" || !t.lastAt || now - t.lastAt > PUSH_MAX_AGE_MS || (t.ownerPushedAt && t.ownerPushedAt >= t.lastAt)) {
+    return json(200, { sent: 0 });
+  }
+  const devices = (await fs.list("ownerDevices")).map((d) => ({ token: d.data.token || d.id, path: `ownerDevices/${d.id}` }));
+  const sent = await sendToTokens(env, fetchFn, fs, devices, strData({
+    id: `sup_${caller}`, title: `💬 @${t.username || "مستخدم"}`, body: t.lastText, type: "support", uid: caller,
+  }));
+  await fs.commit([updateWrite(fs, `support/${caller}`, { ownerPushedAt: new Date(now) })]);
+  return json(200, { sent });
+}
+
+/** POST /announce {id, title, body} — owner only: push to every app (topic "all"). */
+export async function handleAnnounce(request, env, fetchFn = fetch) {
+  const u = await lookupUser(env, fetchFn, bearer(request));
+  if (!u || !u.emailVerified || !u.email) return json(401, { error: "سجّل الدخول" });
+  const fs = new Firestore(env, fetchFn);
+  if (!(await fs.get(`owners/${u.email}`))) return json(403, { error: "للمالك فقط" });
+  const b = await request.json().catch(() => ({}));
+  if (!/^ann_[0-9]{6,20}$/.test(String(b.id)) || !b.title) return json(400, { error: "bad request" });
+  const r = await fcmSend(env, fetchFn, { topic: "all", data: strData({ id: b.id, title: String(b.title).slice(0, 160), body: String(b.body || "").slice(0, 600), type: "announcement" }) });
+  return json(r === "ok" ? 200 : 502, { sent: r === "ok" });
+}
+
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
@@ -422,6 +524,9 @@ export default {
       if (request.method === "POST" && pathname === "/checkout") return await handleCheckout(request, env);
       if (request.method === "POST" && pathname === "/webhook") return await handleWebhook(request, env);
       if (request.method === "POST" && pathname === "/paddle-webhook") return await handlePaddleWebhook(request, env);
+      if (request.method === "POST" && pathname === "/notify") return await handleNotify(request, env);
+      if (request.method === "POST" && pathname === "/notify-owner") return await handleNotifyOwner(request, env);
+      if (request.method === "POST" && pathname === "/announce") return await handleAnnounce(request, env);
       if (request.method === "GET" && (pathname === "/" || pathname === "/health")) return new Response("ok");
       return json(404, { error: "not found" });
     } catch (e) {

@@ -10,19 +10,20 @@ reference only and are **not deployed**.
 | Path | Written by | Notes |
 |---|---|---|
 | `users/{uid}` | owner; `username` only once, in the same batch as its `usernames/{name}` reservation | display name, notification prefs |
-| `users/{uid}/fcmTokens/{token}` | client (own) | FCM registration (unused without a push server) |
+| `users/{uid}/fcmTokens/{token}` | client (own) | FCM registration; the Jeeb server (`/notify`) pushes to it and deletes dead tokens |
 | `users/{uid}/memberships/{ws}` | the member (only while a member) / workspace admins (name & role sync) | cache for the workspace switcher; access itself is decided by `members` |
-| `users/{uid}/notifications/{id}` | any active member of `workspaceId` (as `senderUid`), never to self; owner marks read / deletes | in‑app notifications, shown as system notifications while the app runs |
+| `users/{uid}/notifications/{id}` | any active member of `workspaceId` (as `senderUid`), never to self; owner marks read / deletes | in‑app notifications; the sender then asks the Jeeb server to push them (`pushedAt` set by the server) |
 | `usernames/{normalized}` | create-only, validated name, first writer wins | unique, case-insensitive username reservation |
 | `invites/{sha256(token)}` | admins create/revoke; invitee bumps `usedCount` only in the batch that creates their member doc | role, permissions, expiry, maxUses, usedCount, status; raw token never stored; listing = admins only |
 | `workspaces/{ws}` | creator (with their admin member doc, same batch) / admins rename | name, owner |
 | `workspaces/{ws}` plan fields | `plan`, `planUntil`, `paidOnce`, `launchLocked`: billing server only. Client: one 30-day `trial` (once per user, `users/{uid}.trialUsedAt`), own `referralCode`, one `referredBy` **or** `partnerCode` before the first payment | effective plan = `plan` while `planUntil` > now, else free |
 | `referralCodes/{code}` | admin of `ws`, with `workspaces/{ws}.referralCode` (same batch) | `{ws, createdBy}` |
 | `partners/{code}` (+ `/earnings/{id}`) | app owner (admin app) / billing server | `{name, rate, active}`, commissions; owner marks `paid` |
-| `config/billing` | app owner (admin app); readable when signed in | prices (DZD + `pricesUsd` in cents), launch places, partner discount, `sale`, `promo`, `whatsapp`, `usdEnabled`, `baridi{name,rip,note}` |
+| `config/billing` | app owner (admin app); readable when signed in | prices (DZD + `pricesUsd` in cents), launch places, partner discount, `sale`, `promo`, `whatsapp`, `usdEnabled`, `baridi{name,rip,note}`, `serverUrl` (Jeeb server, written by `scripts/cloudshell-server.sh`) |
 | `payments/{id}` | billing server / app owner (activation after a message `msg_<time>_<ws>`) | one per paid activation (Chargily, Paddle or manual) |
 | `support/{uid}` (+ `/messages/{id}`) | the user (own thread, `from: user`, optional activation `request` for a shop they administer); the owner replies (`from: owner`) | in-app support chat; `unreadOwner` / `unreadUser` |
 | `paymentRequests/{id}` | shop admin creates (`status: pending`, exact fields); only the app owner confirms/rejects | manual BaridiMob/CCP transfer with its reference |
+| `ownerDevices/{token}` | the app owner (admin app), `{token, email, updatedAt}` | phones that get "a customer wrote" pushes |
 | `owners/{email}` | never by clients (only `scripts/cloudshell-admin.sh` via gcloud) | app owners; a verified Google email listed here gets owner powers in the rules |
 | `workspaces/{ws}/members/{uid}` | founder (admin) or invitee (exact invited role, valid invite); admins change roles/remove | the owner always stays admin and can't be removed or leave → never zero admins |
 | `workspaces/{ws}/activity/{id}` | the acting member, as themselves; append-only | audit log |

@@ -31,6 +31,7 @@ import javax.inject.Singleton
 class ServerlessBackend @Inject constructor(
     private val firestore: FirebaseFirestore,
     private val auth: FirebaseAuth,
+    private val push: com.jeeb.app.data.messaging.PushClient,
 ) {
     private fun uid(): String = auth.currentUser?.uid ?: throw RemoteError("يجب تسجيل الدخول أولاً", "UNAUTHENTICATED")
     private fun doc(path: String) = firestore.document(path)
@@ -291,16 +292,20 @@ class ServerlessBackend @Inject constructor(
             val recipients = firestore.collection(FirestorePaths.members(ws)).get().await().documents
                 .filter { it.getString("status") == "active" && it.id != uid && (!onlyAdmins || it.getString("role") == "admin") }
                 .map { it.id }
+            val written = mutableListOf<String>()
             recipients.chunked(15).forEach { chunk ->
                 firestore.batch().apply {
                     chunk.forEach { r ->
-                        set(firestore.collection(FirestorePaths.notifications(r)).document(), mapOf(
+                        val ref = firestore.collection(FirestorePaths.notifications(r)).document()
+                        written += ref.path
+                        set(ref, mapOf(
                             "type" to type, "title" to title.take(160), "body" to body.take(300), "workspaceId" to ws,
                             "listId" to listId, "read" to false, "createdAt" to FieldValue.serverTimestamp(), "senderUid" to uid,
                         ))
                     }
                 }.commit().await()
             }
+            push.notify(written) // drop down on their phones even when the app is closed
         }
     }
 

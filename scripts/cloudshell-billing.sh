@@ -30,12 +30,13 @@ c_ok "المشروع: $PROJECT_ID"
 
 # ── 1. service account ──────────────────────────────────────────────────────
 c_step "حساب الخدمة (Firestore فقط)"
-gcloud services enable iam.googleapis.com firestore.googleapis.com --project "$PROJECT_ID" >/dev/null
+gcloud services enable iam.googleapis.com firestore.googleapis.com fcm.googleapis.com --project "$PROJECT_ID" >/dev/null
 if ! gcloud iam service-accounts describe "$SA_EMAIL" --project "$PROJECT_ID" >/dev/null 2>&1; then
   gcloud iam service-accounts create "$SA_NAME" --project "$PROJECT_ID" --display-name "Jeeb billing (Cloudflare Worker)" >/dev/null
 fi
-gcloud projects add-iam-policy-binding "$PROJECT_ID" --member "serviceAccount:$SA_EMAIL" \
-  --role roles/datastore.user --condition=None >/dev/null
+for ROLE in roles/datastore.user roles/firebasecloudmessaging.admin; do  # Firestore + push notifications
+  gcloud projects add-iam-policy-binding "$PROJECT_ID" --member "serviceAccount:$SA_EMAIL" --role "$ROLE" --condition=None >/dev/null
+done
 if [ ! -s "$SA_KEY" ]; then
   gcloud iam service-accounts keys create "$SA_KEY" --iam-account "$SA_EMAIL" --project "$PROJECT_ID" \
     || die "تعذّر إنشاء مفتاح حساب الخدمة (قد تمنعه سياسة المؤسسة على هذا الحساب)"
@@ -121,6 +122,10 @@ if [ "$CODE" = 404 ]; then
 else
   c_ok "الأسعار موجودة من قبل (لم أغيّرها)"
 fi
+# The app and the owner app find the server here (push notifications).
+curl -fsS -X PATCH -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  "$DOC?updateMask.fieldPaths=serverUrl" -d "{\"fields\":{\"serverUrl\":{\"stringValue\":\"$URL\"}}}" >/dev/null \
+  && c_ok "serverUrl = $URL"
 
 # ── 5. rules + paid.html (keep the live update.json) ─────────────────────────
 c_step "نشر قواعد Firestore وصفحة نجاح الدفع"

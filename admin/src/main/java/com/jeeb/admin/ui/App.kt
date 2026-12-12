@@ -74,7 +74,7 @@ private sealed interface Gate {
 }
 
 @Composable
-fun AdminRoot() {
+fun AdminRoot(openChat: String? = null, onChatOpened: () -> Unit = {}) {
     if (!BuildConfig.FIREBASE_CONFIGURED) return Message(
         "التطبيق غير مُعدّ بعد",
         "هذه النسخة بُنيت بلا إعداد Firebase. شغّل في Cloud Shell:\nbash ~/Ha/scripts/cloudshell-admin.sh <بريدك>\nثم حمّل النسخة الجديدة من GitHub.",
@@ -100,7 +100,11 @@ fun AdminRoot() {
     when (val g = gate) {
         Gate.Checking -> Loading()
         Gate.SignedOut, is Gate.Denied -> LoginScreen(g as? Gate.Denied, onSignedOut = { auth.signOut() })
-        Gate.Ok -> MainScreen(repo, onSignOut = { auth.signOut() })
+        Gate.Ok -> {
+            // This phone gets a notification whenever a customer writes (needs the Jeeb server).
+            LaunchedEffect(user?.uid) { runCatching { repo.registerDevice() } }
+            MainScreen(repo, openChat, onChatOpened, onSignOut = { auth.signOut() })
+        }
     }
 }
 
@@ -160,12 +164,13 @@ private enum class Tab(val label: String) { DASH("الرئيسية"), SUPPORT("�
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun MainScreen(repo: AdminRepo, onSignOut: () -> Unit) {
+private fun MainScreen(repo: AdminRepo, openChat: String?, onChatOpened: () -> Unit, onSignOut: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val ctx = remember { Ctx(repo, snackbar, scope) }
     var tab by rememberSaveable { mutableStateOf(Tab.DASH) }
     var chat by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(openChat) { if (openChat != null) { chat = openChat; onChatOpened() } }
     val threads by remember { repo.threads() }.collectAsState(initial = emptyList())
     val unread = threads.count { it.unread }
     BackHandler(chat != null || tab != Tab.DASH) { if (chat != null) chat = null else tab = Tab.DASH }

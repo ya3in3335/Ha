@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
 import {
-  DAY_MS, computeGrant, fromValue, handleCheckout, handlePaddleWebhook, handleWebhook, hmacHex, mergeConfig, metadataOf, price,
+  DAY_MS, computeGrant, fromValue, handleAnnounce, handleCheckout, handleNotify, handleNotifyOwner, handlePaddleWebhook, handleWebhook, hmacHex, mergeConfig, metadataOf, price,
 } from "../src/worker.js";
 
 const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
@@ -57,6 +57,7 @@ function fakeCloud(docs) {
   const store = new Map(Object.entries(docs));
   const checkouts = new Map();
   const calls = [];
+  const pushes = [];
   const root = `projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/`;
   const toFs = (o) => {
     const v = (x) => x === null ? { nullValue: null } : typeof x === "boolean" ? { booleanValue: x } : typeof x === "number" ? { integerValue: String(x) } : typeof x === "string" ? { stringValue: x } : { mapValue: { fields: toFs(x) } };
@@ -68,7 +69,21 @@ function fakeCloud(docs) {
     if (url.startsWith("https://oauth2.googleapis.com/token")) return ok({ access_token: "ya29", expires_in: 3600 });
     if (url.startsWith("https://identitytoolkit")) {
       const { idToken } = JSON.parse(init.body);
-      return idToken.startsWith("good-") ? ok({ users: [{ localId: idToken.slice(5) }] }) : new Response("{}", { status: 400 });
+      if (idToken === "owner") return ok({ users: [{ localId: "own", email: "Boss@Example.com", emailVerified: true }] });
+      return idToken.startsWith("good-") ? ok({ users: [{ localId: idToken.slice(5), email: "x@y.z", emailVerified: true }] }) : new Response("{}", { status: 400 });
+    }
+    if (url.startsWith("https://fcm.googleapis.com/")) {
+      const m = JSON.parse(init.body).message;
+      if (m.token === "dead") return new Response('{"error":{"status":"NOT_FOUND","details":[{"errorCode":"UNREGISTERED"}]}}', { status: 404 });
+      pushes.push(m);
+      return ok({ name: "msg" });
+    }
+    if (init.method === "DELETE") { store.delete(decodeURIComponent(url.split("/documents/")[1])); return ok({}); }
+    if (url.includes("?pageSize=")) {
+      const col = decodeURIComponent(url.split("/documents/")[1].split("?")[0]);
+      const documents = [...store].filter(([k]) => k.startsWith(col + "/") && !k.slice(col.length + 1).includes("/"))
+        .map(([k, v]) => ({ name: root + k, fields: toFs(v) }));
+      return ok({ documents });
     }
     if (url === "https://pay.chargily.net/test/api/v2/checkouts") {
       assert.equal(init.headers.Authorization, "Bearer test_sk_secret");
@@ -123,7 +138,7 @@ function fakeCloud(docs) {
       const enc = (x) => {
         const o = {};
         for (const [k, v] of Object.entries(x)) {
-          if (typeof v === "number" && k === "planUntil") o[k] = { timestampValue: new Date(v).toISOString() };
+          if (typeof v === "number" && ["planUntil", "createdAt", "lastAt", "pushedAt", "ownerPushedAt"].includes(k)) o[k] = { timestampValue: new Date(v).toISOString() };
           else o[k] = toFs({ [k]: v })[k];
         }
         return o;
@@ -133,7 +148,7 @@ function fakeCloud(docs) {
     throw new Error(`unexpected fetch ${url}`);
   };
   const pay = (id) => { const c = checkouts.get(id); c.status = id.startsWith("txn_") ? "completed" : "paid"; };
-  return { store, fetchFn, pay, calls };
+  return { store, fetchFn, pay, calls, pushes };
 }
 
 const req = (url, body, headers = {}) => new Request(`https://billing.example.workers.dev${url}`, { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body), headers });
@@ -241,4 +256,56 @@ test("USD through Paddle: priced in cents, signed webhook grants once", async ()
   // USD disabled by the owner → refused
   const off = fakeCloud({ "workspaces/w9": { name: "x" }, "workspaces/w9/members/u9": { role: "admin", status: "active" } });
   assert.equal((await handleCheckout(req("/checkout", { ws: "w9", plan: "trader", period: "year", method: "paddle" }, { Authorization: "Bearer good-u9" }), penv, off.fetchFn)).status, 503);
+});
+
+// ── push notifications ───────────────────────────────────────────────────────
+test("notify: only the sender, once, recent, respecting the recipient's prefs; dead tokens removed", async () => {
+  const cloud = fakeCloud({
+    "users/u2": { notificationPrefs: { enabled: true, itemAdded: true, listCompleted: false } },
+    "users/u2/fcmTokens/t1": { token: "t1" },
+    "users/u2/fcmTokens/dead": { token: "dead" },
+    "users/u2/notifications/n1": { type: "itemAdded", title: "سكر", body: "أضاف", workspaceId: "w1", listId: "l1", senderUid: "u1", createdAt: NOW - 1000 },
+    "users/u2/notifications/n2": { type: "listCompleted", title: "x", body: "", workspaceId: "w1", senderUid: "u1", createdAt: NOW },
+    "users/u2/notifications/n3": { type: "itemAdded", title: "old", body: "", workspaceId: "w1", senderUid: "u1", createdAt: NOW - 3600_000 },
+    "users/u2/notifications/n4": { type: "itemAdded", title: "forged", body: "", workspaceId: "w1", senderUid: "u9", createdAt: NOW },
+  });
+  const paths = ["users/u2/notifications/n1", "users/u2/notifications/n2", "users/u2/notifications/n3", "users/u2/notifications/n4", "workspaces/w1"];
+  assert.equal((await handleNotify(req("/notify", { paths }, { Authorization: "Bearer bad" }), env, cloud.fetchFn, NOW)).status, 401);
+  const res = await handleNotify(req("/notify", { paths }, { Authorization: "Bearer good-u1" }), env, cloud.fetchFn, NOW);
+  assert.equal((await res.json()).sent, 1);
+  assert.equal(cloud.pushes.length, 1);
+  assert.deepEqual(cloud.pushes[0].data, { id: "n1", title: "سكر", body: "أضاف", type: "itemAdded", workspaceId: "w1", listId: "l1" });
+  assert.equal(cloud.pushes[0].android.priority, "HIGH");
+  assert.equal(cloud.store.has("users/u2/fcmTokens/dead"), false);
+  assert.ok(cloud.store.get("users/u2/notifications/n1").pushedAt);
+  // asking again sends nothing
+  await handleNotify(req("/notify", { paths }, { Authorization: "Bearer good-u1" }), env, cloud.fetchFn, NOW);
+  assert.equal(cloud.pushes.length, 1);
+});
+
+test("notify-owner: a new support message reaches the owner's devices once", async () => {
+  const cloud = fakeCloud({
+    "support/u1": { uid: "u1", username: "ali", lastText: "فعّل لي", lastFrom: "user", lastAt: NOW - 500 },
+    "support/u2": { uid: "u2", username: "b", lastText: "رد", lastFrom: "owner", lastAt: NOW },
+    "ownerDevices/d1": { token: "d1" },
+  });
+  const r = await handleNotifyOwner(req("/notify-owner", {}, { Authorization: "Bearer good-u1" }), env, cloud.fetchFn, NOW);
+  assert.equal((await r.json()).sent, 1);
+  assert.equal(cloud.pushes[0].data.type, "support");
+  assert.equal(cloud.pushes[0].data.uid, "u1");
+  assert.equal(cloud.pushes[0].data.body, "فعّل لي");
+  await handleNotifyOwner(req("/notify-owner", {}, { Authorization: "Bearer good-u1" }), env, cloud.fetchFn, NOW);
+  await handleNotifyOwner(req("/notify-owner", {}, { Authorization: "Bearer good-u2" }), env, cloud.fetchFn, NOW);
+  assert.equal(cloud.pushes.length, 1);
+});
+
+test("announce: owner only, to the 'all' topic", async () => {
+  const cloud = fakeCloud({ "owners/boss@example.com": { email: "boss@example.com" } });
+  const body = { id: "ann_1765530000000", title: "جديد", body: "ميزة" };
+  assert.equal((await handleAnnounce(req("/announce", body, { Authorization: "Bearer good-u1" }), env, cloud.fetchFn)).status, 403);
+  assert.equal((await handleAnnounce(req("/announce", { ...body, id: "x" }, { Authorization: "Bearer owner" }), env, cloud.fetchFn)).status, 400);
+  assert.equal((await handleAnnounce(req("/announce", body, { Authorization: "Bearer owner" }), env, cloud.fetchFn)).status, 200);
+  assert.equal(cloud.pushes.length, 1);
+  assert.equal(cloud.pushes[0].topic, "all");
+  assert.equal(cloud.pushes[0].data.type, "announcement");
 });

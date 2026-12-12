@@ -474,6 +474,14 @@ service cloud.firestore {
           && incoming().paid is bool;
       }
     }
+    // Phones of the owner's admin app: the Jeeb server pushes "a customer wrote" to them.
+    match /ownerDevices/{token} {
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner()
+        && incoming().keys().hasOnly(['token', 'email', 'updatedAt'])
+        && incoming().token == token && token.size() <= 300
+        && incoming().email == request.auth.token.email && incoming().updatedAt == request.time;
+    }
     // Owners list: each owner can check their own entry (the panel uses it to open).
     match /owners/{email} {
       allow get: if signedIn() && request.auth.token.email == email;
@@ -486,8 +494,9 @@ service cloud.firestore {
       // Prices and offers are edited by the owner from the panel (launch.used is kept by the server).
       allow create, update: if isOwner() && docId == 'billing'
         && incoming().keys().hasOnly(['prices', 'pricesUsd', 'launch', 'partnerDiscountPct', 'enabled', 'usdEnabled',
-                                      'sale', 'promo', 'baridi', 'whatsapp', 'updatedAt'])
+                                      'sale', 'promo', 'baridi', 'whatsapp', 'serverUrl', 'updatedAt'])
         && (!('whatsapp' in incoming()) || str(incoming().whatsapp, 0, 20))
+        && (!('serverUrl' in incoming()) || (str(incoming().serverUrl, 0, 200) && incoming().serverUrl.matches('^(https://.+)?$')))
         && incoming().get('partnerDiscountPct', 0) is int && incoming().get('partnerDiscountPct', 0) <= 50;
     }
     // payments/{id}: written by the billing server (online) or the owner (confirmed transfers).

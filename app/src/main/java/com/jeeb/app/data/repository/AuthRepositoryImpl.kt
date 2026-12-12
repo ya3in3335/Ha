@@ -118,7 +118,11 @@ class AuthRepositoryImpl @Inject constructor(
                 mapOf("token" to token, "platform" to "android", "updatedAt" to FieldValue.serverTimestamp()),
             ).await()
         }
+        // Announcements from the app owner reach every phone through this topic.
+        runCatching { FirebaseMessaging.getInstance().subscribeToTopic(ANNOUNCEMENTS_TOPIC) }
     }
+
+    companion object { const val ANNOUNCEMENTS_TOPIC = "all" }
 
     override suspend fun checkUsername(username: String): Pair<Boolean, String> {
         return backend.checkUsername(username)

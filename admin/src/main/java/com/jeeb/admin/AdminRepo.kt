@@ -12,6 +12,13 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import com.google.firebase.messaging.FirebaseMessaging
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.Date
 
 data class UserInfo(val uid: String, val username: String, val email: String, val createdAt: Long?)
@@ -32,6 +39,28 @@ class AdminRepo(private val db: FirebaseFirestore = FirebaseFirestore.getInstanc
 
     // ── owner check ─────────────────────────────────────────────────────────
     suspend fun isRegisteredOwner(email: String): Boolean = runCatching { db.document("owners/$email").get().await().exists() }.getOrDefault(false)
+
+    // ── push (through the Jeeb server, config/billing.serverUrl) ────────────
+    /** This phone receives "a customer wrote" notifications. */
+    suspend fun registerDevice(token: String? = null) {
+        val email = auth.currentUser?.email?.lowercase() ?: return
+        val t = token ?: FirebaseMessaging.getInstance().token.await()
+        db.document("ownerDevices/$t").set(mapOf("token" to t, "email" to email, "updatedAt" to FieldValue.serverTimestamp())).await()
+    }
+
+    /** Best effort: returns false when no server is set up (notifications then show only in the app). */
+    private suspend fun post(path: String, body: JSONObject): Boolean = runCatching {
+        val base = db.document("config/billing").get().await().getString("serverUrl").orEmpty().trimEnd('/')
+        if (!base.startsWith("https://")) return false
+        val token = auth.currentUser?.getIdToken(false)?.await()?.token ?: return false
+        withContext(Dispatchers.IO) {
+            val conn = (URL(base + path).openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"; connectTimeout = 10_000; readTimeout = 20_000; doOutput = true
+                setRequestProperty("Content-Type", "application/json"); setRequestProperty("Authorization", "Bearer $token")
+            }
+            try { conn.outputStream.use { it.write(body.toString().toByteArray()) }; conn.responseCode in 200..299 } finally { conn.disconnect() }
+        }
+    }.getOrDefault(false)
 
     // ── shops & users ───────────────────────────────────────────────────────
     private fun DocumentSnapshot.toShop() = Shop(
@@ -201,11 +230,13 @@ class AdminRepo(private val db: FirebaseFirestore = FirebaseFirestore.getInstanc
             "lastText" to body.take(300), "lastAt" to FieldValue.serverTimestamp(), "lastFrom" to "owner",
             "unreadOwner" to false, "unreadUser" to true,
         ))
-        b.set(db.collection("users/$uid/notifications").document(), mapOf(
+        val note = db.collection("users/$uid/notifications").document()
+        b.set(note, mapOf(
             "type" to "support", "title" to "💬 رد من دعم جيب", "body" to body.take(600), "workspaceId" to null, "listId" to null,
             "read" to false, "createdAt" to FieldValue.serverTimestamp(), "senderUid" to auth.currentUser?.uid,
         ))
         b.commit().await()
+        post("/notify", JSONObject().put("paths", JSONArray().put(note.path))) // drops down on their phone
     }
 
     // ── partners ────────────────────────────────────────────────────────────
@@ -240,10 +271,12 @@ class AdminRepo(private val db: FirebaseFirestore = FirebaseFirestore.getInstanc
     suspend fun announce(title: String, body: String, progress: (Int, Int) -> Unit): Int {
         val users = db.collection("users").get().await().documents.map { it.id }
         val me = auth.currentUser?.uid
+        // One id for everyone: the push and the in-app copy of the announcement are the same notification.
+        val id = "ann_${System.currentTimeMillis()}"
         users.chunked(200).forEachIndexed { i, chunk ->
             val b = db.batch()
             chunk.forEach { uid ->
-                b.set(db.collection("users/$uid/notifications").document(), mapOf(
+                b.set(db.document("users/$uid/notifications/$id"), mapOf(
                     "type" to "announcement", "title" to title.trim().take(160), "body" to body.trim().take(600),
                     "workspaceId" to null, "listId" to null, "read" to false, "createdAt" to FieldValue.serverTimestamp(), "senderUid" to me,
                 ))
@@ -251,6 +284,7 @@ class AdminRepo(private val db: FirebaseFirestore = FirebaseFirestore.getInstanc
             b.commit().await()
             progress(minOf((i + 1) * 200, users.size), users.size)
         }
+        post("/announce", JSONObject().put("id", id).put("title", title.trim().take(160)).put("body", body.trim().take(600)))
         return users.size
     }
 

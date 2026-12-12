@@ -606,3 +606,24 @@ describe("support chat (activation by message)", () => {
     await assertSucceeds(setDoc(doc(f, "config/billing"), { whatsapp: "213555000000", updatedAt: serverTimestamp() }, { merge: true }));
   });
 });
+
+describe("push notifications", () => {
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), "owners/boss@x.com"), { addedAt: Timestamp.now() }));
+  });
+  it("only the owner registers their admin-app phones", async () => {
+    const f = env.authenticatedContext("bossUid", { email: "boss@x.com", email_verified: true }).firestore();
+    await assertSucceeds(setDoc(doc(f, "ownerDevices/tok1"), { token: "tok1", email: "boss@x.com", updatedAt: serverTimestamp() }));
+    await assertSucceeds(getDocs(collection(f, "ownerDevices")));
+    await assertFails(setDoc(doc(f, "ownerDevices/tok2"), { token: "other", email: "boss@x.com", updatedAt: serverTimestamp() }));
+    const a = db(ADMIN);
+    await assertFails(setDoc(doc(a, "ownerDevices/tok3"), { token: "tok3", email: "a@x.com", updatedAt: serverTimestamp() }));
+    await assertFails(getDocs(collection(a, "ownerDevices")));
+  });
+  it("the server address can sit in config/billing next to the owner's settings", async () => {
+    const f = env.authenticatedContext("bossUid", { email: "boss@x.com", email_verified: true }).firestore();
+    await assertSucceeds(setDoc(doc(f, "config/billing"), { serverUrl: "https://jeeb.example.workers.dev", enabled: true }, { merge: true }));
+    await assertFails(setDoc(doc(f, "config/billing"), { serverUrl: "http://evil" }, { merge: true }));
+    await assertFails(setDoc(doc(db(ADMIN), "config/billing"), { serverUrl: "https://x.dev" }, { merge: true }));
+  });
+});

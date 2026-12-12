@@ -29,16 +29,21 @@ class JeebMessagingService : FirebaseMessagingService() {
         scope.launch { runCatching { notifications.registerToken(token) } }
     }
 
-    /** Called for messages received while the app is in the foreground. */
+    /**
+     * Push messages from the Jeeb server are data-only, so this runs even when the app is closed or in
+     * the background, and the notification drops down from the top (heads-up) exactly like in-app ones.
+     * The id is the notification document's id, so the in-app listener never shows it a second time.
+     */
     override fun onMessageReceived(message: RemoteMessage) {
-        val title = message.notification?.title ?: return
-        val body = message.notification?.body.orEmpty()
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
-            android.os.Build.VERSION.SDK_INT >= 33
+        val data = message.data
+        val title = data["title"] ?: message.notification?.title ?: return
+        val body = data["body"] ?: message.notification?.body.orEmpty()
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
-
-        val id = message.messageId ?: System.currentTimeMillis().toString()
-        val n = LocalNotifier.build(this, id, title, body, message.data["workspaceId"], message.data["listId"], message.data["type"])
-        NotificationManagerCompat.from(this).notify(id.hashCode(), n)
+        val id = data["id"] ?: message.messageId ?: System.currentTimeMillis().toString()
+        if (!LocalNotifier.firstTime(id)) return
+        val n = LocalNotifier.build(this, id, title, body, data["workspaceId"], data["listId"], data["type"])
+        runCatching { NotificationManagerCompat.from(this).notify(id.hashCode(), n) }
     }
 }

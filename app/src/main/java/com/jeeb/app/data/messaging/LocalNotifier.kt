@@ -27,11 +27,23 @@ class LocalNotifier @Inject constructor(@ApplicationContext private val context:
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
+        if (!firstTime(id)) return // already shown by a push message
         runCatching { NotificationManagerCompat.from(context).notify(id.hashCode(), build(context, id, title, body, workspaceId, listId, type)) }
     }
 
     companion object {
         private const val GROUP = "jeeb_group"
+        private val shown = java.util.LinkedHashSet<String>()
+
+        /**
+         * The same notification can come twice: from the push server and from the in-app listener.
+         * Returns false the second time (per process), so it drops down only once.
+         */
+        @Synchronized fun firstTime(id: String): Boolean {
+            if (!shown.add(id)) return false
+            if (shown.size > 200) shown.remove(shown.first())
+            return true
+        }
 
         fun build(context: Context, id: String, title: String, body: String, workspaceId: String?, listId: String?, type: String?): android.app.Notification {
             val intent = Intent(context, MainActivity::class.java).apply {
@@ -52,6 +64,7 @@ class LocalNotifier @Inject constructor(@ApplicationContext private val context:
                 .setPriority(NotificationCompat.PRIORITY_HIGH)          // heads-up on Android 7 and older
                 .setCategory(if (type == "support") NotificationCompat.CATEGORY_MESSAGE else NotificationCompat.CATEGORY_SOCIAL)
                 .setDefaults(NotificationCompat.DEFAULT_ALL)
+                .setOnlyAlertOnce(true)                                 // same id again → no second sound
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                 .setGroup(GROUP)
                 .setWhen(System.currentTimeMillis()).setShowWhen(true)
