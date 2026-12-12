@@ -21,7 +21,17 @@ import javax.inject.Singleton
 class DemoPlanRepository @Inject constructor() : PlanRepository {
     private val plans = MutableStateFlow<Map<String, WorkspacePlan>>(emptyMap())
     private val trialUsed = MutableStateFlow(false)
-    private val _config = MutableStateFlow(BillingConfig(launchUsed = 37))
+    private val _config = MutableStateFlow(BillingConfig(launchUsed = 37, baridi = com.jeeb.app.domain.model.BaridiInfo("صاحب التطبيق", "00799999000000000000", "اكتب اسم محلك في خانة الملاحظة")))
+    private val requests = MutableStateFlow<List<com.jeeb.app.domain.model.PaymentRequest>>(emptyList())
+
+    override fun paymentRequests(workspaceId: String): Flow<List<com.jeeb.app.domain.model.PaymentRequest>> = requests
+
+    override suspend fun submitTransfer(workspaceId: String, tier: PlanTier, period: BillingPeriod, reference: String) {
+        if (reference.trim().length < 4) throw DemoError("أدخل رقم العملية كما يظهر في بريدي موب")
+        val amount = Plans.price(_config.value, tier, period, get(workspaceId))
+        requests.value = listOf(com.jeeb.app.domain.model.PaymentRequest(
+            java.util.UUID.randomUUID().toString(), tier, period, amount, reference.trim(), "pending", System.currentTimeMillis())) + requests.value
+    }
 
     override fun plan(workspaceId: String): Flow<WorkspacePlan> = plans.map { it[workspaceId] ?: WorkspacePlan() }
     override val config: Flow<BillingConfig> = _config

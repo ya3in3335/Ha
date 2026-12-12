@@ -22,6 +22,7 @@ export const DEFAULT_CONFIG = {
   launch: { price: 1900, total: 100, used: 0 },
   partnerDiscountPct: 10,
   enabled: true,
+  pricesUsd: { trader: { month: 400, year: 3900 }, business: { month: 900, year: 8900 } }, // cents
 };
 
 const PLAN_LABEL = { trader: "تاجر", business: "أعمال" };
@@ -48,6 +49,8 @@ export function mergeConfig(raw) {
     partnerDiscountPct: n(c.partnerDiscountPct, DEFAULT_CONFIG.partnerDiscountPct),
     enabled: c.enabled !== false,
     sale: { pct: n(c.sale?.pct, 0), until: typeof c.sale?.until === "number" ? c.sale.until : null },
+    pricesUsd: Object.fromEntries(["trader", "business"].map((t) => [t, Object.fromEntries(["month", "year"].map((p) => [p, n(c.pricesUsd?.[t]?.[p], DEFAULT_CONFIG.pricesUsd[t][p])]))])),
+    usdEnabled: c.usdEnabled === true,
   };
 }
 
@@ -60,11 +63,14 @@ export function salePct(config, now) {
   return s.pct > 0 && (s.until == null || s.until > now) ? Math.min(90, s.pct) : 0;
 }
 
-/** Amount in DZD for one payment (launch price → owner's sale → partner discount). */
-export function price(config, plan, period, ws, now = Date.now()) {
-  const base = config.prices[plan]?.[period];
+/**
+ * Amount for one payment: DZD, or USD cents when currency = "usd"
+ * (launch price, DZD only → owner's sale → partner discount).
+ */
+export function price(config, plan, period, ws, now = Date.now(), currency = "dzd") {
+  const base = (currency === "usd" ? config.pricesUsd : config.prices)[plan]?.[period];
   if (!base) throw new Error("bad plan");
-  const amount = launchApplies(config, plan, period, ws) ? Math.min(base, config.launch.price) : base;
+  const amount = currency === "dzd" && launchApplies(config, plan, period, ws) ? Math.min(base, config.launch.price) : base;
   const sale = salePct(config, now);
   const partner = ws?.partnerCode ? Math.min(50, Math.max(0, config.partnerDiscountPct)) : 0;
   return Math.ceil(((amount * (100 - sale)) / 100) * ((100 - partner) / 100) - 1e-9);
@@ -238,7 +244,7 @@ export async function handleCheckout(request, env, fetchFn = fetch) {
   let body;
   try { body = await request.json(); } catch { return json(400, { error: "طلب غير صالح" }); }
   const { ws, plan, period } = body || {};
-  const method = body?.method === "cib" ? "cib" : "edahabia";
+  const method = body?.method === "cib" ? "cib" : "edahabia"; // "paddle" = USD, handled below
   if (typeof ws !== "string" || !/^[A-Za-z0-9]{1,64}$/.test(ws) || !(plan in PLAN_LABEL) || !(period in PERIOD_LABEL)) {
     return json(400, { error: "طلب غير صالح" });
   }
@@ -247,6 +253,7 @@ export async function handleCheckout(request, env, fetchFn = fetch) {
   if (!wsDoc || member?.role !== "admin" || member?.status === "removed") return json(403, { error: "المسؤول فقط يقدر يشترك" });
   const config = mergeConfig(cfgRaw);
   if (!config.enabled) return json(503, { error: "الدفع متوقف مؤقتاً" });
+  if (body?.method === "paddle") return paddleCheckout({ env, fetchFn, config, ws, uid, plan, period, wsDoc });
   const amount = price(config, plan, period, wsDoc);
   const launch = launchApplies(config, plan, period, wsDoc);
   const origin = new URL(request.url).origin;
@@ -292,6 +299,15 @@ export async function handleWebhook(request, env, fetchFn = fetch, now = Date.no
   const expected = Number(meta.amount || 0);
   if (!(Number(checkout.amount) >= expected && expected > 0)) return json(200, { ignored: "amount mismatch" });
 
+  return applyPayment(env, fetchFn, now, {
+    id, meta, amount: Number(checkout.amount), fees: Number(checkout.fees || 0), currency: "dzd",
+    method: checkout.payment_method || null, livemode: String(checkout.livemode) === "true",
+  });
+}
+
+/** Grants a confirmed payment (any gateway) in one atomic, idempotent Firestore commit. */
+export async function applyPayment(env, fetchFn, now, { id, meta, amount, fees, currency, method, livemode }) {
+  const { ws, plan, period } = meta;
   const fs = new Firestore(env, fetchFn);
   if (await fs.get(`payments/${id}`)) return json(200, { duplicate: true });
   const wsDoc = await fs.get(`workspaces/${ws}`);
@@ -309,8 +325,7 @@ export async function handleWebhook(request, env, fetchFn = fetch, now = Date.no
 
   const writes = [
     updateWrite(fs, `payments/${id}`, {
-      ws, uid: meta.uid || null, plan, period, amount: Number(checkout.amount), fees: Number(checkout.fees || 0),
-      method: checkout.payment_method || null, livemode: String(checkout.livemode) === "true",
+      ws, uid: meta.uid || null, plan, period, amount, fees, currency, method, livemode,
       launch: grant.countLaunch, referredBy: wsDoc.referredBy || null, partnerCode: wsDoc.partnerCode || null,
       createdAt: nowDate,
     }, { mustNotExist: true }),
@@ -325,11 +340,79 @@ export async function handleWebhook(request, env, fetchFn = fetch, now = Date.no
   if (partner && partner.active !== false) {
     const rate = typeof partner.rate === "number" ? partner.rate : 0.2;
     writes.push(updateWrite(fs, `partners/${wsDoc.partnerCode}/earnings/${id}`, {
-      ws, amount: Number(checkout.amount), rate, commission: Math.round(Number(checkout.amount) * rate), paid: false, createdAt: nowDate,
+      ws, amount, currency, rate, commission: Math.round(amount * rate), paid: false, createdAt: nowDate,
     }, { mustNotExist: true }));
   }
   const applied = await fs.commit(writes);
   return json(200, applied ? { ok: true, planUntil: grant.update.planUntil } : { duplicate: true });
+}
+
+// ── Paddle (USD, international cards) ───────────────────────────────────────
+
+const paddleBase = (env) => (env.PADDLE_MODE === "live" ? "https://api.paddle.com" : "https://sandbox-api.paddle.com");
+
+async function paddleCheckout({ env, fetchFn, config, ws, uid, plan, period, wsDoc }) {
+  if (!config.usdEnabled || !env.PADDLE_API_KEY) return json(503, { error: "الدفع بالدولار غير مفعّل بعد" });
+  const cents = price(config, plan, period, wsDoc, Date.now(), "usd");
+  const name = `Jeeb ${plan === "trader" ? "Trader" : "Business"} — ${period === "year" ? "1 year" : "1 month"}`;
+  const res = await fetchFn(`${paddleBase(env)}/transactions`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.PADDLE_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      currency_code: "USD",
+      items: [{
+        quantity: 1,
+        price: {
+          description: name, name, billing_cycle: null,
+          unit_price: { amount: String(cents), currency_code: "USD" },
+          product: { name: "Jeeb (جيب حتى يفرغ الجيب)", tax_category: "standard" },
+        },
+      }],
+      custom_data: { ws, uid, plan, period, amount: String(cents) },
+    }),
+  });
+  if (!res.ok) {
+    console.log("paddle transaction failed", res.status, (await res.text()).slice(0, 300));
+    return json(502, { error: "تعذّر فتح صفحة الدفع، حاول بعد قليل" });
+  }
+  const j = await res.json();
+  const url = j.data?.checkout?.url;
+  if (!url) return json(502, { error: "تعذّر فتح صفحة الدفع (رابط الدفع الافتراضي غير مضبوط في Paddle)" });
+  return json(200, { url, id: j.data.id, amount: cents, currency: "usd" });
+}
+
+/** "ts=…;h1=…" → HMAC-SHA256(secret, ts + ":" + body). */
+export async function verifyPaddleSignature(secret, body, header, now = Date.now()) {
+  const parts = Object.fromEntries(String(header || "").split(";").map((kv) => kv.split("=").map((x) => x.trim())));
+  const ts = Number(parts.ts);
+  if (!ts || !parts.h1 || Math.abs(now / 1000 - ts) > 300) return false;
+  return safeEqual(await hmacHex(secret, `${parts.ts}:${body}`), parts.h1.toLowerCase());
+}
+
+export async function handlePaddleWebhook(request, env, fetchFn = fetch, now = Date.now()) {
+  const raw = await request.text();
+  if (!env.PADDLE_WEBHOOK_SECRET || !(await verifyPaddleSignature(env.PADDLE_WEBHOOK_SECRET, raw, request.headers.get("Paddle-Signature"), now))) {
+    return json(403, { error: "bad signature" });
+  }
+  let event;
+  try { event = JSON.parse(raw); } catch { return json(400, { error: "bad json" }); }
+  if (event.event_type !== "transaction.completed") return json(200, { ignored: event.event_type });
+  const id = event.data?.id;
+  if (typeof id !== "string" || !/^[A-Za-z0-9_-]{1,100}$/.test(id)) return json(400, { error: "bad id" });
+  const tres = await fetchFn(`${paddleBase(env)}/transactions/${id}`, { headers: { Authorization: `Bearer ${env.PADDLE_API_KEY}` } });
+  if (!tres.ok) return json(502, { error: "transaction lookup failed" });
+  const t = (await tres.json()).data || {};
+  if (t.status !== "completed" && t.status !== "paid") return json(200, { ignored: `status ${t.status}` });
+  if (String(t.currency_code).toUpperCase() !== "USD") return json(200, { ignored: "currency" });
+  const meta = t.custom_data || {};
+  if (!meta.ws || !(meta.plan in PLAN_LABEL) || !(meta.period in PERIOD_LABEL)) return json(200, { ignored: "not a jeeb transaction" });
+  const total = Number(t.details?.totals?.total || 0);
+  const expected = Number(meta.amount || 0);
+  if (!(expected > 0 && total >= expected)) return json(200, { ignored: "amount mismatch" });
+  return applyPayment(env, fetchFn, now, {
+    id, meta: { ...meta, launch: "0" }, amount: total, fees: Number(t.details?.totals?.fee || 0), currency: "usd",
+    method: "paddle", livemode: env.PADDLE_MODE === "live",
+  });
 }
 
 export default {
@@ -338,6 +421,7 @@ export default {
     try {
       if (request.method === "POST" && pathname === "/checkout") return await handleCheckout(request, env);
       if (request.method === "POST" && pathname === "/webhook") return await handleWebhook(request, env);
+      if (request.method === "POST" && pathname === "/paddle-webhook") return await handlePaddleWebhook(request, env);
       if (request.method === "GET" && (pathname === "/" || pathname === "/health")) return new Response("ok");
       return json(404, { error: "not found" });
     } catch (e) {

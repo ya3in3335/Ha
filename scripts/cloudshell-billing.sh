@@ -75,6 +75,31 @@ printf '%s\n' "$URL" > "$HOME/.jeeb-billing-url"
 for i in 1 2 3 4 5 6; do curl -fsS "$URL/health" >/dev/null 2>&1 && break; sleep 5; done
 curl -fsS "$URL/health" >/dev/null || c_warn "الخادم لم يرد بعد على /health (قد يحتاج دقيقة)"
 c_ok "الخادم: $URL"
+
+# ── 3b. Paddle (optional: card payments in US dollars for shops outside Algeria) ─────────
+c_step "الدفع بالدولار عبر Paddle (اختياري)"
+read -r -p "هل تريد إعداد Paddle الآن؟ (y/N): " WANT_PADDLE </dev/tty || WANT_PADDLE=n
+if [[ "$WANT_PADDLE" == [yY]* ]]; then
+  echo "مفتاح API: Paddle ← Developer tools ← Authentication ← API keys"
+  echo "  للتجربة (sandbox) يبدأ بـ pdl_sdbx_ ، وللدفع الحقيقي بـ pdl_live_"
+  read -r -s -p "Paddle API key: " PADDLE_KEY </dev/tty; echo
+  [[ "$PADDLE_KEY" =~ ^pdl_(sdbx|live)_ ]] || die "مفتاح Paddle يجب أن يبدأ بـ pdl_sdbx_ أو pdl_live_"
+  PMODE=sandbox; [[ "$PADDLE_KEY" == pdl_live_* ]] && PMODE=live
+  echo "أنشئ وجهة إشعارات: Paddle ← Developer tools ← Notifications ← New destination"
+  echo "  URL:   $URL/paddle-webhook"
+  echo "  Event: transaction.completed"
+  echo "ثم انسخ «Secret key» الخاص بها (يبدأ بـ pdl_ntfset_)"
+  read -r -s -p "Paddle webhook secret: " PADDLE_SECRET </dev/tty; echo
+  [[ "$PADDLE_SECRET" == pdl_ntfset_* ]] || die "سر الإشعارات يجب أن يبدأ بـ pdl_ntfset_"
+  printf '%s' "$PADDLE_KEY" | $W secret put PADDLE_API_KEY >/dev/null
+  printf '%s' "$PADDLE_SECRET" | $W secret put PADDLE_WEBHOOK_SECRET >/dev/null
+  printf '%s' "$PMODE" | $W secret put PADDLE_MODE >/dev/null
+  unset PADDLE_KEY PADDLE_SECRET
+  c_ok "Paddle ($PMODE) — فعّل «الدفع بالدولار» من لوحة المالك ← العروض"
+  c_warn "Paddle يشترط «Default payment link» معتمد: Checkout ← Checkout settings (ضع https://$PROJECT_ID.web.app/paid.html)"
+else
+  c_ok "تخطّيت Paddle (يمكنك تشغيل السكربت لاحقاً)"
+fi
 cd "$REPO_DIR"
 
 # ── 4. config/billing (only if missing — edit prices later in the Firebase console) ─────────
@@ -113,6 +138,9 @@ cat <<EOF
 
 الخطوة التالية: انشر نسخة من التطبيق فيها زر الدفع:
   bash ~/Ha/scripts/cloudshell-release.sh "الخطط والاشتراك" "الدفع بالبطاقة الذهبية و CIB"
+
+لوحة المالك (الأسعار، العروض، الهدايا، الشركاء، تأكيد التحويلات):
+  bash ~/Ha/scripts/cloudshell-admin.sh <بريدك>
 
 شريك (تاجر جملة): في Firebase console ← Firestore أنشئ partners/<الرمز> مثلاً partners/GROS16
   بالحقول: name (نص)، rate (رقم، مثلاً 0.2)، active (true). عمولته تُسجَّل في partners/<الرمز>/earnings.

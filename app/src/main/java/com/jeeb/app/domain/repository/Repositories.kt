@@ -146,7 +146,16 @@ interface PlanRepository {
     /** This workspace's referral code, created on first use. */
     suspend fun referralCode(workspaceId: String): String
     suspend fun applyCode(workspaceId: String, code: String): com.jeeb.app.domain.model.CodeKind
-    /** Returns the Chargily payment page URL. */
+    /** This user's manual transfer declarations for the workspace (newest first). */
+    fun paymentRequests(workspaceId: String): Flow<List<com.jeeb.app.domain.model.PaymentRequest>>
+    /** Declares a BaridiMob / CCP transfer; the owner confirms it from the admin panel. */
+    suspend fun submitTransfer(
+        workspaceId: String,
+        tier: com.jeeb.app.domain.model.PlanTier,
+        period: com.jeeb.app.domain.model.BillingPeriod,
+        reference: String,
+    )
+    /** Returns the payment page URL (Chargily for DZD cards, Paddle for USD). */
     suspend fun checkout(
         workspaceId: String,
         tier: com.jeeb.app.domain.model.PlanTier,

@@ -46,6 +46,10 @@ class PlansTest {
         assertEquals(203, Plans.price(sale, PlanTier.TRADER, BillingPeriod.MONTH, null, now))
         assertEquals(183, Plans.price(sale, PlanTier.TRADER, BillingPeriod.MONTH, WorkspacePlan(partnerCode = "G"), now))
         assertEquals(290, Plans.price(sale, PlanTier.TRADER, BillingPeriod.MONTH, null, now + 2 * day))
+        // Dollars: cents, no DZD launch price; same numbers as billing/test.
+        assertEquals(3900, Plans.price(cfg, PlanTier.TRADER, BillingPeriod.YEAR, null, now, com.jeeb.app.domain.model.Currency.USD))
+        assertEquals("$39", com.jeeb.app.domain.model.Currency.USD.format(3900))
+        assertEquals("$3.25", com.jeeb.app.domain.model.Currency.USD.format(325))
         assertTrue(WorkspacePlan(PlanTier.BUSINESS, java.time.Instant.parse("2100-01-01T00:00:00Z").toEpochMilli(), gift = true).isLifetime)
     }
 

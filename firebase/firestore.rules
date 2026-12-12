@@ -245,7 +245,8 @@ service cloud.firestore {
       allow read: if isMember(ws) || isOwner();
       // The owner can set any plan (gifts, corrections) but not rename or re-own a shop.
       allow update: if isOwner()
-        && incoming().diff(resource.data).affectedKeys().hasOnly(['plan', 'planUntil', 'trial', 'gift', 'giftNote', 'updatedAt'])
+        && incoming().diff(resource.data).affectedKeys().hasOnly(['plan', 'planUntil', 'trial', 'gift', 'giftNote', 'updatedAt',
+                                                                  'paidOnce', 'launchLocked'])
         && incoming().get('plan', 'free') in ['free', 'trader', 'business'];
       // Created together with the founder's admin member document (same batch).
       allow create: if signedIn()
@@ -467,6 +468,8 @@ service cloud.firestore {
       // Commissions are recorded by the billing server; the owner only marks them paid.
       match /earnings/{id} {
         allow read: if isOwner();
+        // created by the server, or by the owner when confirming a manual transfer
+        allow create: if isOwner() && incoming().paid == false;
         allow update: if isOwner() && incoming().diff(resource.data).affectedKeys().hasOnly(['paid', 'paidAt'])
           && incoming().paid is bool;
       }
@@ -482,12 +485,26 @@ service cloud.firestore {
       allow list: if false;
       // Prices and offers are edited by the owner from the panel (launch.used is kept by the server).
       allow create, update: if isOwner() && docId == 'billing'
-        && incoming().keys().hasOnly(['prices', 'launch', 'partnerDiscountPct', 'enabled', 'sale', 'promo', 'updatedAt'])
+        && incoming().keys().hasOnly(['prices', 'pricesUsd', 'launch', 'partnerDiscountPct', 'enabled', 'usdEnabled',
+                                      'sale', 'promo', 'baridi', 'updatedAt'])
         && incoming().get('partnerDiscountPct', 0) is int && incoming().get('partnerDiscountPct', 0) <= 50;
     }
-    // payments/{checkoutId}: written by the billing server, readable by the owner.
+    // payments/{id}: written by the billing server (online) or the owner (confirmed transfers).
     match /payments/{id} {
-      allow read: if isOwner();
+      allow read, create: if isOwner();
+    }
+    // Manual BaridiMob / CCP transfers declared by a shop admin; the owner confirms or rejects them.
+    match /paymentRequests/{id} {
+      allow read: if isOwner() || (signedIn() && resource.data.uid == me());
+      allow create: if signedIn() && incoming().uid == me() && isAdmin(incoming().ws)
+        && incoming().keys().hasOnly(['ws', 'uid', 'username', 'plan', 'period', 'amount', 'currency', 'reference', 'status', 'createdAt'])
+        && incoming().plan in ['trader', 'business'] && incoming().period in ['month', 'year']
+        && incoming().amount is int && incoming().amount > 0 && incoming().amount < 1000000
+        && incoming().currency == 'dzd' && str(incoming().reference, 4, 60)
+        && incoming().status == 'pending' && incoming().createdAt == request.time;
+      allow update: if isOwner() && incoming().diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt', 'note'])
+        && incoming().status in ['confirmed', 'rejected'];
+      allow delete: if false;
     }
 
     // Collection-group access to items (dashboard + offline sync of every active item in a workspace).

@@ -508,13 +508,28 @@ describe("app owner (admin panel)", () => {
     await assertFails(setDoc(doc(f, "partners/NEW2"), { name: "طماع", rate: 0.9, active: true }));
     await assertSucceeds(updateDoc(doc(f, "partners/GROS16/earnings/p1"), { paid: true, paidAt: serverTimestamp() }));
     await assertFails(updateDoc(doc(f, "partners/GROS16/earnings/p1"), { commission: 9999 }));
-    await assertFails(setDoc(doc(f, "payments/fake"), { ws: WS, amount: 0 }));
+    await assertFails(setDoc(doc(db(ADMIN), "payments/fake"), { ws: WS, amount: 0 }));
   });
   it("sends announcements to users", async () => {
     const f = boss();
     const n = { type: "announcement", title: "عرض", body: "تخفيض 30%", workspaceId: null, listId: null, read: false, createdAt: serverTimestamp(), senderUid: BOSS };
     await assertSucceeds(setDoc(doc(f, `users/${MEMBER}/notifications/a1`), n));
     await assertFails(setDoc(doc(db(ADMIN), `users/${MEMBER}/notifications/a2`), n));
+  });
+  it("announcement to 200 users fits in one batch", async () => {
+    const f = boss(); const b = writeBatch(f);
+    for (let i = 0; i < 200; i++) b.set(doc(f, `users/u${i}/notifications/a`), { type: "announcement", title: "عرض", body: "", workspaceId: null, listId: null, read: false, createdAt: serverTimestamp(), senderUid: BOSS });
+    await assertSucceeds(b.commit());
+  });
+  it("panel saves the full offers form, with merge", async () => {
+    const f = boss();
+    await assertSucceeds(setDoc(doc(f, "config/billing"), {
+      prices: { trader: { month: 290, year: 2900 }, business: { month: 790, year: 7900 } },
+      pricesUsd: { trader: { month: 400, year: 3900 }, business: { month: 900, year: 8900 } },
+      launch: { price: 1900, total: 100 }, sale: { pct: 0, until: null, label: "" }, promo: "", partnerDiscountPct: 10,
+      baridi: { name: "x", rip: "00799999", note: "" }, usdEnabled: false, enabled: true, updatedAt: serverTimestamp(),
+    }, { merge: true }));
+    await assertSucceeds(updateDoc(doc(f, "config/billing"), { "launch.used": increment(1), updatedAt: serverTimestamp() }));
   });
   it("nobody else gets these powers, not even with the same unverified email", async () => {
     await assertFails(getDocs(collection(unverified(), "workspaces")));
@@ -523,5 +538,31 @@ describe("app owner (admin panel)", () => {
     await assertFails(setDoc(doc(db(ADMIN), "config/billing"), { promo: "x" }));
     await assertFails(setDoc(doc(db(ADMIN), "owners/adminUid@x.com"), { addedAt: serverTimestamp() }));
     await assertFails(getDoc(doc(db(ADMIN), "owners/boss@x.com")));
+  });
+});
+
+describe("manual BaridiMob payments", () => {
+  const req = (uid, extra = {}) => ({ ws: WS, uid, username: "ahmed_store", plan: "trader", period: "year", amount: 1900, currency: "dzd", reference: "BM-778812", status: "pending", createdAt: serverTimestamp(), ...extra });
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), "owners/boss@x.com"), { addedAt: Timestamp.now() }));
+  });
+  it("a shop admin declares a transfer; only they and the owner can see it", async () => {
+    const a = db(ADMIN);
+    await assertSucceeds(setDoc(doc(a, "paymentRequests/r1"), req(ADMIN)));
+    await assertSucceeds(getDocs(query(collection(a, "paymentRequests"), where("uid", "==", ADMIN), where("ws", "==", WS))));
+    await assertFails(getDoc(doc(db(MEMBER), "paymentRequests/r1")));
+    await assertFails(setDoc(doc(db(MEMBER), "paymentRequests/r2"), req(MEMBER)));          // not admin
+    await assertFails(setDoc(doc(a, "paymentRequests/r3"), req(ADMIN, { status: "confirmed" })));
+    await assertFails(setDoc(doc(a, "paymentRequests/r4"), req(ADMIN, { plan: "gold" })));
+    await assertFails(updateDoc(doc(a, "paymentRequests/r1"), { status: "confirmed" }));
+  });
+  it("the owner confirms: request, plan and payment record in one batch", async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), "paymentRequests/r1"), { ...req(ADMIN), createdAt: Timestamp.now() }));
+    const f = env.authenticatedContext("bossUid", { email: "boss@x.com", email_verified: true }).firestore();
+    const b = writeBatch(f);
+    b.update(doc(f, "paymentRequests/r1"), { status: "confirmed", decidedAt: serverTimestamp() });
+    b.update(doc(f, `workspaces/${WS}`), { plan: "trader", planUntil: Timestamp.fromMillis(Date.now() + 365 * 86_400_000), trial: false, paidOnce: true, launchLocked: true, gift: false, updatedAt: serverTimestamp() });
+    b.set(doc(f, "payments/r1"), { ws: WS, amount: 1900, currency: "dzd", method: "baridimob" });
+    await assertSucceeds(b.commit());
   });
 });

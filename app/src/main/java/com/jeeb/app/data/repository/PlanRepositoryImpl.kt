@@ -119,6 +119,45 @@ class PlanRepositoryImpl @Inject constructor(
         throw RemoteError("الرمز غير موجود", "NOT_FOUND")
     }
 
+    override fun paymentRequests(workspaceId: String): Flow<List<com.jeeb.app.domain.model.PaymentRequest>> =
+        authUid.uid.flatMapLatest { uid ->
+            if (uid == null) flowOf(emptyList()) else callbackFlow {
+                val reg = firestore.collection(REQUESTS).whereEqualTo("uid", uid).whereEqualTo("ws", workspaceId)
+                    .addSnapshotListener { snap, err ->
+                        if (err != null) { trySend(emptyList()); return@addSnapshotListener }
+                        if (snap != null) trySend(snap.documents.map { d ->
+                            com.jeeb.app.domain.model.PaymentRequest(
+                                id = d.id,
+                                tier = PlanTier.from(d.getString("plan")),
+                                period = if (d.getString("period") == "month") BillingPeriod.MONTH else BillingPeriod.YEAR,
+                                amount = (d.get("amount") as? Number)?.toInt() ?: 0,
+                                reference = d.getString("reference").orEmpty(),
+                                status = d.getString("status") ?: "pending",
+                                createdAt = d.getTimestamp("createdAt")?.toDate()?.time ?: System.currentTimeMillis(),
+                                note = d.getString("note"),
+                            )
+                        }.sortedByDescending { it.createdAt })
+                    }
+                awaitClose { reg.remove() }
+            }
+        }
+
+    override suspend fun submitTransfer(workspaceId: String, tier: PlanTier, period: BillingPeriod, reference: String) = guard {
+        val uid = uid()
+        val ref = reference.trim()
+        if (ref.length < 4) throw RemoteError("أدخل رقم العملية كما يظهر في بريدي موب", "INVALID_ARGUMENT")
+        val user = firestore.document(FirestorePaths.user(uid)).get().await()
+        val ws = firestore.document(FirestorePaths.workspace(workspaceId)).get().await()
+        val config = firestore.document(CONFIG).get().await().toConfig()
+        val amount = Plans.price(config, tier, period, ws.toPlan())
+        firestore.collection(REQUESTS).document().set(mapOf(
+            "ws" to workspaceId, "uid" to uid, "username" to user.getString("username"),
+            "plan" to tier.wire, "period" to period.wire, "amount" to amount, "currency" to "dzd",
+            "reference" to ref.take(60), "status" to "pending", "createdAt" to FieldValue.serverTimestamp(),
+        )).await()
+        Unit
+    }
+
     override suspend fun checkout(workspaceId: String, tier: PlanTier, period: BillingPeriod, method: PayMethod): String = guard {
         if (!paymentsAvailable) throw RemoteError("الدفع غير مفعّل في هذه النسخة", "UNAVAILABLE")
         val user = auth.currentUser ?: throw RemoteError("سجّل الدخول أولاً", "UNAUTHENTICATED")
@@ -175,6 +214,7 @@ class PlanRepositoryImpl @Inject constructor(
         const val CONFIG = "config/billing"
         const val REFERRALS = "referralCodes"
         const val PARTNERS = "partners"
+        const val REQUESTS = "paymentRequests"
 
         /** Fields written with a new workspace (or later) to start the 30-day Trader trial. */
         fun trialFields(now: Long = System.currentTimeMillis()): Map<String, Any> = mapOf(
@@ -216,5 +256,12 @@ internal fun DocumentSnapshot.toConfig(): BillingConfig {
         saleUntil = getTimestamp("sale.until")?.toDate()?.time,
         saleLabel = getString("sale.label")?.takeIf { it.isNotBlank() },
         promo = getString("promo")?.takeIf { it.isNotBlank() },
+        pricesUsd = PlanTier.entries.filter { it != PlanTier.FREE }.associateWith { t ->
+            BillingPeriod.entries.associateWith { p -> n("pricesUsd.${t.wire}.${p.wire}") ?: d.pricesUsd[t]!![p]!! }
+        },
+        usdEnabled = getBoolean("usdEnabled") == true,
+        baridi = getString("baridi.rip")?.takeIf { it.isNotBlank() }?.let {
+            com.jeeb.app.domain.model.BaridiInfo(getString("baridi.name").orEmpty(), it, getString("baridi.note")?.takeIf { n -> n.isNotBlank() })
+        },
     )
 }

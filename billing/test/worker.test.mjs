@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
 import {
-  DAY_MS, computeGrant, fromValue, handleCheckout, handleWebhook, hmacHex, mergeConfig, metadataOf, price,
+  DAY_MS, computeGrant, fromValue, handleCheckout, handlePaddleWebhook, handleWebhook, hmacHex, mergeConfig, metadataOf, price,
 } from "../src/worker.js";
 
 const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
@@ -81,6 +81,17 @@ function fakeCloud(docs) {
       const c = checkouts.get(url.split("/").pop());
       return c ? ok(c) : new Response("{}", { status: 404 });
     }
+    if (url === "https://sandbox-api.paddle.com/transactions") {
+      assert.equal(init.headers.Authorization, "Bearer pdl_sdbx_apikey_x");
+      const b = JSON.parse(init.body);
+      const id = `txn_${checkouts.size + 1}`;
+      checkouts.set(id, { id, status: "ready", currency_code: "USD", custom_data: b.custom_data, details: { totals: { total: b.items[0].price.unit_price.amount, fee: "70" } } });
+      return ok({ data: { id, checkout: { url: `https://jeeb.example/pay?_ptxn=${id}` } } });
+    }
+    if (url.startsWith("https://sandbox-api.paddle.com/transactions/")) {
+      const c = checkouts.get(url.split("/").pop());
+      return c ? ok({ data: c }) : new Response("{}", { status: 404 });
+    }
     if (url.endsWith(":commit")) {
       const { writes } = JSON.parse(init.body);
       const next = new Map([...store].map(([k, v]) => [k, structuredClone(v)]));
@@ -121,7 +132,7 @@ function fakeCloud(docs) {
     }
     throw new Error(`unexpected fetch ${url}`);
   };
-  const pay = (id) => { checkouts.get(id).status = "paid"; };
+  const pay = (id) => { const c = checkouts.get(id); c.status = id.startsWith("txn_") ? "completed" : "paid"; };
   return { store, fetchFn, pay, calls };
 }
 
@@ -202,4 +213,32 @@ test("other events are acknowledged and ignored", async () => {
   const cloud = fakeCloud({});
   const r = await handleWebhook(await signed({ type: "checkout.failed", data: { id: "x" } }), env, cloud.fetchFn, NOW);
   assert.equal(r.status, 200);
+});
+
+test("USD through Paddle: priced in cents, signed webhook grants once", async () => {
+  const penv = { ...env, PADDLE_API_KEY: "pdl_sdbx_apikey_x", PADDLE_WEBHOOK_SECRET: "pdl_ntfset_secret" };
+  const cloud = fakeCloud({
+    "workspaces/w9": { name: "Shop Paris" },
+    "workspaces/w9/members/u9": { role: "admin", status: "active" },
+    "config/billing": { usdEnabled: true },
+  });
+  const res = await handleCheckout(req("/checkout", { ws: "w9", plan: "trader", period: "year", method: "paddle" }, { Authorization: "Bearer good-u9" }), penv, cloud.fetchFn);
+  const { id, amount, currency, url } = await res.json();
+  assert.deepEqual([amount, currency], [3900, "usd"]); // no DZD launch price in dollars
+  assert.match(url, /_ptxn=txn_/);
+  cloud.pay(id);
+  const raw = JSON.stringify({ event_type: "transaction.completed", data: { id } });
+  const ts = Math.floor(Date.now() / 1000);
+  const sig = `ts=${ts};h1=${await hmacHex("pdl_ntfset_secret", `${ts}:${raw}`)}`;
+  const bad = new Request("https://b.example/paddle-webhook", { method: "POST", body: raw, headers: { "Paddle-Signature": `ts=${ts};h1=00` } });
+  assert.equal((await handlePaddleWebhook(bad, penv, cloud.fetchFn)).status, 403);
+  const good = () => new Request("https://b.example/paddle-webhook", { method: "POST", body: raw, headers: { "Paddle-Signature": sig } });
+  const r = await handlePaddleWebhook(good(), penv, cloud.fetchFn);
+  assert.equal((await r.json()).ok, true);
+  assert.equal(cloud.store.get("workspaces/w9").plan, "trader");
+  assert.equal(cloud.store.get(`payments/${id}`).currency, "usd");
+  assert.equal((await (await handlePaddleWebhook(good(), penv, cloud.fetchFn)).json()).duplicate, true);
+  // USD disabled by the owner → refused
+  const off = fakeCloud({ "workspaces/w9": { name: "x" }, "workspaces/w9/members/u9": { role: "admin", status: "active" } });
+  assert.equal((await handleCheckout(req("/checkout", { ws: "w9", plan: "trader", period: "year", method: "paddle" }, { Authorization: "Bearer good-u9" }), penv, off.fetchFn)).status, 503);
 });

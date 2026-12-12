@@ -164,10 +164,14 @@ class FakePlans(
 ) : com.jeeb.app.domain.repository.PlanRepository {
     val state = MutableStateFlow(plan)
     override fun plan(workspaceId: String): Flow<com.jeeb.app.domain.model.WorkspacePlan> = state
-    override val config = flowOf(com.jeeb.app.domain.model.BillingConfig(launchUsed = 37))
+    override val config = flowOf(com.jeeb.app.domain.model.BillingConfig(launchUsed = 37,
+        baridi = com.jeeb.app.domain.model.BaridiInfo("صاحب التطبيق", "00799999000000000000")))
     override val trialAvailable = flowOf(trial)
     override val paymentsAvailable = true
     override suspend fun startTrial(workspaceId: String) {}
+    val requests = MutableStateFlow<List<com.jeeb.app.domain.model.PaymentRequest>>(emptyList())
+    override fun paymentRequests(workspaceId: String): Flow<List<com.jeeb.app.domain.model.PaymentRequest>> = requests
+    override suspend fun submitTransfer(workspaceId: String, tier: com.jeeb.app.domain.model.PlanTier, period: com.jeeb.app.domain.model.BillingPeriod, reference: String) {}
     override suspend fun referralCode(workspaceId: String) = "K7Q2MX"
     override suspend fun applyCode(workspaceId: String, code: String) = com.jeeb.app.domain.model.CodeKind.REFERRAL
     override suspend fun checkout(

@@ -8,8 +8,7 @@
     "ignore": [
       "firebase.json",
       "**/node_modules/**",
-      "**/*.apk",
-      "admin/**"
+      "**/*.apk"
     ],
     "rewrites": [
       {
@@ -46,6 +45,15 @@
           {
             "key": "Content-Type",
             "value": "application/vnd.android.package-archive"
+          }
+        ]
+      },
+      {
+        "source": "/admin/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, max-age=0"
           }
         ]
       }

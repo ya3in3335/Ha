@@ -19,9 +19,23 @@ enum class BillingPeriod(val wire: String, val labelAr: String) {
     YEAR("year", "سنوي");
 }
 
-enum class PayMethod(val wire: String, val labelAr: String) {
-    EDAHABIA("edahabia", "البطاقة الذهبية"),
-    CIB("cib", "بطاقة CIB");
+/** DZD for shops in Algeria; USD (international cards) for shops abroad. USD amounts are in cents. */
+enum class Currency(val wire: String) {
+    DZD("dzd"),
+    USD("usd");
+
+    fun format(amount: Int): String = when (this) {
+        DZD -> "$amount دج"
+        USD -> if (amount % 100 == 0) "\$${amount / 100}" else "\$" + String.format(java.util.Locale.ROOT, "%.2f", amount / 100.0)
+    }
+}
+
+enum class PayMethod(val wire: String, val labelAr: String, val currency: Currency, val online: Boolean) {
+    EDAHABIA("edahabia", "البطاقة الذهبية", Currency.DZD, true),
+    CIB("cib", "بطاقة CIB", Currency.DZD, true),
+    /** Manual transfer, confirmed by the owner from the admin panel. */
+    BARIDIMOB("baridimob", "تحويل بريدي موب / CCP", Currency.DZD, false),
+    CARD_USD("paddle", "Visa / Mastercard (بالدولار)", Currency.USD, true);
 }
 
 enum class LimitKind(val labelAr: String, val unitAr: String) {
@@ -62,11 +76,14 @@ object Plans {
      * The launch price applies to the yearly Trader plan while launch places remain, or forever
      * for a workspace that already locked it in. A partner (wholesaler) code takes a percentage off.
      */
-    fun price(config: BillingConfig, tier: PlanTier, period: BillingPeriod, plan: WorkspacePlan?, now: Long = System.currentTimeMillis()): Int {
+    fun price(
+        config: BillingConfig, tier: PlanTier, period: BillingPeriod, plan: WorkspacePlan?,
+        now: Long = System.currentTimeMillis(), currency: Currency = Currency.DZD,
+    ): Int {
         if (tier == PlanTier.FREE) return 0
-        val base = config.prices[tier]?.get(period) ?: return 0
-        val launch = tier == PlanTier.TRADER && period == BillingPeriod.YEAR &&
-            (plan?.launchLocked == true || config.launchLeft > 0)
+        val base = (if (currency == Currency.USD) config.pricesUsd else config.prices)[tier]?.get(period) ?: return 0
+        // The launch campaign is in dinars only.
+        val launch = currency == Currency.DZD && launchApplies(config, tier, period, plan)
         val amount = if (launch) minOf(base, config.launchPrice) else base
         val sale = config.salePct(now)
         val partner = if (plan?.partnerCode != null) config.partnerDiscountPct.coerceIn(0, 50) else 0
@@ -130,6 +147,12 @@ data class BillingConfig(
     val saleLabel: String? = null,
     /** Free text offer shown on the plans screen. */
     val promo: String? = null,
+    /** USD prices in cents, for shops outside Algeria. */
+    val pricesUsd: Map<PlanTier, Map<BillingPeriod, Int>> = DEFAULT_PRICES_USD,
+    /** Turned on by the owner once the international gateway is set up. */
+    val usdEnabled: Boolean = false,
+    /** Manual BaridiMob / CCP transfer details; null hides the method. */
+    val baridi: BaridiInfo? = null,
 ) {
     val launchLeft: Int get() = max(0, launchTotal - launchUsed)
 
@@ -141,8 +164,26 @@ data class BillingConfig(
             PlanTier.TRADER to mapOf(BillingPeriod.MONTH to 290, BillingPeriod.YEAR to 2900),
             PlanTier.BUSINESS to mapOf(BillingPeriod.MONTH to 790, BillingPeriod.YEAR to 7900),
         )
+        val DEFAULT_PRICES_USD = mapOf(
+            PlanTier.TRADER to mapOf(BillingPeriod.MONTH to 400, BillingPeriod.YEAR to 3900),
+            PlanTier.BUSINESS to mapOf(BillingPeriod.MONTH to 900, BillingPeriod.YEAR to 8900),
+        )
     }
 }
+
+data class BaridiInfo(val name: String, val rip: String, val note: String? = null)
+
+/** A manual payment the shop declared (paymentRequests/{id}); the owner confirms it. */
+data class PaymentRequest(
+    val id: String,
+    val tier: PlanTier,
+    val period: BillingPeriod,
+    val amount: Int,
+    val reference: String,
+    val status: String, // pending | confirmed | rejected
+    val createdAt: Long,
+    val note: String? = null,
+)
 
 data class PlanUsage(val members: Int, val branches: Int, val openLists: Int) {
     fun of(kind: LimitKind): Int = when (kind) {
