@@ -99,7 +99,11 @@ service cloud.firestore {
         && (!('username' in incoming()) || claimsUsername(incoming()));
       allow update: if signedIn() && me() == userId
         && incoming().diff(resource.data).affectedKeys().hasOnly(['displayName', 'photoURL', 'lastLoginAt',
-                                                                  'notificationPrefs', 'username', 'usernameNormalized'])
+                                                                  'notificationPrefs', 'username', 'usernameNormalized',
+                                                                  'trialUsedAt'])
+        // The free trial is marked used once (with the workspace that receives it, see grantsTrial).
+        && (!incoming().diff(resource.data).affectedKeys().hasAny(['trialUsedAt'])
+            || (resource.data.get('trialUsedAt', null) == null && incoming().trialUsedAt == request.time))
         && optStr(incoming(), 'displayName', 100) && optStr(incoming(), 'photoURL', 1000)
         && validPrefs(incoming())
         && (!incoming().diff(resource.data).affectedKeys().hasAny(['username', 'usernameNormalized'])
@@ -206,10 +210,30 @@ service cloud.firestore {
 
     // ── workspaces ───────────────────────────────────────────────────────────
     match /workspaces/{ws} {
+      // ── plans ─────────────────────────────────────────────────────────────
+      // plan / planUntil / paidOnce / launchLocked are written by the billing server (service
+      // account, bypasses these rules) after Chargily confirms a payment. A client may only:
+      //  • start the one-time 30-day Trader trial (once per user, marked on users/{uid}.trialUsedAt),
+      //  • set its referral code (with the referralCodes/{code} reservation, same batch),
+      //  • attach ONE referral or partner code before the first payment.
+      function grantsTrial(d) {
+        return d.plan == 'trader' && d.trial == true
+          && d.planUntil is timestamp && d.planUntil > request.time
+          && d.planUntil <= request.time + duration.value(31, 'd')
+          && get(userPath(me())).data.get('trialUsedAt', null) == null
+          && getAfter(userPath(me())).data.get('trialUsedAt', null) == request.time;
+      }
+      function noCodeYet() {
+        return resource.data.get('referredBy', null) == null && resource.data.get('partnerCode', null) == null
+          && resource.data.get('paidOnce', false) != true;
+      }
+      function touched() { return incoming().diff(resource.data).affectedKeys(); }
+
       allow read: if isMember(ws);
       // Created together with the founder's admin member document (same batch).
       allow create: if signedIn()
-        && incoming().keys().hasOnly(['name', 'ownerUid', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['name', 'ownerUid', 'createdAt', 'updatedAt', 'plan', 'planUntil', 'trial'])
+        && (!incoming().keys().hasAny(['plan', 'planUntil', 'trial']) || grantsTrial(incoming()))
         && incoming().ownerUid == me() && validWorkspaceName(incoming().name)
         && incoming().createdAt == request.time && incoming().updatedAt == request.time
         && myUsername() != null
@@ -217,6 +241,26 @@ service cloud.firestore {
       allow update: if isAdmin(ws)
         && incoming().diff(resource.data).affectedKeys().hasOnly(['name', 'updatedAt'])
         && validWorkspaceName(incoming().name) && incoming().updatedAt == request.time;
+      // Start the free trial on a workspace that never had a trial, never paid and has no running plan.
+      allow update: if isAdmin(ws) && touched().hasOnly(['plan', 'planUntil', 'trial', 'updatedAt'])
+        && incoming().updatedAt == request.time
+        && resource.data.get('paidOnce', false) != true
+        && resource.data.get('trial', null) == null
+        && (resource.data.get('planUntil', null) == null || resource.data.planUntil < request.time)
+        && grantsTrial(incoming());
+      // Own referral code, reserved in the same batch.
+      allow update: if isAdmin(ws) && touched().hasOnly(['referralCode', 'updatedAt'])
+        && incoming().updatedAt == request.time
+        && resource.data.get('referralCode', null) == null
+        && getAfter(/databases/$(database)/documents/referralCodes/$(incoming().referralCode)).data.ws == ws;
+      // A friend's referral code (both get a free month on this shop's first payment).
+      allow update: if isAdmin(ws) && touched().hasOnly(['referredBy', 'updatedAt'])
+        && incoming().updatedAt == request.time && noCodeYet()
+        && get(/databases/$(database)/documents/referralCodes/$(incoming().referredBy)).data.ws != ws;
+      // A wholesaler partner code (created by the owner in the console).
+      allow update: if isAdmin(ws) && touched().hasOnly(['partnerCode', 'updatedAt'])
+        && incoming().updatedAt == request.time && noCodeYet()
+        && get(/databases/$(database)/documents/partners/$(incoming().partnerCode)).data.active == true;
       allow delete: if false;
 
       match /members/{memberUid} {
@@ -381,6 +425,31 @@ service cloud.firestore {
         }
       }
     }
+
+    // ── billing ──────────────────────────────────────────────────────────────
+    // Referral codes: one per workspace, created by its admin together with workspaces/{ws}.referralCode.
+    match /referralCodes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn() && code.matches('^[A-Z0-9]{6}$')
+        && incoming().keys().hasOnly(['ws', 'createdBy', 'createdAt'])
+        && incoming().createdBy == me() && incoming().createdAt == request.time
+        && isAdmin(incoming().ws)
+        && getAfter(wsPath(incoming().ws)).data.get('referralCode', null) == code;
+      allow update, delete: if false;
+    }
+    // Wholesaler partners: created by the owner (console); clients only check a code exists.
+    match /partners/{code} {
+      allow get: if signedIn();
+      allow list, write: if false;
+      match /earnings/{id} { allow read, write: if false; }
+    }
+    // Prices / launch places, maintained by the owner and the billing server.
+    match /config/{docId} {
+      allow get: if signedIn();
+      allow list, write: if false;
+    }
+    // payments/{checkoutId}: billing server only (default deny).
 
     // Collection-group access to items (dashboard + offline sync of every active item in a workspace).
     // Queries MUST filter on workspaceId so the rule can be proven for every result.

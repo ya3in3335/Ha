@@ -16,6 +16,11 @@ reference only and are **not deployed**.
 | `usernames/{normalized}` | create-only, validated name, first writer wins | unique, case-insensitive username reservation |
 | `invites/{sha256(token)}` | admins create/revoke; invitee bumps `usedCount` only in the batch that creates their member doc | role, permissions, expiry, maxUses, usedCount, status; raw token never stored; listing = admins only |
 | `workspaces/{ws}` | creator (with their admin member doc, same batch) / admins rename | name, owner |
+| `workspaces/{ws}` plan fields | `plan`, `planUntil`, `paidOnce`, `launchLocked`: billing server only. Client: one 30-day `trial` (once per user, `users/{uid}.trialUsedAt`), own `referralCode`, one `referredBy` **or** `partnerCode` before the first payment | effective plan = `plan` while `planUntil` > now, else free |
+| `referralCodes/{code}` | admin of `ws`, with `workspaces/{ws}.referralCode` (same batch) | `{ws, createdBy}` |
+| `partners/{code}` (+ `/earnings/{checkoutId}`) | owner in the console / billing server | `{name, rate, active}`, commissions |
+| `config/billing` | owner / billing server; readable when signed in | prices, launch places, partner discount |
+| `payments/{checkoutId}` | billing server only | one per Chargily checkout (idempotency) |
 | `workspaces/{ws}/members/{uid}` | founder (admin) or invitee (exact invited role, valid invite); admins change roles/remove | the owner always stays admin and can't be removed or leave → never zero admins |
 | `workspaces/{ws}/activity/{id}` | the acting member, as themselves; append-only | audit log |
 | `workspaces/{ws}/branches/{id}` | client, rules-validated | name, description, order |

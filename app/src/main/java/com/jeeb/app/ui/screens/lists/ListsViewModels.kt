@@ -110,6 +110,7 @@ data class ListEditorUi(
 class ListEditorViewModel @Inject constructor(
     private val lists: ListRepository,
     private val branches: BranchRepository,
+    private val planGuard: com.jeeb.app.domain.usecase.PlanGuard,
 ) : BaseViewModel() {
     private val _ui = MutableStateFlow(ListEditorUi())
     val ui: StateFlow<ListEditorUi> = _ui
@@ -145,7 +146,8 @@ class ListEditorViewModel @Inject constructor(
         val ordered = u.branches.map { it.id }.filter { it in u.branchIds }
         val draft = ListDraft(u.title, u.description, u.notes, u.requiredDate, ordered)
         launchSafely(onError = { _ui.update { s -> s.copy(saving = false) }; message(it) }) {
-            val id = listId?.also { lists.update(ws, it, draft) } ?: lists.create(ws, draft)
+            val id = listId?.also { lists.update(ws, it, draft) }
+                ?: run { planGuard.check(ws, com.jeeb.app.domain.model.LimitKind.OPEN_LISTS); lists.create(ws, draft) }
             _saved.send(id)
         }
     }

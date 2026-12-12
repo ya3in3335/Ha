@@ -200,6 +200,7 @@ fi
     -Pjeeb.versionCode="$VERSION_CODE" -Pjeeb.versionName="$VERSION_NAME" \
     -Pjeeb.inviteHost="$PROJECT_ID.web.app" \
     -Pjeeb.updateManifestUrl="https://$PROJECT_ID.web.app/update.json" \
+    -Pjeeb.billingUrl="$(cat "$HOME/.jeeb-billing-url" 2>/dev/null || true)" \
     -Dorg.gradle.jvmargs="-Xmx${HEAP}m -Dfile.encoding=UTF-8" -Pkotlin.compiler.execution.strategy=in-process )
 APK="$REPO_DIR/app/build/outputs/apk/release/app-release.apk"
 [ -f "$APK" ] || die "فشل البناء"

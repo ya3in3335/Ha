@@ -106,6 +106,8 @@ fun HomeScreen(
     onCreateList: (String) -> Unit,
     onNavigate: (Route) -> Unit,
     vm: HomeViewModel = hiltViewModel(),
+    /** Plan nudge card (admins), supplied by the root so this screen stays testable without Hilt. */
+    nudge: (@Composable () -> Unit)? = null,
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     if (ui.loading) { LoadingBox(); return }
@@ -134,6 +136,7 @@ fun HomeScreen(
     ) { p ->
         LazyColumn(Modifier.padding(p), state = state, contentPadding = PaddingValues(bottom = 110.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             item { Hero(ui, vm::switchWorkspace, onNavigate) }
+            if (isAdmin && nudge != null) item { Box(Modifier.padding(horizontal = 20.dp)) { nudge() } }
 
             item {
                 Column(Modifier.padding(horizontal = 20.dp).enterRise(1)) {

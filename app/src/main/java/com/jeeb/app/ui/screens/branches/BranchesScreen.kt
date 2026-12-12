@@ -78,6 +78,7 @@ class BranchesViewModel @Inject constructor(
     private val workspaces: WorkspaceRepository,
     private val repo: BranchRepository,
     items: ItemRepository,
+    private val planGuard: com.jeeb.app.domain.usecase.PlanGuard,
 ) : BaseViewModel() {
     val ui: StateFlow<BranchesUi> = workspaces.activeWorkspaceId.filterNotNull().flatMapLatest { ws ->
         combine(repo.branches(ws), items.activeItems(ws), workspaces.me(ws)) { b, i: List<Item>, me ->
@@ -89,7 +90,7 @@ class BranchesViewModel @Inject constructor(
 
     fun save(id: String?, name: String, description: String) = launchSafely {
         if (name.isBlank()) { message("اسم الفرع مطلوب"); return@launchSafely }
-        if (id == null) repo.create(ws(), name, description) else repo.update(ws(), id, name, description)
+        if (id == null) { planGuard.check(ws(), com.jeeb.app.domain.model.LimitKind.BRANCHES); repo.create(ws(), name, description) } else repo.update(ws(), id, name, description)
     }
 
     fun delete(id: String) = launchSafely { repo.delete(ws(), id) }

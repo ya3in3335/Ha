@@ -157,3 +157,24 @@ class FakeAuth : AuthRepository {
     override suspend fun updateDisplayName(name: String) {}
     override suspend fun signOut() {}
 }
+
+class FakePlans(
+    plan: com.jeeb.app.domain.model.WorkspacePlan = com.jeeb.app.domain.model.WorkspacePlan(),
+    private val trial: Boolean = true,
+) : com.jeeb.app.domain.repository.PlanRepository {
+    val state = MutableStateFlow(plan)
+    override fun plan(workspaceId: String): Flow<com.jeeb.app.domain.model.WorkspacePlan> = state
+    override val config = flowOf(com.jeeb.app.domain.model.BillingConfig(launchUsed = 37))
+    override val trialAvailable = flowOf(trial)
+    override val paymentsAvailable = true
+    override suspend fun startTrial(workspaceId: String) {}
+    override suspend fun referralCode(workspaceId: String) = "K7Q2MX"
+    override suspend fun applyCode(workspaceId: String, code: String) = com.jeeb.app.domain.model.CodeKind.REFERRAL
+    override suspend fun checkout(
+        workspaceId: String, tier: com.jeeb.app.domain.model.PlanTier,
+        period: com.jeeb.app.domain.model.BillingPeriod, method: com.jeeb.app.domain.model.PayMethod,
+    ) = "https://pay.example/checkout"
+}
+
+fun fakeGuard(plans: FakePlans = FakePlans()) =
+    com.jeeb.app.domain.usecase.PlanGuard(plans, FakeWorkspaces(), FakeBranches(), FakeLists())

@@ -47,6 +47,7 @@ MEM_MB=$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo); HEAP=$(( MEM_MB * 
   -Pjeeb.versionCode="$CODE" -Pjeeb.versionName="$NAME" \
   -Pjeeb.inviteHost="$PROJECT_ID.web.app" \
   -Pjeeb.updateManifestUrl="https://$PROJECT_ID.web.app/update.json" \
+  -Pjeeb.billingUrl="$(cat "$HOME/.jeeb-billing-url" 2>/dev/null || true)" \
   -Dorg.gradle.jvmargs="-Xmx${HEAP}m -Dfile.encoding=UTF-8" -Pkotlin.compiler.execution.strategy=in-process
 OUT="$(mktemp -d)"; cp app/build/outputs/apk/release/app-release.apk "$OUT/jeeb.apk"; cp "$OUT/jeeb.apk" "$HOME/jeeb.apk"
 c_ok "APK: $(du -h "$OUT/jeeb.apk" | cut -f1)"
@@ -67,7 +68,7 @@ const [code, name, url, ...notes] = process.argv.slice(1);
 require("fs").writeFileSync("firebase/hosting/update.json",
   JSON.stringify({versionCode: +code, versionName: name, apkUrl: url, force: true, notes}, null, 2) + "\n");
 ' "$CODE" "$NAME" "$APK_URL" "$@"
-( cd firebase && firebase deploy --only hosting --project "$PROJECT_ID" --force --non-interactive )
+( cd firebase && firebase deploy --only firestore:rules,hosting --project "$PROJECT_ID" --force --non-interactive )
 c_ok "تم"
 cat <<EOF
 

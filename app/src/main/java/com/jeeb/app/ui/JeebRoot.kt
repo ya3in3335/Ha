@@ -165,6 +165,7 @@ private fun MainNav(vm: AppViewModel, gate: Gate.Main) {
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())) {
             SyncBanner(sync)
+            if (ws != null) com.jeeb.app.ui.screens.plans.UpgradePromptHost(onOpenPlans = { nav.navigate(Route.Plans) })
             NavHost(
                 nav, startDestination = startRoute, modifier = Modifier.weight(1f),
                 // Shared-axis style motion: new screens glide in from the reading side and fade.
@@ -189,6 +190,7 @@ private fun MainNav(vm: AppViewModel, gate: Gate.Main) {
                         onOpenList = { w, id -> nav.navigate(Route.ListDetails(w, id)) },
                         onCreateList = { w -> nav.navigate(Route.ListEditor(w)) },
                         onNavigate = { nav.navigate(it) },
+                        nudge = { com.jeeb.app.ui.screens.plans.PlanNudgeCard({ nav.navigate(Route.Plans) }) },
                     )
                 }
                 composable<Route.Lists> {
@@ -208,6 +210,7 @@ private fun MainNav(vm: AppViewModel, gate: Gate.Main) {
                         onInvites = { nav.navigate(Route.Invite) },
                         onJoin = { nav.navigate(Route.Join()) },
                         onCreateWorkspace = { nav.navigate(Route.CreateWorkspace) },
+                        onPlans = { nav.navigate(Route.Plans) },
                     )
                 }
                 composable<Route.ListDetails> { e ->
@@ -239,6 +242,7 @@ private fun MainNav(vm: AppViewModel, gate: Gate.Main) {
                     NotificationsScreen(onBack = nav::popBackStack, onOpen = { w, l -> vm.onOpenList(w, l) })
                 }
                 composable<Route.Profile> { ProfileScreen(onBack = nav::popBackStack) }
+                composable<Route.Plans> { com.jeeb.app.ui.screens.plans.PlansScreen(onBack = nav::popBackStack) }
                 composable<Route.Search> {
                     SearchScreen(onBack = nav::popBackStack, onOpenList = { w, id -> nav.navigate(Route.ListDetails(w, id)) })
                 }

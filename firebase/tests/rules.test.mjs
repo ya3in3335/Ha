@@ -369,3 +369,105 @@ describe("list cascades (done by clients without Cloud Functions)", () => {
     await assertFails(updateDoc(doc(db(ADMIN), `workspaces/${WS}/lists/L1/items/I1`), { listArchived: false }));
   });
 });
+
+describe("plans & billing", () => {
+  const days = (n) => Timestamp.fromMillis(Date.now() + n * 86_400_000);
+  const trial = (n = 30) => ({ plan: "trader", planUntil: days(n), trial: true });
+
+  function createWs(f, uid, id, extra = {}) {
+    const b = writeBatch(f);
+    b.set(doc(f, `workspaces/${id}`), { name: "محل جديد", ownerUid: uid, createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...extra });
+    b.set(doc(f, `workspaces/${id}/members/${uid}`), { uid, username: "ahmed_store", displayName: "أحمد", photoURL: null, role: "admin", permissions: allTrue, joinedAt: serverTimestamp(), invitedBy: null, status: "active" });
+    return b;
+  }
+
+  it("a new workspace gets the 30-day trial once per user, marked on the user", async () => {
+    const f = db(ADMIN);
+    const b = createWs(f, ADMIN, "wsT", trial());
+    b.update(doc(f, `users/${ADMIN}`), { trialUsedAt: serverTimestamp() });
+    await assertSucceeds(b.commit());
+    // second workspace: trial already used
+    const b2 = createWs(f, ADMIN, "wsT2", trial());
+    await assertFails(b2.commit());
+    await assertSucceeds(createWs(f, ADMIN, "wsT3").commit());
+  });
+  it("trial must be marked on the user and cannot be longer than a month or another plan", async () => {
+    const f = db(ADMIN);
+    await assertFails(createWs(f, ADMIN, "a1", trial()).commit()); // not marked used
+    const long = createWs(f, ADMIN, "a2", trial(90)); long.update(doc(f, `users/${ADMIN}`), { trialUsedAt: serverTimestamp() });
+    await assertFails(long.commit());
+    const biz = createWs(f, ADMIN, "a3", { ...trial(), plan: "business" }); biz.update(doc(f, `users/${ADMIN}`), { trialUsedAt: serverTimestamp() });
+    await assertFails(biz.commit());
+    const paid = createWs(f, ADMIN, "a4", { ...trial(), trial: false }); paid.update(doc(f, `users/${ADMIN}`), { trialUsedAt: serverTimestamp() });
+    await assertFails(paid.commit());
+  });
+  it("admin can start the trial on an existing free workspace, once", async () => {
+    const f = db(ADMIN);
+    const b = writeBatch(f);
+    b.update(doc(f, `workspaces/${WS}`), { ...trial(), updatedAt: serverTimestamp() });
+    b.update(doc(f, `users/${ADMIN}`), { trialUsedAt: serverTimestamp() });
+    await assertSucceeds(b.commit());
+    // a member can't, and a workspace that already had a trial can't get another one
+    await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), `workspaces/${WS}`), { planUntil: days(-1) }));
+    const m = db(MEMBER); const b2 = writeBatch(m);
+    b2.update(doc(m, `workspaces/${WS}`), { ...trial(), updatedAt: serverTimestamp() });
+    b2.update(doc(m, `users/${MEMBER}`), { trialUsedAt: serverTimestamp() });
+    await assertFails(b2.commit());
+  });
+  it("clients can never set a paid plan or extend it", async () => {
+    await assertFails(updateDoc(doc(db(ADMIN), `workspaces/${WS}`), { plan: "business", planUntil: days(365), updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db(ADMIN), `workspaces/${WS}`), { paidOnce: true, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db(ADMIN), `workspaces/${WS}`), { launchLocked: true, updatedAt: serverTimestamp() }));
+    await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), `workspaces/${WS}`), { plan: "trader", planUntil: days(3), paidOnce: true }));
+    const f = db(ADMIN); const b = writeBatch(f);
+    b.update(doc(f, `workspaces/${WS}`), { ...trial(), updatedAt: serverTimestamp() });
+    b.update(doc(f, `users/${ADMIN}`), { trialUsedAt: serverTimestamp() });
+    await assertFails(b.commit());
+  });
+  it("trialUsedAt can be set once and never cleared", async () => {
+    await assertSucceeds(updateDoc(doc(db(MEMBER), `users/${MEMBER}`), { trialUsedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db(MEMBER), `users/${MEMBER}`), { trialUsedAt: null }));
+  });
+  it("referral code is reserved together with the workspace field", async () => {
+    const f = db(ADMIN); const b = writeBatch(f);
+    b.set(doc(f, "referralCodes/K7Q2MX"), { ws: WS, createdBy: ADMIN, createdAt: serverTimestamp() });
+    b.update(doc(f, `workspaces/${WS}`), { referralCode: "K7Q2MX", updatedAt: serverTimestamp() });
+    await assertSucceeds(b.commit());
+    // can't take a code for someone else's workspace, nor overwrite an existing one
+    const s = db(STRANGER); const b2 = writeBatch(s);
+    b2.set(doc(s, "referralCodes/K7Q2MX"), { ws: OTHER_WS, createdBy: STRANGER, createdAt: serverTimestamp() });
+    b2.update(doc(s, `workspaces/${OTHER_WS}`), { referralCode: "K7Q2MX", updatedAt: serverTimestamp() });
+    await assertFails(b2.commit());
+    await assertFails(setDoc(doc(db(MEMBER), "referralCodes/AAAAAA"), { ws: WS, createdBy: MEMBER, createdAt: serverTimestamp() }));
+    await assertSucceeds(getDoc(doc(db(STRANGER), "referralCodes/K7Q2MX")));
+  });
+  it("a shop can enter one friend's or partner's code before paying, not its own", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const f = ctx.firestore();
+      await setDoc(doc(f, "referralCodes/FRIEND"), { ws: OTHER_WS, createdBy: STRANGER, createdAt: Timestamp.now() });
+      await setDoc(doc(f, "referralCodes/MYOWN1"), { ws: WS, createdBy: ADMIN, createdAt: Timestamp.now() });
+      await setDoc(doc(f, "partners/GROS16"), { name: "تاجر جملة", rate: 0.2, active: true });
+      await setDoc(doc(f, "partners/OLD"), { name: "قديم", rate: 0.2, active: false });
+    });
+    const ws = doc(db(ADMIN), `workspaces/${WS}`);
+    await assertFails(updateDoc(ws, { referredBy: "MYOWN1", updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(ws, { partnerCode: "OLD", updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db(MEMBER), `workspaces/${WS}`), { referredBy: "FRIEND", updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(ws, { referredBy: "FRIEND", updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(ws, { partnerCode: "GROS16", updatedAt: serverTimestamp() })); // one code only
+    await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), `workspaces/${WS}`), { referredBy: null, paidOnce: true }));
+    await assertFails(updateDoc(ws, { partnerCode: "GROS16", updatedAt: serverTimestamp() })); // after first payment
+  });
+  it("config is readable, partners and payments are private", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const f = ctx.firestore();
+      await setDoc(doc(f, "config/billing"), { launch: { total: 100, used: 3 } });
+      await setDoc(doc(f, "payments/p1"), { ws: WS });
+    });
+    const a = db(ADMIN);
+    await assertSucceeds(getDoc(doc(db(MEMBER), "config/billing")));
+    await assertFails(setDoc(doc(a, "config/billing"), { launch: { total: 100, used: 0 } }));
+    await assertFails(getDoc(doc(a, "payments/p1")));
+    await assertFails(getDocs(collection(a, "partners")));
+  });
+});

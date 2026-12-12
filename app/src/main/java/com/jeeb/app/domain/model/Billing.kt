@@ -1,0 +1,178 @@
+package com.jeeb.app.domain.model
+
+import kotlin.math.ceil
+import kotlin.math.max
+
+/** Subscription tiers. Wire values are stored on workspaces/{ws}.plan by the billing server. */
+enum class PlanTier(val wire: String, val labelAr: String) {
+    FREE("free", "مجاني"),
+    TRADER("trader", "تاجر"),
+    BUSINESS("business", "أعمال");
+
+    companion object {
+        fun from(wire: String?) = entries.firstOrNull { it.wire == wire } ?: FREE
+    }
+}
+
+enum class BillingPeriod(val wire: String, val labelAr: String) {
+    MONTH("month", "شهري"),
+    YEAR("year", "سنوي");
+}
+
+enum class PayMethod(val wire: String, val labelAr: String) {
+    EDAHABIA("edahabia", "البطاقة الذهبية"),
+    CIB("cib", "بطاقة CIB");
+}
+
+enum class LimitKind(val labelAr: String, val unitAr: String) {
+    MEMBERS("الأعضاء", "عضو"),
+    BRANCHES("الفروع", "فرع"),
+    OPEN_LISTS("القوائم المفتوحة", "قائمة مفتوحة");
+}
+
+/** Null = unlimited. */
+data class PlanLimits(val members: Int?, val branches: Int?, val openLists: Int?) {
+    fun of(kind: LimitKind): Int? = when (kind) {
+        LimitKind.MEMBERS -> members
+        LimitKind.BRANCHES -> branches
+        LimitKind.OPEN_LISTS -> openLists
+    }
+}
+
+object Plans {
+    const val DAY_MS = 86_400_000L
+    const val TRIAL_DAYS = 30
+    const val REFERRAL_BONUS_DAYS = 30
+
+    fun limits(tier: PlanTier): PlanLimits = when (tier) {
+        PlanTier.FREE -> PlanLimits(members = 3, branches = 2, openLists = 5)
+        PlanTier.TRADER -> PlanLimits(members = 10, branches = null, openLists = null)
+        PlanTier.BUSINESS -> PlanLimits(members = null, branches = null, openLists = null)
+    }
+
+    /** What each tier gives, for the plan cards (only features that exist in the app). */
+    fun featuresAr(tier: PlanTier): List<String> = when (tier) {
+        PlanTier.FREE -> listOf("حتى 3 أعضاء", "فرعين", "5 قوائم مفتوحة في نفس الوقت", "المزامنة والعمل بدون إنترنت")
+        PlanTier.TRADER -> listOf("حتى 10 أعضاء", "فروع بلا حدود", "قوائم بلا حدود", "سجل النشاط كامل", "كل ميزات المجاني")
+        PlanTier.BUSINESS -> listOf("أعضاء بلا حدود", "فروع وقوائم بلا حدود", "أولوية في الدعم", "كل ميزات تاجر")
+    }
+
+    /**
+     * Price in DZD for one payment. Mirrors billing/worker.js (the server is what actually charges).
+     * The launch price applies to the yearly Trader plan while launch places remain, or forever
+     * for a workspace that already locked it in. A partner (wholesaler) code takes a percentage off.
+     */
+    fun price(config: BillingConfig, tier: PlanTier, period: BillingPeriod, plan: WorkspacePlan?): Int {
+        if (tier == PlanTier.FREE) return 0
+        val base = config.prices[tier]?.get(period) ?: return 0
+        val launch = tier == PlanTier.TRADER && period == BillingPeriod.YEAR &&
+            (plan?.launchLocked == true || config.launchLeft > 0)
+        val amount = if (launch) minOf(base, config.launchPrice) else base
+        val discount = if (plan?.partnerCode != null) config.partnerDiscountPct.coerceIn(0, 50) else 0
+        return ceil(amount * (100 - discount) / 100.0).toInt()
+    }
+
+    fun launchApplies(config: BillingConfig, tier: PlanTier, period: BillingPeriod, plan: WorkspacePlan?): Boolean =
+        tier == PlanTier.TRADER && period == BillingPeriod.YEAR && (plan?.launchLocked == true || config.launchLeft > 0)
+
+    /** Months of a yearly plan that are free compared with paying monthly. */
+    fun yearlySavingMonths(config: BillingConfig, tier: PlanTier): Int {
+        val m = config.prices[tier]?.get(BillingPeriod.MONTH) ?: return 0
+        val y = config.prices[tier]?.get(BillingPeriod.YEAR) ?: return 0
+        if (m <= 0) return 0
+        return max(0, ((m * 12 - y) / m))
+    }
+}
+
+/** Plan state of one workspace (fields of workspaces/{ws}, written by the billing server). */
+data class WorkspacePlan(
+    val tier: PlanTier = PlanTier.FREE,
+    val until: Long? = null,
+    val trial: Boolean = false,
+    val paidOnce: Boolean = false,
+    val launchLocked: Boolean = false,
+    val referralCode: String? = null,
+    val referredBy: String? = null,
+    val partnerCode: String? = null,
+) {
+    fun effective(now: Long = System.currentTimeMillis()): PlanTier =
+        if (tier != PlanTier.FREE && until != null && until > now) tier else PlanTier.FREE
+
+    fun daysLeft(now: Long = System.currentTimeMillis()): Int =
+        if (until == null || until <= now) 0 else ceil((until - now) / Plans.DAY_MS.toDouble()).toInt()
+
+    fun isTrialActive(now: Long = System.currentTimeMillis()) = trial && effective(now) != PlanTier.FREE
+
+    /** A code (referral or partner) can only be entered before the first payment, once. */
+    val canEnterCode: Boolean get() = !paidOnce && referredBy == null && partnerCode == null
+}
+
+/** config/billing — editable by the owner from the Firebase console; defaults used when missing. */
+data class BillingConfig(
+    val prices: Map<PlanTier, Map<BillingPeriod, Int>> = DEFAULT_PRICES,
+    val launchPrice: Int = 1900,
+    val launchTotal: Int = 100,
+    val launchUsed: Int = 0,
+    val partnerDiscountPct: Int = 10,
+    val enabled: Boolean = true,
+) {
+    val launchLeft: Int get() = max(0, launchTotal - launchUsed)
+
+    companion object {
+        val DEFAULT_PRICES = mapOf(
+            PlanTier.TRADER to mapOf(BillingPeriod.MONTH to 290, BillingPeriod.YEAR to 2900),
+            PlanTier.BUSINESS to mapOf(BillingPeriod.MONTH to 790, BillingPeriod.YEAR to 7900),
+        )
+    }
+}
+
+data class PlanUsage(val members: Int, val branches: Int, val openLists: Int) {
+    fun of(kind: LimitKind): Int = when (kind) {
+        LimitKind.MEMBERS -> members
+        LimitKind.BRANCHES -> branches
+        LimitKind.OPEN_LISTS -> openLists
+    }
+}
+
+/** Raised before creating something the current plan does not allow; the app shows an upgrade prompt. */
+class LimitReachedException(val kind: LimitKind, val tier: PlanTier, val max: Int) :
+    Exception("خطة «${tier.labelAr}» تسمح بـ $max فقط (${kind.labelAr})")
+
+/** Near-limit / at-limit nudge for the home screen (admins only). */
+data class PlanNudge(val kind: LimitKind, val used: Int, val max: Int) {
+    val atLimit: Boolean get() = used >= max
+}
+
+object PlanNudges {
+    /** The most pressing limit that is reached or one step away, or null. */
+    fun pick(tier: PlanTier, usage: PlanUsage): PlanNudge? {
+        val limits = Plans.limits(tier)
+        return LimitKind.entries.mapNotNull { k ->
+            val max = limits.of(k) ?: return@mapNotNull null
+            val used = usage.of(k)
+            if (used >= max - 1) PlanNudge(k, used, max) else null
+        }.maxByOrNull { it.used - it.max }
+    }
+
+    /** Throws if creating one more [kind] would go over the limit. */
+    fun check(tier: PlanTier, usage: PlanUsage, kind: LimitKind) {
+        val max = Plans.limits(tier).of(kind) ?: return
+        if (usage.of(kind) >= max) throw LimitReachedException(kind, tier, max)
+    }
+}
+
+/** Kind of code a shop typed on the plans screen. */
+enum class CodeKind { REFERRAL, PARTNER }
+
+object ReferralCodes {
+    private const val ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    val PATTERN = Regex("^[A-Z0-9]{4,12}$")
+
+    fun generate(random: java.util.Random = java.security.SecureRandom()): String =
+        (1..6).map { ALPHABET[random.nextInt(ALPHABET.length)] }.joinToString("")
+
+    /** Accepts Arabic-Indic digits and stray spaces/dashes. */
+    fun normalize(raw: String): String = raw.trim().uppercase()
+        .map { c -> if (c in '٠'..'٩') ('0' + (c - '٠')) else if (c in '۰'..'۹') ('0' + (c - '۰')) else c }
+        .filter { it.isLetterOrDigit() }.joinToString("")
+}

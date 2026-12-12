@@ -65,6 +65,7 @@ data class InviteUi(
 class InviteViewModel @Inject constructor(
     private val workspaces: WorkspaceRepository,
     private val invitations: InvitationRepository,
+    private val planGuard: com.jeeb.app.domain.usecase.PlanGuard,
 ) : BaseViewModel() {
     private val _ui = MutableStateFlow(InviteUi())
     val ui: StateFlow<InviteUi> = _ui
@@ -94,6 +95,7 @@ class InviteViewModel @Inject constructor(
         _ui.update { it.copy(creating = true, created = null) }
         launchSafely(onError = { _ui.update { s -> s.copy(creating = false) }; message(it) }) {
             val ws = workspaces.activeWorkspaceId.filterNotNull().first()
+            planGuard.check(ws, com.jeeb.app.domain.model.LimitKind.MEMBERS)
             val c = invitations.create(ws, u.role, u.permissions, u.expiresInHours, u.maxUses)
             _ui.update { it.copy(creating = false, created = c) }
         }

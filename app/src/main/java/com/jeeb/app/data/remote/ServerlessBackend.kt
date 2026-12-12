@@ -35,13 +35,14 @@ class ServerlessBackend @Inject constructor(
     private fun uid(): String = auth.currentUser?.uid ?: throw RemoteError("يجب تسجيل الدخول أولاً", "UNAUTHENTICATED")
     private fun doc(path: String) = firestore.document(path)
 
-    private data class Me(val uid: String, val username: String, val displayName: String, val photoUrl: String?)
+    private data class Me(val uid: String, val username: String, val displayName: String, val photoUrl: String?, val trialUsed: Boolean = true)
 
     private suspend fun me(): Me {
         val uid = uid()
         val snap = doc(FirestorePaths.user(uid)).get().await()
         val username = snap.getString("username") ?: throw RemoteError("يجب إنشاء اسم مستخدم أولاً", "FAILED_PRECONDITION")
-        return Me(uid, username, snap.getString("displayName")?.takeIf { it.isNotBlank() } ?: username, snap.getString("photoURL"))
+        return Me(uid, username, snap.getString("displayName")?.takeIf { it.isNotBlank() } ?: username, snap.getString("photoURL"),
+            trialUsed = snap.get("trialUsedAt") != null)
     }
 
     private suspend fun <T> guard(block: suspend () -> T): T = try {
@@ -94,7 +95,10 @@ class ServerlessBackend @Inject constructor(
         val wsRef = firestore.collection("workspaces").document()
         val ws = wsRef.id
         firestore.batch().apply {
-            set(wsRef, mapOf("name" to name, "ownerUid" to me.uid, "createdAt" to FieldValue.serverTimestamp(), "updatedAt" to FieldValue.serverTimestamp()))
+            // A user's first workspace starts with the 30-day Trader trial (once per user, checked by the rules).
+            val trial = if (me.trialUsed) emptyMap() else com.jeeb.app.data.repository.PlanRepositoryImpl.trialFields()
+            set(wsRef, mapOf("name" to name, "ownerUid" to me.uid, "createdAt" to FieldValue.serverTimestamp(), "updatedAt" to FieldValue.serverTimestamp()) + trial)
+            if (trial.isNotEmpty()) update(doc(FirestorePaths.user(me.uid)), "trialUsedAt", FieldValue.serverTimestamp())
             set(doc("${FirestorePaths.members(ws)}/${me.uid}"), mapOf(
                 "uid" to me.uid, "username" to me.username, "displayName" to me.displayName, "photoURL" to me.photoUrl,
                 "role" to "admin", "permissions" to ADMIN_PERMS, "joinedAt" to FieldValue.serverTimestamp(),

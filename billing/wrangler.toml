@@ -1,0 +1,9 @@
+# Cloudflare Worker for Jeeb payments (Chargily Pay). Deployed by scripts/cloudshell-billing.sh,
+# which also passes the vars below and stores the secrets (CHARGILY_SECRET_KEY, GOOGLE_SERVICE_ACCOUNT).
+name = "jeeb-billing"
+main = "src/worker.js"
+compatibility_date = "2024-11-01"
+workers_dev = true
+
+[vars]
+CHARGILY_MODE = "test"

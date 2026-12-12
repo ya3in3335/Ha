@@ -118,9 +118,9 @@ class ScreenshotTest {
             listOf("سكر" to "2", "زيت زيتون" to "3", "ماء معدني" to "12").forEach { (n, q) -> v.updateRow(v.ui.value.rows.last().key) { it.copy(name = n, quantity = q) } }
         })
     }
-    @Test fun branches() = shot("09_branches") { BranchesScreen(BranchesViewModel(FakeWorkspaces(), FakeBranches(), FakeItems())) }
+    @Test fun branches() = shot("09_branches") { BranchesScreen(BranchesViewModel(FakeWorkspaces(), FakeBranches(), FakeItems(), fakeGuard())) }
     @Test fun team() = shot("10_team") { TeamScreen({}, {}, TeamViewModel(FakeWorkspaces())) }
-    @Test fun invite() = shot("11_invite") { InviteScreen({}, InviteViewModel(FakeWorkspaces(), FakeInvitations())) }
+    @Test fun invite() = shot("11_invite") { InviteScreen({}, InviteViewModel(FakeWorkspaces(), FakeInvitations(), fakeGuard())) }
     @Test fun memberView() = shot("12_list_details_member") {
         ListDetailsScreen("ws", "L1", {}, {}, {}, {}, ListDetailsViewModel(FakeLists(), FakeItems(), FakeBranches(), FakeWorkspaces("u2"), listState))
     }
@@ -134,8 +134,20 @@ class ScreenshotTest {
     @Test fun itemEditorSingle() = shot("25_add_item_single") {
         ItemEditorScreen("ws", "L1", null, null, {}, ItemEditorViewModel(FakeItems(), FakeBranches(), FakeLists(), listState).also { it.setMode(com.jeeb.app.ui.screens.items.EntryMode.SINGLE) })
     }
+    @Test fun plansFree() = shot("26_plans_free") {
+        com.jeeb.app.ui.screens.plans.PlansScreen({}, com.jeeb.app.ui.screens.plans.PlansViewModel(FakeWorkspaces(), FakePlans(), fakeGuard()))
+    }
+    @Test fun plansTrialDark() = shot("27_plans_trial_dark", ThemeMode.DARK) {
+        val trial = com.jeeb.app.domain.model.WorkspacePlan(com.jeeb.app.domain.model.PlanTier.TRADER, System.currentTimeMillis() + 12 * 86_400_000L, trial = true, referralCode = "K7Q2MX")
+        com.jeeb.app.ui.screens.plans.PlansScreen({}, com.jeeb.app.ui.screens.plans.PlansViewModel(FakeWorkspaces(), FakePlans(trial, trial = false), fakeGuard()))
+    }
+    @Test fun homeNudge() = shot("29_home_nudge") {
+        HomeScreen({ _, _ -> }, {}, {}, HomeViewModel(FakeWorkspaces(), FakeLists(), FakeItems(), FakeActivity(), FakeNotifications())) {
+            com.jeeb.app.ui.screens.plans.NudgeCard(com.jeeb.app.ui.screens.plans.NudgeUi("باقي لك واحد برك في القوائم المفتوحة (4 من 5)", "جرّب بلاش", false), {})
+        }
+    }
     @Test fun createWorkspace() = shot("14_create_workspace") { CreateWorkspaceScreen({}, {}, CreateWorkspaceViewModel(FakeWorkspaces()).also { it.name.value = "محل المواد الغذائية" }) }
-    @Test fun listEditor() = shot("15_list_editor") { ListEditorScreen("ws", "L1", {}, {}, ListEditorViewModel(FakeLists(), FakeBranches())) }
+    @Test fun listEditor() = shot("15_list_editor") { ListEditorScreen("ws", "L1", {}, {}, ListEditorViewModel(FakeLists(), FakeBranches(), fakeGuard())) }
     @Test fun notifications() = shot("16_notifications") { NotificationsScreen({}, { _, _ -> }, NotificationsViewModel(FakeNotifications())) }
     @Test fun activity() = shot("17_activity") { ActivityScreen({}, ActivityViewModel(FakeWorkspaces(), FakeActivity())) }
     @Test fun search() = shot("18_search") {
@@ -143,7 +155,7 @@ class ScreenshotTest {
     }
     @Test fun profile() = shot("19_profile") { ProfileScreen({}, ProfileViewModel(FakeAuth(), FakeWorkspaces())) }
     @Test fun settings() = shot("20_settings") {
-        SettingsScreen({}, {}, {}, {}, {}, {}, SettingsViewModel(FakeAuth(), FakeWorkspaces(), SessionPreferences(ApplicationProvider.getApplicationContext())))
+        SettingsScreen({}, {}, {}, {}, {}, {}, vm = SettingsViewModel(FakeAuth(), FakeWorkspaces(), SessionPreferences(ApplicationProvider.getApplicationContext())))
     }
     @Test fun notConfigured() = shot("21_firebase_not_configured") { FirebaseNotConfiguredScreen() }
 }

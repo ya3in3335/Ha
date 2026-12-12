@@ -49,6 +49,9 @@ android {
         val updateUrl = (project.findProperty("jeeb.updateManifestUrl") as String?)
             ?: "https://raw.githubusercontent.com/ya3in3335/Ha/ccr-418347a0-vzkh4k/demo/update.json"
         buildConfigField("String", "UPDATE_MANIFEST_URL", "\"$updateUrl\"")
+        // Billing server (Cloudflare Worker that talks to Chargily). Empty string = payments off (plans still shown).
+        val billingUrl = ((project.findProperty("jeeb.billingUrl") as String?) ?: "").trimEnd('/')
+        buildConfigField("String", "BILLING_URL", "\"$billingUrl\"")
     }
 
     signingConfigs {

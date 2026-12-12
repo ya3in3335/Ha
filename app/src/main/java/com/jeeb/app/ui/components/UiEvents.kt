@@ -12,11 +12,14 @@ abstract class BaseViewModel : ViewModel() {
     private val _messages = Channel<String>(Channel.BUFFERED)
     val messages = _messages.receiveAsFlow()
 
-    protected fun message(text: String) { _messages.trySend(text) }
+    protected fun message(text: String) { if (text.isNotBlank()) _messages.trySend(text) }
 
     protected fun launchSafely(onError: (String) -> Unit = ::message, block: suspend () -> Unit) {
         viewModelScope.launch {
-            try { block() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { onError(e.userMessage()) }
+            try { block() } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            // The upgrade dialog (shown by the root) already explains a plan limit.
+            catch (e: com.jeeb.app.domain.model.LimitReachedException) { onError("") }
+            catch (e: Exception) { onError(e.userMessage()) }
         }
     }
 }

@@ -132,3 +132,25 @@ interface SyncRepository {
     val state: StateFlow<SyncState>
     fun requestSync()
 }
+
+interface PlanRepository {
+    /** Plan fields of the workspace (live). */
+    fun plan(workspaceId: String): Flow<com.jeeb.app.domain.model.WorkspacePlan>
+    /** Prices and launch places (config/billing), defaults when missing. */
+    val config: Flow<com.jeeb.app.domain.model.BillingConfig>
+    /** True while the signed-in user has never started a free trial. */
+    val trialAvailable: Flow<Boolean>
+    /** False when the app was built without a billing server. */
+    val paymentsAvailable: Boolean
+    suspend fun startTrial(workspaceId: String)
+    /** This workspace's referral code, created on first use. */
+    suspend fun referralCode(workspaceId: String): String
+    suspend fun applyCode(workspaceId: String, code: String): com.jeeb.app.domain.model.CodeKind
+    /** Returns the Chargily payment page URL. */
+    suspend fun checkout(
+        workspaceId: String,
+        tier: com.jeeb.app.domain.model.PlanTier,
+        period: com.jeeb.app.domain.model.BillingPeriod,
+        method: com.jeeb.app.domain.model.PayMethod,
+    ): String
+}

@@ -25,6 +25,8 @@ import com.jeeb.app.domain.repository.ItemRepository
 import com.jeeb.app.domain.repository.ListRepository
 import com.jeeb.app.domain.repository.NotificationRepository
 import com.jeeb.app.domain.repository.SyncRepository
+import com.jeeb.app.domain.repository.PlanRepository
+import com.jeeb.app.data.repository.PlanRepositoryImpl
 import com.jeeb.app.domain.repository.WorkspaceRepository
 import com.jeeb.app.data.demo.*
 import dagger.Module
@@ -92,4 +94,5 @@ object RepositoryModule {
     @Provides @Singleton fun activity(r: Provider<ActivityRepositoryImpl>, d: Provider<DemoActivityRepository>): ActivityRepository = pick(r, d)
     @Provides @Singleton fun notifications(r: Provider<NotificationRepositoryImpl>, d: Provider<DemoNotificationRepository>): NotificationRepository = pick(r, d)
     @Provides @Singleton fun sync(r: Provider<SyncRepositoryImpl>, d: Provider<DemoSyncRepository>): SyncRepository = pick(r, d)
+    @Provides @Singleton fun plans(r: Provider<PlanRepositoryImpl>, d: Provider<DemoPlanRepository>): PlanRepository = pick(r, d)
 }
