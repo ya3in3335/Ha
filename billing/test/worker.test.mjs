@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
 import {
-  DAY_MS, computeGrant, fromValue, handleAnnounce, handleCheckout, handleNotify, handleNotifyOwner, handlePaddleWebhook, handleWebhook, hmacHex, mergeConfig, metadataOf, price,
+  DAY_MS, computeGrant, fromValue, handleAnnounce, handleCheckout, handleNotify, handleNotifyOwner, handlePushTest, handlePaddleWebhook, handleWebhook, hmacHex, mergeConfig, metadataOf, price,
 } from "../src/worker.js";
 
 const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
@@ -276,6 +276,10 @@ test("notify: only the sender, once, recent, respecting the recipient's prefs; d
   assert.equal(cloud.pushes.length, 1);
   assert.deepEqual(cloud.pushes[0].data, { id: "n1", title: "سكر", body: "أضاف", type: "itemAdded", workspaceId: "w1", listId: "l1" });
   assert.equal(cloud.pushes[0].android.priority, "HIGH");
+  // shown by Android itself even if the app can't start; same tag as the in-app copy
+  assert.deepEqual(cloud.pushes[0].notification, { title: "سكر", body: "أضاف" });
+  assert.equal(cloud.pushes[0].android.notification.channel_id, "jeeb_alerts");
+  assert.equal(cloud.pushes[0].android.notification.tag, "n1");
   assert.equal(cloud.store.has("users/u2/fcmTokens/dead"), false);
   assert.ok(cloud.store.get("users/u2/notifications/n1").pushedAt);
   // asking again sends nothing
@@ -293,6 +297,8 @@ test("notify-owner: a new support message reaches the owner's devices once", asy
   assert.equal((await r.json()).sent, 1);
   assert.equal(cloud.pushes[0].data.type, "support");
   assert.equal(cloud.pushes[0].data.uid, "u1");
+  assert.equal(cloud.pushes[0].android.notification.channel_id, "jeeb_admin_support");
+  assert.equal(cloud.pushes[0].notification.title, "💬 @ali");
   assert.equal(cloud.pushes[0].data.body, "فعّل لي");
   await handleNotifyOwner(req("/notify-owner", {}, { Authorization: "Bearer good-u1" }), env, cloud.fetchFn, NOW);
   await handleNotifyOwner(req("/notify-owner", {}, { Authorization: "Bearer good-u2" }), env, cloud.fetchFn, NOW);
@@ -308,4 +314,21 @@ test("announce: owner only, to the 'all' topic", async () => {
   assert.equal(cloud.pushes.length, 1);
   assert.equal(cloud.pushes[0].topic, "all");
   assert.equal(cloud.pushes[0].data.type, "announcement");
+});
+
+test("push-test: reports devices, Google errors, and checks the owner", async () => {
+  const cloud = fakeCloud({
+    "users/u1/fcmTokens/t1": { token: "t1" },
+    "owners/boss@example.com": { email: "boss@example.com" },
+    "ownerDevices/d1": { token: "d1" },
+  });
+  const noSleep = async () => {};
+  const r1 = await (await handlePushTest(req("/push-test", { delaySec: 5 }, { Authorization: "Bearer good-u1" }), env, cloud.fetchFn, noSleep)).json();
+  assert.deepEqual(r1, { sent: 1, errors: [], devices: 1 });
+  const r2 = await (await handlePushTest(req("/push-test", {}, { Authorization: "Bearer good-u9" }), env, cloud.fetchFn, noSleep)).json();
+  assert.equal(r2.devices, 0);
+  assert.equal((await handlePushTest(req("/push-test", { target: "owner" }, { Authorization: "Bearer good-u1" }), env, cloud.fetchFn, noSleep)).status, 403);
+  const r3 = await (await handlePushTest(req("/push-test", { target: "owner" }, { Authorization: "Bearer owner" }), env, cloud.fetchFn, noSleep)).json();
+  assert.equal(r3.sent, 1);
+  assert.equal(cloud.pushes.at(-1).token, "d1");
 });

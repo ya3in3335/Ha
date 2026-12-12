@@ -169,7 +169,7 @@ class ScreenshotTest {
     }
     @Test fun profile() = shot("19_profile") { ProfileScreen({}, ProfileViewModel(FakeAuth(), FakeWorkspaces())) }
     @Test fun settings() = shot("20_settings") {
-        SettingsScreen({}, {}, {}, {}, {}, {}, vm = SettingsViewModel(FakeAuth(), FakeWorkspaces(), SessionPreferences(ApplicationProvider.getApplicationContext())))
+        SettingsScreen({}, {}, {}, {}, {}, {}, vm = SettingsViewModel(FakeAuth(), FakeWorkspaces(), SessionPreferences(ApplicationProvider.getApplicationContext()), FakeNotifications()))
     }
     @Test fun notConfigured() = shot("21_firebase_not_configured") { FirebaseNotConfiguredScreen() }
 }

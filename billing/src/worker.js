@@ -437,28 +437,50 @@ export async function handlePaddleWebhook(request, env, fetchFn = fetch, now = D
 // the app shows them itself (heads-up), with the same id as its in-app listener (no duplicates).
 
 const PUSH_MAX_AGE_MS = 10 * 60_000;
+const OWNER_CHANNEL = "jeeb_admin_support";
 const strData = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined).map(([k, v]) => [k, String(v)]));
 
-/** Sends one FCM message. Returns "ok", "gone" (token no longer valid) or "error". */
-async function fcmSend(env, fetchFn, message) {
+/**
+ * Sends one FCM message. Returns { ok, gone, error }. The message carries a "notification" block, so
+ * Android itself shows it (heads-up channel) even when the app is closed or its process can't start
+ * (battery savers drop data-only messages); tag = id, so the in-app copy replaces it, never doubles it.
+ */
+async function fcmSend(env, fetchFn, target, data, channel = "jeeb_alerts") {
+  const message = {
+    ...target,
+    data,
+    notification: { title: data.title || "جيب", body: data.body || "" },
+    android: {
+      priority: "HIGH", ttl: "86400s",
+      notification: {
+        channel_id: channel, tag: data.id, sound: "default", default_vibrate_timings: true,
+        notification_priority: "PRIORITY_HIGH", visibility: "PRIVATE", icon: "ic_notification", color: "#1D3FBF",
+      },
+    },
+  };
   const res = await fetchFn(`https://fcm.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/messages:send`, {
     method: "POST",
     headers: { Authorization: `Bearer ${await googleToken(env, fetchFn)}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ message: { ...message, android: { priority: "HIGH", ttl: "86400s" } } }),
+    body: JSON.stringify({ message }),
   });
-  if (res.ok) return "ok";
+  if (res.ok) return { ok: true };
   const text = await res.text();
-  return res.status === 404 || /UNREGISTERED|INVALID_ARGUMENT.*token/i.test(text) ? "gone" : "error";
+  const gone = res.status === 404 || /UNREGISTERED|registration token is not a valid/i.test(text);
+  let error = `${res.status}`;
+  try { const e = JSON.parse(text).error; error = `${res.status} ${e.status || ""} ${e.message || ""}`.trim(); } catch { /* keep status */ }
+  console.log("fcm", gone ? "gone" : "error", error);
+  return { ok: false, gone, error };
 }
 
-async function sendToTokens(env, fetchFn, fs, tokens, data) {
-  let sent = 0;
+async function sendToTokens(env, fetchFn, fs, tokens, data, channel) {
+  let sent = 0; const errors = [];
   for (const t of tokens) {
-    const r = await fcmSend(env, fetchFn, { token: t.token, data });
-    if (r === "ok") sent++;
-    else if (r === "gone" && t.path) await fs.remove(t.path);
+    const r = await fcmSend(env, fetchFn, { token: t.token }, data, channel);
+    if (r.ok) sent++;
+    else if (r.gone && t.path) await fs.remove(t.path);
+    else errors.push(r.error);
   }
-  return sent;
+  return { sent, errors };
 }
 
 /** POST /notify {paths: ["users/<uid>/notifications/<id>", ...]} — notifications the caller just wrote. */
@@ -480,9 +502,9 @@ export async function handleNotify(request, env, fetchFn = fetch, now = Date.now
     const prefs = user.notificationPrefs || {};
     if (prefs.enabled === false || (n.type && prefs[n.type] === false)) continue;
     const tokens = (await fs.list(`users/${to}/fcmTokens`)).map((d) => ({ token: d.data.token || d.id, path: `users/${to}/fcmTokens/${d.id}` }));
-    sent += await sendToTokens(env, fetchFn, fs, tokens, strData({
+    sent += (await sendToTokens(env, fetchFn, fs, tokens, strData({
       id, title: n.title, body: n.body, type: n.type, workspaceId: n.workspaceId, listId: n.listId,
-    }));
+    }))).sent;
     await fs.commit([updateWrite(fs, path, { pushedAt: new Date(now) })]);
   }
   return json(200, { sent });
@@ -498,9 +520,9 @@ export async function handleNotifyOwner(request, env, fetchFn = fetch, now = Dat
     return json(200, { sent: 0 });
   }
   const devices = (await fs.list("ownerDevices")).map((d) => ({ token: d.data.token || d.id, path: `ownerDevices/${d.id}` }));
-  const sent = await sendToTokens(env, fetchFn, fs, devices, strData({
-    id: `sup_${caller}`, title: `💬 @${t.username || "مستخدم"}`, body: t.lastText, type: "support", uid: caller,
-  }));
+  const { sent } = await sendToTokens(env, fetchFn, fs, devices, strData({
+    id: `sup_${caller}`, title: `💬 @${t.username || "مستخدم"}`, body: t.lastText, type: "support", uid: caller, open_chat_uid: caller,
+  }), OWNER_CHANNEL);
   await fs.commit([updateWrite(fs, `support/${caller}`, { ownerPushedAt: new Date(now) })]);
   return json(200, { sent });
 }
@@ -513,8 +535,35 @@ export async function handleAnnounce(request, env, fetchFn = fetch) {
   if (!(await fs.get(`owners/${u.email}`))) return json(403, { error: "للمالك فقط" });
   const b = await request.json().catch(() => ({}));
   if (!/^ann_[0-9]{6,20}$/.test(String(b.id)) || !b.title) return json(400, { error: "bad request" });
-  const r = await fcmSend(env, fetchFn, { topic: "all", data: strData({ id: b.id, title: String(b.title).slice(0, 160), body: String(b.body || "").slice(0, 600), type: "announcement" }) });
-  return json(r === "ok" ? 200 : 502, { sent: r === "ok" });
+  const r = await fcmSend(env, fetchFn, { topic: "all" }, strData({ id: b.id, title: String(b.title).slice(0, 160), body: String(b.body || "").slice(0, 600), type: "announcement" }));
+  return json(r.ok ? 200 : 502, { sent: r.ok, error: r.error });
+}
+
+/**
+ * POST /push-test {target: "me" | "owner", delaySec} — diagnostics from the app's settings: sends a test
+ * notification to the caller's own phones (or, for the owner, to the owner-app phones) after a few
+ * seconds (time to close the app) and reports exactly what happened.
+ */
+export async function handlePushTest(request, env, fetchFn = fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms))) {
+  const u = await lookupUser(env, fetchFn, bearer(request));
+  if (!u) return json(401, { error: "سجّل الدخول" });
+  const b = await request.json().catch(() => ({}));
+  const fs = new Firestore(env, fetchFn);
+  let tokens; let channel = "jeeb_alerts";
+  if (b.target === "owner") {
+    if (!u.emailVerified || !(await fs.get(`owners/${u.email}`))) return json(403, { error: "للمالك فقط" });
+    tokens = (await fs.list("ownerDevices")).map((d) => ({ token: d.data.token || d.id, path: `ownerDevices/${d.id}` }));
+    channel = OWNER_CHANNEL;
+  } else {
+    tokens = (await fs.list(`users/${u.uid}/fcmTokens`)).map((d) => ({ token: d.data.token || d.id, path: `users/${u.uid}/fcmTokens/${d.id}` }));
+  }
+  if (!tokens.length) return json(200, { sent: 0, devices: 0, errors: ["لا يوجد أي هاتف مسجّل"] });
+  const delay = Math.min(Math.max(Number(b.delaySec) || 0, 0), 15);
+  if (delay) await sleep(delay * 1000);
+  const r = await sendToTokens(env, fetchFn, fs, tokens, strData({
+    id: `test_${Date.now()}`, title: "جيب ✅", body: "وصل الإشعار من الخادم: الإشعارات تعمل حتى والتطبيق مغلق.", type: "test",
+  }), channel);
+  return json(200, { ...r, devices: tokens.length });
 }
 
 export default {
@@ -527,6 +576,7 @@ export default {
       if (request.method === "POST" && pathname === "/notify") return await handleNotify(request, env);
       if (request.method === "POST" && pathname === "/notify-owner") return await handleNotifyOwner(request, env);
       if (request.method === "POST" && pathname === "/announce") return await handleAnnounce(request, env);
+      if (request.method === "POST" && pathname === "/push-test") return await handlePushTest(request, env);
       if (request.method === "GET" && (pathname === "/" || pathname === "/health")) return new Response("ok");
       return json(404, { error: "not found" });
     } catch (e) {

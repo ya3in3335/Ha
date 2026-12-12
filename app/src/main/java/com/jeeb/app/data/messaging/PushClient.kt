@@ -39,6 +39,29 @@ class PushClient @Inject constructor(
     /** This user has just written to support: tell the owner's phone. */
     fun notifyOwner() = post("/notify-owner", "{}")
 
+    /** Diagnostics: a test push to this user's phones; returns a readable result. */
+    suspend fun test(delaySec: Int): String {
+        val base = runCatching { serverUrl() }.getOrNull() ?: return "لا يوجد خادم إشعارات (config/billing.serverUrl فارغ)"
+        val token = auth.currentUser?.getIdToken(false)?.await()?.token ?: return "سجّل الدخول أولاً"
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                val conn = (URL("$base/push-test").openConnection() as HttpURLConnection).apply {
+                    requestMethod = "POST"; connectTimeout = 15_000; readTimeout = 40_000; doOutput = true
+                    setRequestProperty("Content-Type", "application/json")
+                    setRequestProperty("Authorization", "Bearer $token")
+                }
+                try {
+                    conn.outputStream.use { it.write("{\"delaySec\":$delaySec}".toByteArray()) }
+                    val code = conn.responseCode
+                    val text = (if (code in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
+                    describe(code, text)
+                } finally {
+                    conn.disconnect()
+                }
+            }.getOrElse { "تعذّر الاتصال بالخادم: ${it.message ?: it.javaClass.simpleName}" }
+        }
+    }
+
     private fun post(path: String, body: String) {
         scope.launch {
             runCatching {
@@ -57,6 +80,22 @@ class PushClient @Inject constructor(
                         conn.disconnect()
                     }
                 }
+            }
+        }
+    }
+
+    companion object {
+        /** Turns the server's answer into one Arabic line (pure, unit-tested). */
+        fun describe(code: Int, text: String): String {
+            val j = runCatching { kotlinx.serialization.json.Json.parseToJsonElement(text) as kotlinx.serialization.json.JsonObject }.getOrNull()
+            if (code == 404) return "الخادم قديم: أعد تشغيل scripts/cloudshell-server.sh"
+            if (code !in 200..299 || j == null) return "خطأ من الخادم ($code)" + (j?.get("error")?.toString()?.let { ": $it" } ?: "")
+            fun num(k: String) = (j[k] as? JsonPrimitive)?.content?.toIntOrNull() ?: 0
+            val errors = (j["errors"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty()
+            return when {
+                num("sent") > 0 -> "✔ أُرسل إلى ${num("sent")} من ${num("devices")} جهاز. إن لم يظهر: افتح «إعدادات الإشعارات في الهاتف» وفعّل النوافذ المنبثقة، وألغِ توفير البطارية لجيب."
+                num("devices") == 0 -> "✘ هذا الهاتف غير مسجّل لاستقبال الإشعارات"
+                else -> "✘ Google رفض الإرسال: ${errors.firstOrNull().orEmpty()}"
             }
         }
     }

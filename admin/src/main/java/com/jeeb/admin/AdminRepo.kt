@@ -48,6 +48,35 @@ class AdminRepo(private val db: FirebaseFirestore = FirebaseFirestore.getInstanc
         db.document("ownerDevices/$t").set(mapOf("token" to t, "email" to email, "updatedAt" to FieldValue.serverTimestamp())).await()
     }
 
+    /** Diagnostics: registers this phone, then asks the server for a test push in [delaySec] seconds. */
+    suspend fun testPush(delaySec: Int): String {
+        runCatching { registerDevice() }.onFailure { return "تعذّر تسجيل هذا الهاتف: ${it.message}" }
+        val base = db.document("config/billing").get().await().getString("serverUrl").orEmpty().trimEnd('/')
+        if (!base.startsWith("https://")) return "لا يوجد خادم: شغّل scripts/cloudshell-server.sh"
+        val token = auth.currentUser?.getIdToken(false)?.await()?.token ?: return "سجّل الدخول"
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                val conn = (URL("$base/push-test").openConnection() as HttpURLConnection).apply {
+                    requestMethod = "POST"; connectTimeout = 15_000; readTimeout = 40_000; doOutput = true
+                    setRequestProperty("Content-Type", "application/json"); setRequestProperty("Authorization", "Bearer $token")
+                }
+                try {
+                    conn.outputStream.use { it.write(JSONObject().put("target", "owner").put("delaySec", delaySec).toString().toByteArray()) }
+                    val code = conn.responseCode
+                    val text = (if (code in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
+                    val j = runCatching { JSONObject(text) }.getOrNull()
+                    when {
+                        code == 404 -> "الخادم قديم: أعد تشغيل scripts/cloudshell-server.sh"
+                        code !in 200..299 || j == null -> "خطأ من الخادم ($code) ${j?.optString("error").orEmpty()}"
+                        j.optInt("sent") > 0 -> "✔ أُرسل إلى ${j.optInt("sent")} من ${j.optInt("devices")} جهاز"
+                        j.optInt("devices") == 0 -> "✘ لا يوجد هاتف مسجّل"
+                        else -> "✘ Google رفض الإرسال: ${j.optJSONArray("errors")?.optString(0).orEmpty()}"
+                    }
+                } finally { conn.disconnect() }
+            }.getOrElse { "تعذّر الاتصال بالخادم: ${it.message}" }
+        }
+    }
+
     /** Best effort: returns false when no server is set up (notifications then show only in the app). */
     private suspend fun post(path: String, body: JSONObject): Boolean = runCatching {
         val base = db.document("config/billing").get().await().getString("serverUrl").orEmpty().trimEnd('/')

@@ -135,6 +135,8 @@ interface NotificationRepository {
     suspend fun markAllRead()
     suspend fun delete(id: String)
     suspend fun registerToken(token: String)
+    /** Asks the push server for a test notification after [delaySec] seconds; returns what happened (Arabic). */
+    suspend fun testPush(delaySec: Int): String
 }
 
 interface SyncRepository {

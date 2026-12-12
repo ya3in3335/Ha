@@ -30,7 +30,7 @@ class AdminMessagingService : FirebaseMessagingService() {
 
     override fun onMessageReceived(message: RemoteMessage) {
         val d = message.data
-        AdminPush.show(this, d["id"] ?: message.messageId ?: "${System.currentTimeMillis()}", d["title"] ?: "💬 رسالة جديدة", d["body"].orEmpty(), d["uid"])
+        AdminPush.show(this, d["id"] ?: message.messageId ?: "${System.currentTimeMillis()}", d["title"] ?: "💬 رسالة جديدة", d["body"].orEmpty(), d["uid"] ?: d[AdminPush.EXTRA_UID])
     }
 }
 
@@ -71,6 +71,6 @@ object AdminPush {
             .setAutoCancel(true)
             .setContentIntent(pending)
             .build()
-        runCatching { NotificationManagerCompat.from(context).notify(id.hashCode(), n) }
+        runCatching { NotificationManagerCompat.from(context).notify(id, 0, n) }
     }
 }

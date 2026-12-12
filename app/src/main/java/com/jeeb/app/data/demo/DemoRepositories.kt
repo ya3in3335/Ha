@@ -519,6 +519,7 @@ class DemoNotificationRepository @Inject constructor(private val s: DemoStore) :
     override suspend fun markAllRead() { s.notifications.update { l -> l.map { it.copy(read = true) } } }
     override suspend fun delete(id: String) { s.notifications.update { l -> l.filter { it.id != id } } }
     override suspend fun registerToken(token: String) = Unit
+    override suspend fun testPush(delaySec: Int) = "النسخة التجريبية بلا خادم إشعارات"
 }
 
 @Singleton

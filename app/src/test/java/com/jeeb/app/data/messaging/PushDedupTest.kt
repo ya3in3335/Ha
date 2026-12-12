@@ -20,3 +20,13 @@ class PushDedupTest {
         assertTrue(LocalNotifier.firstTime(first))
     }
 }
+
+class PushTestDescribeTest {
+    @Test fun readableResults() {
+        assertTrue(PushClient.describe(200, """{"sent":1,"errors":[],"devices":1}""").startsWith("✔"))
+        assertTrue(PushClient.describe(200, """{"sent":0,"devices":0,"errors":["x"]}""").contains("غير مسجّل"))
+        assertTrue(PushClient.describe(200, """{"sent":0,"devices":2,"errors":["403 PERMISSION_DENIED denied"]}""").contains("403 PERMISSION_DENIED"))
+        assertTrue(PushClient.describe(404, "{}").contains("cloudshell-server.sh"))
+        assertTrue(PushClient.describe(500, "oops").contains("500"))
+    }
+}

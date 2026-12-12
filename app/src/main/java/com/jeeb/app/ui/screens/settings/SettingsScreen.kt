@@ -85,6 +85,7 @@ class SettingsViewModel @Inject constructor(
     private val auth: AuthRepository,
     private val workspaces: WorkspaceRepository,
     private val prefs: SessionPreferences,
+    private val notifications: com.jeeb.app.domain.repository.NotificationRepository,
 ) : BaseViewModel() {
     val theme: StateFlow<ThemeMode> = prefs.themeMode.stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.SYSTEM)
     val notifPrefs: StateFlow<NotificationPrefs> = auth.authState.map { (it as? AuthState.Ready)?.profile?.notificationPrefs ?: NotificationPrefs() }
@@ -96,6 +97,14 @@ class SettingsViewModel @Inject constructor(
     fun setPrefs(p: NotificationPrefs) = launchSafely { auth.updateNotificationPrefs(p) }
     fun leave() = launchSafely { workspaces.leaveWorkspace(workspaces.activeWorkspaceId.filterNotNull().first()) }
     fun signOut() = launchSafely { auth.signOut() }
+
+    /** Server test: leave the app after tapping, the notification should drop down in a few seconds. */
+    fun testPush(onResult: (String) -> Unit) = launchSafely {
+        message("اخرج من التطبيق الآن… سيصلك إشعار من الخادم خلال 6 ثوانٍ")
+        val r = notifications.testPush(6)
+        message(r)
+        onResult(r)
+    }
 }
 
 @Composable
@@ -159,6 +168,14 @@ fun SettingsScreen(
                             com.jeeb.app.data.messaging.LocalNotifier(context).show(
                                 "test_" + System.currentTimeMillis(), "جيب 👋", "هكذا تظهر الإشعارات: من فوق الشاشة، بالصوت والاهتزاز.", null, null,
                             )
+                        })
+                        Nav(Icons.Outlined.NotificationsActive, "جرّب إشعاراً من الخادم (والتطبيق مغلق)", onClick = {
+                            if (Build.VERSION.SDK_INT >= 33) permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            vm.testPush { r ->
+                                // A failure is also shown as a notification, in case the app is in the background.
+                                if (r.startsWith("✘") || r.startsWith("خطأ") || r.startsWith("تعذّر") || r.startsWith("لا يوجد") || r.startsWith("الخادم"))
+                                    com.jeeb.app.data.messaging.LocalNotifier(context).show("pushtest_" + System.currentTimeMillis(), "اختبار الإشعارات", r, null, null)
+                            }
                         })
                         Nav(Icons.Outlined.Tune, "إعدادات الإشعارات في الهاتف", onClick = {
                             // Some phones (e.g. Xiaomi) keep "floating / pop-up" notifications off until the user allows them here.

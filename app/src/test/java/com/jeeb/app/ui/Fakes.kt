@@ -129,6 +129,7 @@ class FakeNotifications : NotificationRepository {
     override suspend fun markAllRead() {}
     override suspend fun delete(id: String) {}
     override suspend fun registerToken(token: String) {}
+    override suspend fun testPush(delaySec: Int) = ""
 }
 
 class FakeInvitations : InvitationRepository {

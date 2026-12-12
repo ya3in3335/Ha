@@ -44,6 +44,6 @@ class JeebMessagingService : FirebaseMessagingService() {
         val id = data["id"] ?: message.messageId ?: System.currentTimeMillis().toString()
         if (!LocalNotifier.firstTime(id)) return
         val n = LocalNotifier.build(this, id, title, body, data["workspaceId"], data["listId"], data["type"])
-        runCatching { NotificationManagerCompat.from(this).notify(id.hashCode(), n) }
+        runCatching { NotificationManagerCompat.from(this).notify(id, LocalNotifier.NOTIFY_ID, n) }
     }
 }

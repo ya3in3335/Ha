@@ -72,6 +72,7 @@ class NotificationRepositoryImpl @Inject constructor(
     private val firestore: FirebaseFirestore,
     private val auth: FirebaseAuth,
     private val authUid: AuthUidProvider,
+    private val push: com.jeeb.app.data.messaging.PushClient,
 ) : NotificationRepository {
     private val dao get() = db.notificationDao()
 
@@ -111,6 +112,14 @@ class NotificationRepositoryImpl @Inject constructor(
         firestore.document(FirestorePaths.fcmToken(uid, token)).set(
             mapOf("token" to token, "platform" to "android", "updatedAt" to FieldValue.serverTimestamp()),
         ).await()
+    }
+
+    override suspend fun testPush(delaySec: Int): String {
+        // Make sure this phone is registered first (the most common reason nothing arrives).
+        val token = runCatching { com.google.firebase.messaging.FirebaseMessaging.getInstance().token.await() }.getOrNull()
+            ?: return "تعذّر الحصول على رمز الإشعارات من خدمات Google في هذا الهاتف"
+        runCatching { registerToken(token) }
+        return push.test(delaySec)
     }
 }
 

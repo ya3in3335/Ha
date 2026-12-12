@@ -35,6 +35,19 @@ fun MoreScreen(onSignOut: () -> Unit) {
     Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         PartnersSection()
         AnnounceSection()
+        Section("الإشعارات") {
+            val ctx = LocalCtx.current
+            Text("اضغط ثم اخرج من التطبيق: يصلك إشعار من الخادم خلال 6 ثوانٍ.", style = MaterialTheme.typography.bodySmall)
+            OutlinedButton({
+                ctx.run {
+                    ctx.snackbar.showSnackbar("اخرج من التطبيق الآن…")
+                }
+                ctx.run {
+                    val r = ctx.repo.testPush(6)
+                    ctx.snackbar.showSnackbar(r)
+                }
+            }, Modifier.fillMaxWidth()) { Text("جرّب إشعاراً") }
+        }
         Section("الحساب") {
             Text(FirebaseAuth.getInstance().currentUser?.email.orEmpty())
             Text("نسخة ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall)

@@ -28,11 +28,13 @@ class LocalNotifier @Inject constructor(@ApplicationContext private val context:
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
         if (!firstTime(id)) return // already shown by a push message
-        runCatching { NotificationManagerCompat.from(context).notify(id.hashCode(), build(context, id, title, body, workspaceId, listId, type)) }
+        runCatching { NotificationManagerCompat.from(context).notify(id, NOTIFY_ID, build(context, id, title, body, workspaceId, listId, type)) }
     }
 
     companion object {
         private const val GROUP = "jeeb_group"
+        /** Shown as (tag = notification id, NOTIFY_ID): the same pair Android uses for a push (tag from the server). */
+        const val NOTIFY_ID = 0
         private val shown = java.util.LinkedHashSet<String>()
 
         /**
