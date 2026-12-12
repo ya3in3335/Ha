@@ -473,14 +473,13 @@ async function fcmSend(env, fetchFn, target, data, channel = "jeeb_alerts") {
 }
 
 async function sendToTokens(env, fetchFn, fs, tokens, data, channel) {
-  let sent = 0; const errors = [];
-  for (const t of tokens) {
+  // All phones at once: a shop's members get it in the same second.
+  const results = await Promise.all(tokens.map(async (t) => {
     const r = await fcmSend(env, fetchFn, { token: t.token }, data, channel);
-    if (r.ok) sent++;
-    else if (r.gone && t.path) await fs.remove(t.path);
-    else errors.push(r.error);
-  }
-  return { sent, errors };
+    if (!r.ok && r.gone && t.path) await fs.remove(t.path);
+    return r;
+  }));
+  return { sent: results.filter((r) => r.ok).length, errors: results.filter((r) => !r.ok && !r.gone).map((r) => r.error) };
 }
 
 /** POST /notify {paths: ["users/<uid>/notifications/<id>", ...]} — notifications the caller just wrote. */
@@ -488,25 +487,26 @@ export async function handleNotify(request, env, fetchFn = fetch, now = Date.now
   const caller = await verifyIdToken(env, fetchFn, bearer(request));
   if (!caller) return json(401, { error: "سجّل الدخول" });
   const body = await request.json().catch(() => ({}));
-  const paths = Array.isArray(body.paths) ? body.paths.slice(0, 50) : [];
+  const paths = Array.isArray(body.paths) ? [...new Set(body.paths.map(String))].slice(0, 50) : [];
   const fs = new Firestore(env, fetchFn);
-  let sent = 0;
-  for (const path of paths) {
+  // Every recipient in parallel (one shop = one request), each checked on its own.
+  const counts = await Promise.all(paths.map(async (path) => {
     const m = /^users\/([A-Za-z0-9_-]{1,128})\/notifications\/([A-Za-z0-9_-]{1,128})$/.exec(String(path));
-    if (!m) continue;
+    if (!m) return 0;
     const [, to, id] = m;
-    const n = await fs.get(path);
+    const [n, user, tokenDocs] = await Promise.all([fs.get(path), fs.get(`users/${to}`), fs.list(`users/${to}/fcmTokens`)]);
     // Only the sender may trigger a push, once, shortly after writing it.
-    if (!n || n.senderUid !== caller || n.pushedAt || !n.createdAt || now - n.createdAt > PUSH_MAX_AGE_MS) continue;
-    const user = (await fs.get(`users/${to}`)) || {};
-    const prefs = user.notificationPrefs || {};
-    if (prefs.enabled === false || (n.type && prefs[n.type] === false)) continue;
-    const tokens = (await fs.list(`users/${to}/fcmTokens`)).map((d) => ({ token: d.data.token || d.id, path: `users/${to}/fcmTokens/${d.id}` }));
-    sent += (await sendToTokens(env, fetchFn, fs, tokens, strData({
-      id, title: n.title, body: n.body, type: n.type, workspaceId: n.workspaceId, listId: n.listId,
-    }))).sent;
-    await fs.commit([updateWrite(fs, path, { pushedAt: new Date(now) })]);
-  }
+    if (!n || n.senderUid !== caller || n.pushedAt || !n.createdAt || now - n.createdAt > PUSH_MAX_AGE_MS) return 0;
+    const prefs = (user || {}).notificationPrefs || {};
+    if (prefs.enabled === false || (n.type && prefs[n.type] === false)) return 0;
+    const tokens = tokenDocs.map((d) => ({ token: d.data.token || d.id, path: `users/${to}/fcmTokens/${d.id}` }));
+    const [r] = await Promise.all([
+      sendToTokens(env, fetchFn, fs, tokens, strData({ id, title: n.title, body: n.body, type: n.type, workspaceId: n.workspaceId, listId: n.listId })),
+      fs.commit([updateWrite(fs, path, { pushedAt: new Date(now) })]),
+    ]);
+    return r.sent;
+  }));
+  const sent = counts.reduce((a, b) => a + b, 0);
   return json(200, { sent });
 }
 

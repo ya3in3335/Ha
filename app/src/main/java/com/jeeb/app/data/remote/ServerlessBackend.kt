@@ -289,11 +289,15 @@ class ServerlessBackend @Inject constructor(
     suspend fun notify(ws: String, type: String, title: String, body: String, listId: String? = null, onlyAdmins: Boolean = false) {
         runCatching {
             val uid = uid()
-            val recipients = firestore.collection(FirestorePaths.members(ws)).get().await().documents
+            // Members are kept live in the local cache by the sync listener: no network round-trip here.
+            val members = firestore.collection(FirestorePaths.members(ws))
+            val docs = runCatching { members.get(com.google.firebase.firestore.Source.CACHE).await().documents }.getOrNull()
+                ?.takeIf { d -> d.any { it.id == uid } } ?: members.get().await().documents
+            val recipients = docs
                 .filter { it.getString("status") == "active" && it.id != uid && (!onlyAdmins || it.getString("role") == "admin") }
                 .map { it.id }
             val written = mutableListOf<String>()
-            recipients.chunked(15).forEach { chunk ->
+            recipients.chunked(400).forEach { chunk ->
                 firestore.batch().apply {
                     chunk.forEach { r ->
                         val ref = firestore.collection(FirestorePaths.notifications(r)).document()

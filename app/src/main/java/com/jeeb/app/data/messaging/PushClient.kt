@@ -32,8 +32,9 @@ class PushClient @Inject constructor(
 
     /** Paths like users/<uid>/notifications/<id> that this user has just written. */
     fun notify(paths: List<String>) {
-        if (paths.isEmpty()) return
-        post("/notify", buildJsonObject { put("paths", JsonArray(paths.take(50).map { JsonPrimitive(it) })) }.toString())
+        paths.chunked(50).forEach { chunk ->
+            post("/notify", buildJsonObject { put("paths", JsonArray(chunk.map { JsonPrimitive(it) })) }.toString())
+        }
     }
 
     /** This user has just written to support: tell the owner's phone. */

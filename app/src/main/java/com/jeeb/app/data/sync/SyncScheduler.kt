@@ -11,6 +11,7 @@ import androidx.work.WorkManager
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -19,7 +20,19 @@ import javax.inject.Singleton
 class SyncScheduler @Inject constructor(@ApplicationContext private val context: Context) {
     private val wm get() = WorkManager.getInstance(context)
 
+    // Field-injected (unit tests build this class by hand and only use WorkManager).
+    @Inject lateinit var processor: javax.inject.Provider<OutboxProcessor>
+    @Inject lateinit var connectivity: ConnectivityObserver
+    @Inject @com.jeeb.app.di.ApplicationScope lateinit var scope: kotlinx.coroutines.CoroutineScope
+
+    /**
+     * Sends queued changes RIGHT NOW when online (so the other members' notifications go out within a
+     * second or two), and also through WorkManager, which retries later if this attempt can't finish.
+     */
     fun schedule() {
+        if (::processor.isInitialized && ::connectivity.isInitialized && ::scope.isInitialized && connectivity.isOnline()) {
+            scope.launch { runCatching { processor.get().processAll() } }
+        }
         val request = OneTimeWorkRequestBuilder<SyncWorker>()
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.SECONDS)

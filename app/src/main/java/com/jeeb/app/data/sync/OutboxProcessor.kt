@@ -174,13 +174,14 @@ class OutboxProcessor @Inject constructor(
                     "status" in next && next["status"] == "completed" -> "list_completed"
                     else -> "list_updated"
                 }
-                backend.logActivity(ws, action, "list", op.entityId, title, listId = op.entityId.takeUnless { deleted },
-                    previous = prev.takeUnless { created || deleted }, next = next.takeUnless { created || deleted })
+                // Notify first: the push to the other members leaves before the activity log is written.
                 when (action) {
                     "list_created" -> backend.notify(ws, "listCreated", "قائمة جديدة", "تم إنشاء قائمة «$title»", op.entityId)
                     "list_completed" -> backend.notify(ws, "listCompleted", "تم إتمام الطلب", "اكتملت قائمة «$title»", op.entityId)
                     "list_updated" -> backend.notify(ws, "listUpdated", "تعديل قائمة", "تم تعديل قائمة «$title»", op.entityId)
                 }
+                backend.logActivity(ws, action, "list", op.entityId, title, listId = op.entityId.takeUnless { deleted },
+                    previous = prev.takeUnless { created || deleted }, next = next.takeUnless { created || deleted })
             }
             "item" -> {
                 val listId = op.path.substringAfter("/lists/").substringBefore('/')
@@ -192,8 +193,6 @@ class OutboxProcessor @Inject constructor(
                     "quantity" in next -> "item_quantity_changed"
                     else -> "item_updated"
                 }
-                backend.logActivity(ws, action, "item", op.entityId, name, listId = listId,
-                    previous = prev.takeUnless { created }, next = next.takeUnless { deleted })
                 val listTitle = db.listDao().get(listId)?.title.orEmpty()
                 if (action == "item_added") {
                     backend.notify(ws, "itemAdded", "سلعة جديدة", "أضيفت «$name» إلى «$listTitle»", listId)
@@ -201,6 +200,8 @@ class OutboxProcessor @Inject constructor(
                     val status = ITEM_STATUS_AR[data["status"] as? String] ?: (data["status"] as? String).orEmpty()
                     backend.notify(ws, "itemStatusChanged", "«$name»: $status", "في قائمة «$listTitle»", listId)
                 }
+                backend.logActivity(ws, action, "item", op.entityId, name, listId = listId,
+                    previous = prev.takeUnless { created }, next = next.takeUnless { deleted })
             }
         }
     }
