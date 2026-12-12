@@ -40,6 +40,15 @@ interface AuthRepository {
     suspend fun signOut()
 }
 
+/** The signed-in user's conversation with the app's support (answered from the admin app). */
+interface SupportRepository {
+    val messages: Flow<List<com.jeeb.app.domain.model.SupportMessage>>
+    /** True when support has replied and the user has not opened the chat since. */
+    val unread: Flow<Boolean>
+    suspend fun send(text: String, request: com.jeeb.app.domain.model.ActivationRequest? = null)
+    suspend fun markRead()
+}
+
 interface WorkspaceRepository {
     val memberships: Flow<List<Membership>>
     val activeWorkspaceId: Flow<String?>

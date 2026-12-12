@@ -43,7 +43,7 @@ c_ok "الإصدار الجديد: $NAME (code $CODE)"
 # ── build ───────────────────────────────────────────────────────────────────
 c_step "بناء APK الموقّع"
 MEM_MB=$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo); HEAP=$(( MEM_MB * 55 / 100 )); [ "$HEAP" -gt 4096 ] && HEAP=4096
-./gradlew --no-daemon --console=plain assembleRelease \
+./gradlew --no-daemon --console=plain :app:assembleRelease \
   -Pjeeb.versionCode="$CODE" -Pjeeb.versionName="$NAME" \
   -Pjeeb.inviteHost="$PROJECT_ID.web.app" \
   -Pjeeb.updateManifestUrl="https://$PROJECT_ID.web.app/update.json" \

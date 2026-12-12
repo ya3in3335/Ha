@@ -20,7 +20,7 @@ service cloud.firestore {
 
     // ── helpers ──────────────────────────────────────────────────────────────
     function signedIn() { return request.auth != null; }
-    // App owner (admin panel at /admin): a verified Google email listed in owners/{email}.
+    // App owner (the separate admin app): a verified Google email listed in owners/{email}.
     // owners/ is written only from the console / scripts/cloudshell-admin.sh, never by clients.
     function isOwner() {
       return signedIn() && request.auth.token.email_verified == true
@@ -155,10 +155,10 @@ service cloud.firestore {
           && incoming().workspaceId is string && isMember(incoming().workspaceId)
           && (incoming().listId == null || incoming().listId is string)
           && incoming().read == false && incoming().senderUid == me() && incoming().createdAt == request.time;
-        // Announcements from the app owner to every user.
+        // Announcements from the app owner to every user, and "support replied" notices.
         allow create: if isOwner()
           && incoming().keys().hasOnly(['type', 'title', 'body', 'workspaceId', 'listId', 'read', 'createdAt', 'senderUid'])
-          && incoming().type == 'announcement'
+          && incoming().type in ['announcement', 'support']
           && str(incoming().title, 1, 160) && str(incoming().body, 0, 600)
           && incoming().read == false && incoming().createdAt == request.time;
       }
@@ -486,7 +486,8 @@ service cloud.firestore {
       // Prices and offers are edited by the owner from the panel (launch.used is kept by the server).
       allow create, update: if isOwner() && docId == 'billing'
         && incoming().keys().hasOnly(['prices', 'pricesUsd', 'launch', 'partnerDiscountPct', 'enabled', 'usdEnabled',
-                                      'sale', 'promo', 'baridi', 'updatedAt'])
+                                      'sale', 'promo', 'baridi', 'whatsapp', 'updatedAt'])
+        && (!('whatsapp' in incoming()) || str(incoming().whatsapp, 0, 20))
         && incoming().get('partnerDiscountPct', 0) is int && incoming().get('partnerDiscountPct', 0) <= 50;
     }
     // payments/{id}: written by the billing server (online) or the owner (confirmed transfers).
@@ -505,6 +506,46 @@ service cloud.firestore {
       allow update: if isOwner() && incoming().diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt', 'note'])
         && incoming().status in ['confirmed', 'rejected'];
       allow delete: if false;
+    }
+
+    // Support chat between a user and the app owner (answered from the admin app).
+    // support/{uid}: thread summary for the owner's inbox; support/{uid}/messages: the conversation.
+    match /support/{uid} {
+      function threadKeys() {
+        return incoming().keys().hasOnly(['uid', 'username', 'lastText', 'lastAt', 'lastFrom', 'unreadOwner', 'unreadUser']);
+      }
+      allow get: if signedIn() && me() == uid || isOwner();
+      allow list: if isOwner();
+      // The user, when sending a message (same batch as the message).
+      allow create, update: if signedIn() && me() == uid && threadKeys() && incoming().uid == uid
+        && incoming().username is string && str(incoming().lastText, 1, 300)
+        && incoming().lastFrom == 'user' && incoming().lastAt == request.time && incoming().unreadOwner == true;
+      // The user opened the chat.
+      allow update: if signedIn() && me() == uid
+        && incoming().diff(resource.data).affectedKeys().hasOnly(['unreadUser']) && incoming().unreadUser == false;
+      // The owner replied / read the thread.
+      allow update: if isOwner() && threadKeys()
+        && incoming().diff(resource.data).affectedKeys().hasOnly(['lastText', 'lastAt', 'lastFrom', 'unreadOwner', 'unreadUser'])
+        && incoming().lastFrom in ['user', 'owner'] && incoming().unreadOwner is bool && incoming().get('unreadUser', false) is bool;
+      allow delete: if false;
+
+      match /messages/{id} {
+        function validRequest(r) {
+          return r is map && r.keys().hasOnly(['ws', 'plan', 'period', 'amount'])
+            && r.ws is string && isAdmin(r.ws)
+            && r.plan in ['trader', 'business'] && r.period in ['month', 'year']
+            && r.amount is int && r.amount >= 0 && r.amount < 1000000;
+        }
+        allow read: if signedIn() && me() == uid || isOwner();
+        allow create: if signedIn() && me() == uid
+          && incoming().keys().hasOnly(['from', 'text', 'at', 'request'])
+          && incoming().from == 'user' && str(incoming().text, 1, 1000) && incoming().at == request.time
+          && (!('request' in incoming()) || validRequest(incoming().request));
+        allow create: if isOwner()
+          && incoming().keys().hasOnly(['from', 'text', 'at'])
+          && incoming().from == 'owner' && str(incoming().text, 1, 1000) && incoming().at == request.time;
+        allow update, delete: if false;
+      }
     }
 
     // Collection-group access to items (dashboard + offline sync of every active item in a workspace).

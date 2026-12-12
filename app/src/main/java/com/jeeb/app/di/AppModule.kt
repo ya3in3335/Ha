@@ -95,4 +95,5 @@ object RepositoryModule {
     @Provides @Singleton fun notifications(r: Provider<NotificationRepositoryImpl>, d: Provider<DemoNotificationRepository>): NotificationRepository = pick(r, d)
     @Provides @Singleton fun sync(r: Provider<SyncRepositoryImpl>, d: Provider<DemoSyncRepository>): SyncRepository = pick(r, d)
     @Provides @Singleton fun plans(r: Provider<PlanRepositoryImpl>, d: Provider<DemoPlanRepository>): PlanRepository = pick(r, d)
+    @Provides @Singleton fun support(r: Provider<com.jeeb.app.data.repository.SupportRepositoryImpl>, d: Provider<com.jeeb.app.data.demo.DemoSupportRepository>): com.jeeb.app.domain.repository.SupportRepository = pick(r, d)
 }

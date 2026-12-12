@@ -165,7 +165,7 @@ class FakePlans(
     val state = MutableStateFlow(plan)
     override fun plan(workspaceId: String): Flow<com.jeeb.app.domain.model.WorkspacePlan> = state
     override val config = flowOf(com.jeeb.app.domain.model.BillingConfig(launchUsed = 37,
-        baridi = com.jeeb.app.domain.model.BaridiInfo("صاحب التطبيق", "00799999000000000000")))
+        baridi = com.jeeb.app.domain.model.BaridiInfo("صاحب التطبيق", "00799999000000000000"), whatsapp = "213555000000"))
     override val trialAvailable = flowOf(trial)
     override val paymentsAvailable = true
     override suspend fun startTrial(workspaceId: String) {}

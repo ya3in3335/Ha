@@ -18,9 +18,10 @@ reference only and are **not deployed**.
 | `workspaces/{ws}` | creator (with their admin member doc, same batch) / admins rename | name, owner |
 | `workspaces/{ws}` plan fields | `plan`, `planUntil`, `paidOnce`, `launchLocked`: billing server only. Client: one 30-day `trial` (once per user, `users/{uid}.trialUsedAt`), own `referralCode`, one `referredBy` **or** `partnerCode` before the first payment | effective plan = `plan` while `planUntil` > now, else free |
 | `referralCodes/{code}` | admin of `ws`, with `workspaces/{ws}.referralCode` (same batch) | `{ws, createdBy}` |
-| `partners/{code}` (+ `/earnings/{checkoutId}`) | app owner (panel) / billing server | `{name, rate, active}`, commissions; owner marks `paid` |
-| `config/billing` | app owner (panel); readable when signed in | prices (DZD + `pricesUsd` in cents), launch places, partner discount, `sale`, `promo`, `usdEnabled`, `baridi{name,rip,note}` |
-| `payments/{id}` | billing server / app owner (confirmed transfer `bm_<request>`) | one per Chargily or Paddle checkout or confirmed transfer (idempotency) |
+| `partners/{code}` (+ `/earnings/{id}`) | app owner (admin app) / billing server | `{name, rate, active}`, commissions; owner marks `paid` |
+| `config/billing` | app owner (admin app); readable when signed in | prices (DZD + `pricesUsd` in cents), launch places, partner discount, `sale`, `promo`, `whatsapp`, `usdEnabled`, `baridi{name,rip,note}` |
+| `payments/{id}` | billing server / app owner (activation after a message `msg_<time>_<ws>`) | one per paid activation (Chargily, Paddle or manual) |
+| `support/{uid}` (+ `/messages/{id}`) | the user (own thread, `from: user`, optional activation `request` for a shop they administer); the owner replies (`from: owner`) | in-app support chat; `unreadOwner` / `unreadUser` |
 | `paymentRequests/{id}` | shop admin creates (`status: pending`, exact fields); only the app owner confirms/rejects | manual BaridiMob/CCP transfer with its reference |
 | `owners/{email}` | never by clients (only `scripts/cloudshell-admin.sh` via gcloud) | app owners; a verified Google email listed here gets owner powers in the rules |
 | `workspaces/{ws}/members/{uid}` | founder (admin) or invitee (exact invited role, valid invite); admins change roles/remove | the owner always stays admin and can't be removed or leave → never zero admins |

@@ -211,6 +211,7 @@ private fun MainNav(vm: AppViewModel, gate: Gate.Main) {
                         onJoin = { nav.navigate(Route.Join()) },
                         onCreateWorkspace = { nav.navigate(Route.CreateWorkspace) },
                         onPlans = { nav.navigate(Route.Plans) },
+                        onSupport = { nav.navigate(Route.Support) },
                     )
                 }
                 composable<Route.ListDetails> { e ->
@@ -239,10 +240,13 @@ private fun MainNav(vm: AppViewModel, gate: Gate.Main) {
                 composable<Route.Invite> { InviteScreen(onBack = nav::popBackStack) }
                 composable<Route.Activity> { ActivityScreen(onBack = nav::popBackStack) }
                 composable<Route.Notifications> {
-                    NotificationsScreen(onBack = nav::popBackStack, onOpen = { w, l -> vm.onOpenList(w, l) })
+                    NotificationsScreen(onBack = nav::popBackStack, onOpen = { w, l -> vm.onOpenList(w, l) }, onSupport = { nav.navigate(Route.Support) })
                 }
                 composable<Route.Profile> { ProfileScreen(onBack = nav::popBackStack) }
-                composable<Route.Plans> { com.jeeb.app.ui.screens.plans.PlansScreen(onBack = nav::popBackStack) }
+                composable<Route.Plans> {
+                    com.jeeb.app.ui.screens.plans.PlansScreen(onBack = nav::popBackStack, onOpenSupport = { nav.navigate(Route.Support) })
+                }
+                composable<Route.Support> { com.jeeb.app.ui.screens.support.SupportScreen(onBack = nav::popBackStack) }
                 composable<Route.Search> {
                     SearchScreen(onBack = nav::popBackStack, onOpenList = { w, id -> nav.navigate(Route.ListDetails(w, id)) })
                 }

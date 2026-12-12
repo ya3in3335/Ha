@@ -20,4 +20,5 @@ sealed interface Route {
     @Serializable data object Profile : Route
     @Serializable data object Search : Route
     @Serializable data object Plans : Route
+    @Serializable data object Support : Route
 }

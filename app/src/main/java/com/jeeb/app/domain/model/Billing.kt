@@ -153,6 +153,8 @@ data class BillingConfig(
     val usdEnabled: Boolean = false,
     /** Manual BaridiMob / CCP transfer details; null hides the method. */
     val baridi: BaridiInfo? = null,
+    /** Support WhatsApp number (international digits, e.g. 213555000000); null hides the WhatsApp option. */
+    val whatsapp: String? = null,
 ) {
     val launchLeft: Int get() = max(0, launchTotal - launchUsed)
 
@@ -234,4 +236,34 @@ object ReferralCodes {
     fun normalize(raw: String): String = raw.trim().uppercase()
         .map { c -> if (c in '٠'..'٩') ('0' + (c - '٠')) else if (c in '۰'..'۹') ('0' + (c - '۰')) else c }
         .filter { it.isLetterOrDigit() }.joinToString("")
+}
+
+/** A plan the shop asks to activate, attached to a support message; the owner activates it from the admin app. */
+data class ActivationRequest(val workspaceId: String, val tier: PlanTier, val period: BillingPeriod, val amount: Int)
+
+/** One message of the shop user's conversation with support (support/{uid}/messages). */
+data class SupportMessage(
+    val id: String,
+    val fromSupport: Boolean,
+    val text: String,
+    val at: Long,
+    val request: ActivationRequest? = null,
+)
+
+object Support {
+    const val MAX_TEXT = 1000
+
+    /** Digits only, Algerian local numbers (0XXXXXXXXX) turned into 213XXXXXXXXX. */
+    fun normalizePhone(raw: String?): String? {
+        val d = raw.orEmpty().filter { it.isDigit() }.let { if (it.startsWith("00")) it.drop(2) else it }
+        val n = if (d.length == 10 && d.startsWith("0")) "213" + d.drop(1) else d
+        return n.takeIf { it.length in 8..15 }
+    }
+
+    fun activationText(shop: String, tier: PlanTier, period: BillingPeriod, amount: Int, workspaceId: String): String =
+        "السلام عليكم، حاب نفعّل خطة «${tier.labelAr}» ${period.labelAr} (${Currency.DZD.format(amount)}) لمحل «$shop».\n" +
+            "رقم المحل: $workspaceId"
+
+    fun whatsappUrl(phone: String, text: String): String =
+        "https://wa.me/$phone?text=" + java.net.URLEncoder.encode(text, "UTF-8").replace("+", "%20")
 }

@@ -1,0 +1,69 @@
+# Builds the owner (admin) Android app and publishes it as the GitHub release "admin-latest".
+# Needs the secret ADMIN_GOOGLE_SERVICES (base64 of admin/google-services.json), set by
+# scripts/cloudshell-admin.sh. Without it the APK is still built, but only as a check (not released).
+name: Admin app
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "admin/**"
+      - ".github/workflows/admin-app.yml"
+      - "gradle/**"
+      - "settings.gradle.kts"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: admin-app
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Firebase config
+        id: cfg
+        env:
+          ADMIN_GOOGLE_SERVICES: ${{ secrets.ADMIN_GOOGLE_SERVICES }}
+        run: |
+          if [ -n "$ADMIN_GOOGLE_SERVICES" ]; then
+            printf '%s' "$ADMIN_GOOGLE_SERVICES" | base64 -d > admin/google-services.json
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::ADMIN_GOOGLE_SERVICES secret is missing: run scripts/cloudshell-admin.sh. Building an unconfigured APK (not released)."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Test and build
+        run: ./gradlew --no-daemon --console=plain :admin:testDebugUnitTest :admin:assembleRelease -Pjeeb.adminVersionCode=${{ github.run_number }} ${{ vars.OWNER_EMAIL_SHA256 && format('-Pjeeb.ownerEmailSha256={0}', vars.OWNER_EMAIL_SHA256) || '' }}
+
+      - name: Rename APK
+        run: cp admin/build/outputs/apk/release/admin-release.apk jeeb-admin.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jeeb-admin-${{ github.run_number }}
+          path: jeeb-admin.apk
+          retention-days: 14
+
+      - name: Publish release "admin-latest"
+        if: steps.cfg.outputs.configured == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete admin-latest --cleanup-tag --yes 2>/dev/null || true
+          gh release create admin-latest jeeb-admin.apk \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "تطبيق المالك — نسخة ${{ github.run_number }}" \
+            --notes "حمّل jeeb-admin.apk على هاتفك وثبّته. الدخول مسموح لحساب المالك فقط."

@@ -22,7 +22,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.CreditCard
+import androidx.compose.material.icons.outlined.Chat
+import androidx.compose.material.icons.outlined.SupportAgent
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Redeem
 import androidx.compose.material.icons.outlined.Rocket
@@ -69,7 +70,6 @@ import com.jeeb.app.domain.model.BillingPeriod
 import com.jeeb.app.domain.model.CodeKind
 import com.jeeb.app.domain.model.LimitKind
 import com.jeeb.app.domain.model.LimitReachedException
-import com.jeeb.app.domain.model.PayMethod
 import com.jeeb.app.domain.model.PlanTier
 import com.jeeb.app.domain.model.PlanUsage
 import com.jeeb.app.domain.model.Plans
@@ -108,18 +108,9 @@ data class PlansUi(
     val trialAvailable: Boolean = false,
     val paymentsAvailable: Boolean = true,
     val now: Long = System.currentTimeMillis(),
-    val requests: List<com.jeeb.app.domain.model.PaymentRequest> = emptyList(),
+    val shopName: String = "",
 ) {
     val current: PlanTier get() = plan.effective(now)
-
-    /** Payment methods offered for a currency (online ones need the billing server). */
-    fun methods(currency: com.jeeb.app.domain.model.Currency): List<PayMethod> = PayMethod.entries.filter { m ->
-        m.currency == currency && when (m) {
-            PayMethod.EDAHABIA, PayMethod.CIB -> paymentsAvailable
-            PayMethod.BARIDIMOB -> config.baridi != null
-            PayMethod.CARD_USD -> paymentsAvailable && config.usdEnabled
-        }
-    }
 }
 
 data class PlansLocal(
@@ -127,8 +118,6 @@ data class PlansLocal(
     val busy: Boolean = false,
     val code: String = "",
     val referralCode: String? = null,
-    val currency: com.jeeb.app.domain.model.Currency = com.jeeb.app.domain.model.Currency.DZD,
-    val currencyChosen: Boolean = false,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -137,22 +126,21 @@ class PlansViewModel @Inject constructor(
     private val workspaces: WorkspaceRepository,
     private val plans: PlanRepository,
     guard: PlanGuard,
+    private val support: com.jeeb.app.domain.repository.SupportRepository,
 ) : BaseViewModel() {
     val ui: StateFlow<PlansUi> = workspaces.activeWorkspaceId.filterNotNull().flatMapLatest { ws ->
         combine(
             combine(plans.plan(ws), plans.config, guard.usage(ws)) { p, c, u -> Triple(p, c, u) },
-            workspaces.me(ws), plans.trialAvailable, plans.paymentRequests(ws),
-        ) { (p, c, u), me, t, r ->
-            PlansUi(false, ws, p, c, u, me?.role == Role.ADMIN, t, plans.paymentsAvailable, requests = r)
+            workspaces.me(ws), plans.trialAvailable, workspaces.memberships,
+        ) { (p, c, u), me, t, m ->
+            PlansUi(false, ws, p, c, u, me?.role == Role.ADMIN, t, plans.paymentsAvailable,
+                shopName = m.firstOrNull { it.workspaceId == ws }?.workspaceName.orEmpty())
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), PlansUi())
 
     private val _local = MutableStateFlow(PlansLocal())
     val local: StateFlow<PlansLocal> = _local
 
-    private val _open = Channel<String>(Channel.BUFFERED)
-    /** Payment pages / share texts to hand to the system. */
-    val open = _open.receiveAsFlow()
     private val _share = Channel<String>(Channel.BUFFERED)
     val share = _share.receiveAsFlow()
 
@@ -175,19 +163,22 @@ class PlansViewModel @Inject constructor(
         message("تفعّلت خطة «تاجر» مجاناً لمدة ${Plans.TRIAL_DAYS} يوماً 🎉")
     }
 
-    /** First call (from the device country) sets the default; the user can switch afterwards. */
-    fun setCurrency(c: com.jeeb.app.domain.model.Currency, user: Boolean) =
-        _local.update { if (!user && it.currencyChosen) it else it.copy(currency = c, currencyChosen = user || it.currencyChosen) }
-
-    fun submitTransfer(tier: PlanTier, reference: String, onDone: () -> Unit) = busy {
-        plans.submitTransfer(ws(), tier, _local.value.period, reference)
-        onDone()
-        message("وصلنا طلبك ✅ تتفعّل الخطة كي يتأكد التحويل (عادةً في نفس النهار)")
+    /** Activation request text for [tier] at the current period and price. */
+    fun activationText(tier: PlanTier): String {
+        val u = ui.value
+        val period = _local.value.period
+        return com.jeeb.app.domain.model.Support.activationText(
+            u.shopName.ifBlank { "—" }, tier, period, Plans.price(u.config, tier, period, u.plan, u.now), u.workspaceId,
+        )
     }
 
-    fun subscribe(tier: PlanTier, method: PayMethod) = busy {
-        val url = plans.checkout(ws(), tier, _local.value.period, method)
-        _open.send(url)
+    /** Sends the activation request to support inside the app, then [onSent] (opens the chat). */
+    fun requestInApp(tier: PlanTier, onSent: () -> Unit) = busy {
+        val u = ui.value
+        val period = _local.value.period
+        val amount = Plans.price(u.config, tier, period, u.plan, u.now)
+        support.send(activationText(tier), com.jeeb.app.domain.model.ActivationRequest(ws(), tier, period, amount))
+        onSent()
     }
 
     fun shareReferral() = busy {
@@ -212,61 +203,38 @@ class PlansViewModel @Inject constructor(
 }
 
 @Composable
-fun PlansScreen(onBack: () -> Unit, vm: PlansViewModel = hiltViewModel()) {
+fun PlansScreen(onBack: () -> Unit, vm: PlansViewModel = hiltViewModel(), onOpenSupport: () -> Unit = {}) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val local by vm.local.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
     LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(it) } }
     LaunchedEffect(Unit) {
-        vm.open.collect { url ->
-            try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
-            catch (_: ActivityNotFoundException) { snackbar.showSnackbar("لا يوجد متصفح لفتح صفحة الدفع") }
-        }
-    }
-    LaunchedEffect(Unit) {
         vm.share.collect { text ->
             context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
         }
     }
-    var payFor by remember { mutableStateOf<PlanTier?>(null) }
-    var transferFor by remember { mutableStateOf<PlanTier?>(null) }
-    LaunchedEffect(Unit) { vm.setCurrency(deviceCurrency(context), user = false) }
+    var contactFor by remember { mutableStateOf<PlanTier?>(null) }
 
     Scaffold(topBar = { JeebTopBar("الخطط والاشتراك", onBack) }, snackbarHost = { SnackbarHost(snackbar) }) { p ->
         if (ui.loading) { LoadingBox(Modifier.padding(p)); return@Scaffold }
         PlansContent(ui, local, Modifier.padding(p),
-            onPeriod = vm::setPeriod, onTrial = vm::startTrial, onSubscribe = { payFor = it },
-            onShare = vm::shareReferral, onCode = vm::setCode, onApplyCode = vm::applyCode,
-            onCurrency = { vm.setCurrency(it, user = true) })
+            onPeriod = vm::setPeriod, onTrial = vm::startTrial, onSubscribe = { contactFor = it },
+            onShare = vm::shareReferral, onCode = vm::setCode, onApplyCode = vm::applyCode)
     }
-    payFor?.let { tier ->
-        PayMethodDialog(
-            tier, local.period, local.currency.format(Plans.price(ui.config, tier, local.period, ui.plan, currency = local.currency)),
-            ui.methods(local.currency),
-            onPick = { m ->
-                payFor = null
-                if (m == PayMethod.BARIDIMOB) transferFor = tier else vm.subscribe(tier, m)
+    contactFor?.let { tier ->
+        ContactDialog(
+            tier, local.period, Plans.price(ui.config, tier, local.period, ui.plan, ui.now), ui.config.whatsapp != null, local.busy,
+            onWhatsApp = {
+                contactFor = null
+                val url = com.jeeb.app.domain.model.Support.whatsappUrl(ui.config.whatsapp!!, vm.activationText(tier))
+                try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                catch (_: ActivityNotFoundException) { vm.requestInApp(tier) { onOpenSupport() } }
             },
-            onDismiss = { payFor = null },
+            onInApp = { vm.requestInApp(tier) { contactFor = null; onOpenSupport() } },
+            onDismiss = { contactFor = null },
         )
     }
-    transferFor?.let { tier ->
-        val info = ui.config.baridi
-        if (info != null) TransferDialog(
-            tier, local.period, Plans.price(ui.config, tier, local.period, ui.plan), info, local.busy,
-            onSend = { ref -> vm.submitTransfer(tier, ref) { transferFor = null } },
-            onDismiss = { transferFor = null },
-        )
-    }
-}
-
-/** DZD for devices in Algeria (SIM / network / locale), USD elsewhere. */
-fun deviceCurrency(context: android.content.Context): com.jeeb.app.domain.model.Currency {
-    val tm = context.getSystemService(android.content.Context.TELEPHONY_SERVICE) as? android.telephony.TelephonyManager
-    val country = listOfNotNull(tm?.simCountryIso, tm?.networkCountryIso, java.util.Locale.getDefault().country)
-        .firstOrNull { it.isNotBlank() }?.lowercase()
-    return if (country == null || country == "dz") com.jeeb.app.domain.model.Currency.DZD else com.jeeb.app.domain.model.Currency.USD
 }
 
 @Composable
@@ -280,15 +248,13 @@ fun PlansContent(
     onShare: () -> Unit = {},
     onCode: (String) -> Unit = {},
     onApplyCode: () -> Unit = {},
-    onCurrency: (com.jeeb.app.domain.model.Currency) -> Unit = {},
 ) {
-    val canBuy = ui.isAdmin && ui.config.enabled && ui.methods(local.currency).isNotEmpty()
+    val canBuy = ui.isAdmin && ui.config.enabled
     LazyColumn(modifier, contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 40.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { StatusCard(ui, onTrial, local.busy) }
-        ui.requests.firstOrNull()?.let { r -> if (r.status != "confirmed" || ui.now - r.createdAt < 3 * Plans.DAY_MS) item { RequestCard(r) } }
         item { UsageCard(ui) }
         if (ui.config.salePct(ui.now) > 0 || ui.config.promo != null) item { OfferBanner(ui.config, ui.now) }
-        if (local.currency == com.jeeb.app.domain.model.Currency.DZD && ui.config.launchLeft > 0 && ui.current != PlanTier.BUSINESS) item { LaunchBanner(ui.config) }
+        if (ui.config.launchLeft > 0 && ui.current != PlanTier.BUSINESS) item { LaunchBanner(ui.config) }
         item {
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 BillingPeriod.entries.forEachIndexed { i, per ->
@@ -308,13 +274,6 @@ fun PlansContent(
                 PlanCard(tier, ui, local, canBuy, onSubscribe = { onSubscribe(tier) })
             }
         }
-        if (ui.config.usdEnabled && ui.isAdmin) item {
-            val usd = local.currency == com.jeeb.app.domain.model.Currency.USD
-            TextButton(
-                { onCurrency(if (usd) com.jeeb.app.domain.model.Currency.DZD else com.jeeb.app.domain.model.Currency.USD) },
-                Modifier.fillMaxWidth(),
-            ) { Text(if (usd) "راك في الجزائر؟ الدفع بالدينار" else "راك برّا الجزائر؟ الدفع بالدولار (Visa / Mastercard)") }
-        }
         if (!ui.isAdmin) item {
             Text("المسؤول فقط يقدر يبدّل خطة مساحة العمل.", style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
@@ -326,9 +285,9 @@ fun PlansContent(
         }
         item {
             Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.Lock, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Outlined.SupportAgent, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.width(6.dp))
-                Text("دفع آمن عبر Chargily بالبطاقة الذهبية أو CIB", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("التفعيل بالمراسلة: واتساب أو رسالة داخل التطبيق، عادةً في نفس النهار", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -444,7 +403,7 @@ private fun PlanCard(tier: PlanTier, ui: PlansUi, local: PlansLocal, canBuy: Boo
                 if (highlight) Badge("الأكثر اختياراً", MaterialTheme.colorScheme.primary)
                 if (isCurrent) { Spacer(Modifier.width(6.dp)); Badge("خطتك", Jeeb.extras.success) }
             }
-            PriceLine(tier, ui, local.period, local.currency)
+            PriceLine(tier, ui, local.period)
             Plans.featuresAr(tier).forEach { f ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.CheckCircle, null, Modifier.size(18.dp), tint = Jeeb.extras.success)
@@ -467,12 +426,13 @@ private fun PlanCard(tier: PlanTier, ui: PlansUi, local: PlansLocal, canBuy: Boo
 }
 
 @Composable
-private fun PriceLine(tier: PlanTier, ui: PlansUi, period: BillingPeriod, currency: com.jeeb.app.domain.model.Currency) {
+private fun PriceLine(tier: PlanTier, ui: PlansUi, period: BillingPeriod) {
+    val currency = com.jeeb.app.domain.model.Currency.DZD
     if (tier == PlanTier.FREE) {
         Text(currency.format(0), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold); return
     }
-    val price = Plans.price(ui.config, tier, period, ui.plan, currency = currency)
-    val base = (if (currency == com.jeeb.app.domain.model.Currency.USD) ui.config.pricesUsd else ui.config.prices)[tier]?.get(period) ?: price
+    val price = Plans.price(ui.config, tier, period, ui.plan, ui.now)
+    val base = ui.config.prices[tier]?.get(period) ?: price
     val per = if (period == BillingPeriod.YEAR) "/ العام" else "/ الشهر"
     Row(verticalAlignment = Alignment.Bottom) {
         Text(currency.format(price), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
@@ -532,67 +492,29 @@ private fun CodeCard(local: PlansLocal, onCode: (String) -> Unit, onApply: () ->
 }
 
 @Composable
-private fun PayMethodDialog(tier: PlanTier, period: BillingPeriod, price: String, methods: List<PayMethod>, onPick: (PayMethod) -> Unit, onDismiss: () -> Unit) {
+private fun ContactDialog(
+    tier: PlanTier, period: BillingPeriod, amount: Int, hasWhatsApp: Boolean, busy: Boolean,
+    onWhatsApp: () -> Unit, onInApp: () -> Unit, onDismiss: () -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Outlined.CreditCard, null) },
-        title = { Text("«${tier.labelAr}» ${period.labelAr} — $price") },
+        icon = { Icon(Icons.Outlined.SupportAgent, null) },
+        title = { Text("«${tier.labelAr}» ${period.labelAr} — ${com.jeeb.app.domain.model.Currency.DZD.format(amount)}") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("اختر طريقة الدفع. بالبطاقة تتحل صفحة دفع آمنة وتتفعّل الخطة وحدها؛ بالتحويل تتفعّل كي يتأكد التحويل.")
-                methods.forEach { m ->
-                    OutlinedButton({ onPick(m) }, Modifier.fillMaxWidth().height(50.dp)) { Text(m.labelAr) }
+                Text("راسلنا باش نفعّلولك الخطة. نبعثولك طريقة الدفع، وكي يوصل تتفعّل الخطة على هذا المحل (عادةً في نفس النهار).")
+                if (hasWhatsApp) Button(onWhatsApp, Modifier.fillMaxWidth().height(50.dp), enabled = !busy,
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1FA855), contentColor = Color.White)) {
+                    Icon(Icons.Outlined.Chat, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("راسلنا في واتساب")
+                }
+                OutlinedButton(onInApp, Modifier.fillMaxWidth().height(50.dp), enabled = !busy) {
+                    Icon(Icons.Outlined.SupportAgent, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("رسالة داخل التطبيق")
                 }
             }
         },
         confirmButton = {},
         dismissButton = { TextButton(onDismiss) { Text("إلغاء") } },
     )
-}
-
-@Composable
-private fun TransferDialog(
-    tier: PlanTier, period: BillingPeriod, amount: Int, info: com.jeeb.app.domain.model.BaridiInfo, busy: Boolean,
-    onSend: (String) -> Unit, onDismiss: () -> Unit,
-) {
-    var ref by rememberSaveable { mutableStateOf("") }
-    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("تحويل بريدي موب — $amount دج") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("1. حوّل $amount دج من BaridiMob (ولا من مكتب البريد) لهذا الحساب:")
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-                    Column(Modifier.padding(12.dp).fillMaxWidth()) {
-                        if (info.name.isNotBlank()) Text(info.name, fontWeight = FontWeight.Bold)
-                        Text("RIP: ${info.rip}", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                        TextButton({ clipboard.setText(androidx.compose.ui.text.AnnotatedString(info.rip)) }) { Text("نسخ الـ RIP") }
-                    }
-                }
-                info.note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                Text("2. اكتب رقم العملية (Référence) اللي يعطيهولك BaridiMob:")
-                OutlinedTextField(ref, { ref = it.take(60) }, Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("رقم العملية") })
-                Text("«${tier.labelAr}» ${period.labelAr}. تتفعّل الخطة كي نتأكدو من التحويل.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        },
-        confirmButton = { Button({ onSend(ref) }, enabled = ref.trim().length >= 4 && !busy) { Text("بعث") } },
-        dismissButton = { TextButton(onDismiss) { Text("إلغاء") } },
-    )
-}
-
-@Composable
-private fun RequestCard(r: com.jeeb.app.domain.model.PaymentRequest) {
-    val (color, text) = when (r.status) {
-        "confirmed" -> Jeeb.extras.success to "تأكد التحويل ✅ «${r.tier.labelAr}» مفعّلة"
-        "rejected" -> Jeeb.extras.danger to ("ما لقيناش التحويل رقم ${r.reference}" + (r.note?.let { " — $it" } ?: ""))
-        else -> Jeeb.extras.info to "تحويل ${r.amount} دج (رقم ${r.reference}) قيد التأكيد"
-    }
-    Row(
-        Modifier.fillMaxWidth().background(color.copy(alpha = .10f), MaterialTheme.shapes.large)
-            .border(1.dp, color.copy(alpha = .35f), MaterialTheme.shapes.large).padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) { Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface) }
 }
 
 // ── Upgrade prompt (shown from anywhere when a limit is hit) ─────────────────

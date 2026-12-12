@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.GroupAdd
 import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.material.icons.outlined.SupportAgent
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -104,6 +105,7 @@ fun SettingsScreen(
     onJoin: () -> Unit,
     onCreateWorkspace: () -> Unit,
     onPlans: () -> Unit = {},
+    onSupport: () -> Unit = {},
     vm: SettingsViewModel = hiltViewModel(),
 ) {
     val theme by vm.theme.collectAsStateWithLifecycle()
@@ -119,6 +121,7 @@ fun SettingsScreen(
             item {
                 Group {
                     Nav(Icons.Outlined.WorkspacePremium, "الخطط والاشتراك", onPlans)
+                    Nav(Icons.Outlined.SupportAgent, "الدعم والمساعدة", onSupport)
                     Nav(Icons.Outlined.Person, stringResource(R.string.profile_title), onProfile)
                     Nav(Icons.Outlined.Notifications, stringResource(R.string.notifications_title), onNotifications)
                     if (me?.has(Permission.VIEW_ACTIVITY) == true) Nav(Icons.Outlined.History, stringResource(R.string.activity_title), onActivity)

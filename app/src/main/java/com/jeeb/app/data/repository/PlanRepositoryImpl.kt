@@ -263,5 +263,6 @@ internal fun DocumentSnapshot.toConfig(): BillingConfig {
         baridi = getString("baridi.rip")?.takeIf { it.isNotBlank() }?.let {
             com.jeeb.app.domain.model.BaridiInfo(getString("baridi.name").orEmpty(), it, getString("baridi.note")?.takeIf { n -> n.isNotBlank() })
         },
+        whatsapp = com.jeeb.app.domain.model.Support.normalizePhone(getString("whatsapp")),
     )
 }

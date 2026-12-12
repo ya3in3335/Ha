@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "JeebApp"
 include(":app")
+include(":admin")

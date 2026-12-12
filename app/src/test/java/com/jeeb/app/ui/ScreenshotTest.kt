@@ -1,5 +1,6 @@
 package com.jeeb.app.ui
 
+import androidx.compose.foundation.layout.padding
 import com.jeeb.app.domain.model.Role
 
 import com.jeeb.app.domain.model.Membership
@@ -135,11 +136,24 @@ class ScreenshotTest {
         ItemEditorScreen("ws", "L1", null, null, {}, ItemEditorViewModel(FakeItems(), FakeBranches(), FakeLists(), listState).also { it.setMode(com.jeeb.app.ui.screens.items.EntryMode.SINGLE) })
     }
     @Test fun plansFree() = shot("26_plans_free") {
-        com.jeeb.app.ui.screens.plans.PlansScreen({}, com.jeeb.app.ui.screens.plans.PlansViewModel(FakeWorkspaces(), FakePlans(), fakeGuard()))
+        com.jeeb.app.ui.screens.plans.PlansScreen({}, com.jeeb.app.ui.screens.plans.PlansViewModel(FakeWorkspaces(), FakePlans(), fakeGuard(), com.jeeb.app.data.demo.DemoSupportRepository()))
     }
     @Test fun plansTrialDark() = shot("27_plans_trial_dark", ThemeMode.DARK) {
         val trial = com.jeeb.app.domain.model.WorkspacePlan(com.jeeb.app.domain.model.PlanTier.TRADER, System.currentTimeMillis() + 12 * 86_400_000L, trial = true, referralCode = "K7Q2MX")
-        com.jeeb.app.ui.screens.plans.PlansScreen({}, com.jeeb.app.ui.screens.plans.PlansViewModel(FakeWorkspaces(), FakePlans(trial, trial = false), fakeGuard()))
+        com.jeeb.app.ui.screens.plans.PlansScreen({}, com.jeeb.app.ui.screens.plans.PlansViewModel(FakeWorkspaces(), FakePlans(trial, trial = false), fakeGuard(), com.jeeb.app.data.demo.DemoSupportRepository()))
+    }
+    @Test fun supportChat() = shot("30_support_chat") {
+        val now = System.currentTimeMillis()
+        val req = com.jeeb.app.domain.model.ActivationRequest("ws", com.jeeb.app.domain.model.PlanTier.TRADER, com.jeeb.app.domain.model.BillingPeriod.YEAR, 1900)
+        androidx.compose.material3.Scaffold(topBar = { com.jeeb.app.ui.components.JeebTopBar("الدعم", {}) }) { p ->
+            com.jeeb.app.ui.screens.support.SupportContent(listOf(
+                com.jeeb.app.domain.model.SupportMessage("1", true, "مرحبا بيك في دعم «جيب» 👋 اكتبلنا أي سؤال، ولا اطلب تفعيل خطة من صفحة الخطط.", now - 7_200_000),
+                com.jeeb.app.domain.model.SupportMessage("2", false, com.jeeb.app.domain.model.Support.activationText("محل المواد الغذائية", req.tier, req.period, 1900, "ws"), now - 3_600_000, req),
+                com.jeeb.app.domain.model.SupportMessage("3", true, "مرحبا! حوّل 1900 دج لـ BaridiMob وابعثلنا صورة الوصل هنا، ونفعّلولك في الحين.", now - 3_000_000),
+                com.jeeb.app.domain.model.SupportMessage("4", false, "بعثت الوصل، يعطيك الصحة", now - 600_000),
+                com.jeeb.app.domain.model.SupportMessage("5", true, "تفعّلت «تاجر» لعام كامل ✅ بالتوفيق!", now - 300_000),
+            ), com.jeeb.app.ui.screens.support.SupportLocal(), androidx.compose.ui.Modifier.padding(p))
+        }
     }
     @Test fun homeNudge() = shot("29_home_nudge") {
         HomeScreen({ _, _ -> }, {}, {}, HomeViewModel(FakeWorkspaces(), FakeLists(), FakeItems(), FakeActivity(), FakeNotifications())) {

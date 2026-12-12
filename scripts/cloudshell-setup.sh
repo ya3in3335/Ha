@@ -196,7 +196,7 @@ if [ "${LIVE_CODE:-0}" -ge "$VERSION_CODE" ] 2>/dev/null && [ "${LIVE_CODE:-0}" 
   VERSION_NAME=$(printf '%s' "$LIVE_MANIFEST" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).versionName))")
   KEEP_LIVE_MANIFEST=1
 fi
-( cd "$REPO_DIR" && ./gradlew --no-daemon --console=plain assembleRelease \
+( cd "$REPO_DIR" && ./gradlew --no-daemon --console=plain :app:assembleRelease \
     -Pjeeb.versionCode="$VERSION_CODE" -Pjeeb.versionName="$VERSION_NAME" \
     -Pjeeb.inviteHost="$PROJECT_ID.web.app" \
     -Pjeeb.updateManifestUrl="https://$PROJECT_ID.web.app/update.json" \

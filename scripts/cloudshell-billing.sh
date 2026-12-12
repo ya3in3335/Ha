@@ -95,7 +95,7 @@ if [[ "$WANT_PADDLE" == [yY]* ]]; then
   printf '%s' "$PADDLE_SECRET" | $W secret put PADDLE_WEBHOOK_SECRET >/dev/null
   printf '%s' "$PMODE" | $W secret put PADDLE_MODE >/dev/null
   unset PADDLE_KEY PADDLE_SECRET
-  c_ok "Paddle ($PMODE) — فعّل «الدفع بالدولار» من لوحة المالك ← العروض"
+  c_ok "Paddle ($PMODE) — فعّل usdEnabled في config/billing"
   c_warn "Paddle يشترط «Default payment link» معتمد: Checkout ← Checkout settings (ضع https://$PROJECT_ID.web.app/paid.html)"
 else
   c_ok "تخطّيت Paddle (يمكنك تشغيل السكربت لاحقاً)"
@@ -139,7 +139,7 @@ cat <<EOF
 الخطوة التالية: انشر نسخة من التطبيق فيها زر الدفع:
   bash ~/Ha/scripts/cloudshell-release.sh "الخطط والاشتراك" "الدفع بالبطاقة الذهبية و CIB"
 
-لوحة المالك (الأسعار، العروض، الهدايا، الشركاء، تأكيد التحويلات):
+تطبيق المالك (الأسعار، العروض، الهدايا، الشركاء، الدعم والتفعيل):
   bash ~/Ha/scripts/cloudshell-admin.sh <بريدك>
 
 شريك (تاجر جملة): في Firebase console ← Firestore أنشئ partners/<الرمز> مثلاً partners/GROS16

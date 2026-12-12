@@ -54,7 +54,7 @@ class NotificationsViewModel @Inject constructor(private val repo: NotificationR
 }
 
 @Composable
-fun NotificationsScreen(onBack: () -> Unit, onOpen: (String, String) -> Unit, vm: NotificationsViewModel = hiltViewModel()) {
+fun NotificationsScreen(onBack: () -> Unit, onOpen: (String, String) -> Unit, vm: NotificationsViewModel = hiltViewModel(), onSupport: () -> Unit = {}) {
     val items by vm.items.collectAsStateWithLifecycle()
     Scaffold(topBar = {
         JeebTopBar(stringResource(R.string.notifications_title), onBack = onBack, actions = {
@@ -67,7 +67,8 @@ fun NotificationsScreen(onBack: () -> Unit, onOpen: (String, String) -> Unit, vm
                 Card(
                     onClick = {
                         vm.open(n)
-                        if (!n.workspaceId.isNullOrBlank() && !n.listId.isNullOrBlank()) onOpen(n.workspaceId, n.listId)
+                        if (n.type == "support") onSupport()
+                        else if (!n.workspaceId.isNullOrBlank() && !n.listId.isNullOrBlank()) onOpen(n.workspaceId, n.listId)
                     },
                     shape = MaterialTheme.shapes.medium,
                     colors = CardDefaults.cardColors(containerColor = if (n.read) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.primaryContainer),

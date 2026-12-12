@@ -566,3 +566,43 @@ describe("manual BaridiMob payments", () => {
     await assertSucceeds(b.commit());
   });
 });
+
+describe("support chat (activation by message)", () => {
+  const boss = () => env.authenticatedContext("bossUid", { email: "boss@x.com", email_verified: true }).firestore();
+  const thread = (uid, extra = {}) => ({ uid, username: "ahmed_store", lastText: "سلام", lastAt: serverTimestamp(), lastFrom: "user", unreadOwner: true, ...extra });
+  const msg = (extra = {}) => ({ from: "user", text: "حاب نفعّل «تاجر» سنوي", at: serverTimestamp(), ...extra });
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), "owners/boss@x.com"), { addedAt: Timestamp.now() }));
+  });
+  it("a user writes to their own thread, with an activation request for a shop they administer", async () => {
+    const a = db(ADMIN);
+    const b = writeBatch(a);
+    b.set(doc(a, `support/${ADMIN}/messages/m1`), msg({ request: { ws: WS, plan: "trader", period: "year", amount: 1900 } }));
+    b.set(doc(a, `support/${ADMIN}`), thread(ADMIN), { merge: true });
+    await assertSucceeds(b.commit());
+    await assertSucceeds(getDocs(collection(a, `support/${ADMIN}/messages`)));
+    await assertSucceeds(updateDoc(doc(a, `support/${ADMIN}`), { unreadUser: false }));
+  });
+  it("rejects writing as support, into another thread, or a request for someone else's shop", async () => {
+    const m = db(MEMBER);
+    await assertFails(setDoc(doc(m, `support/${MEMBER}/messages/x1`), msg({ from: "owner" })));
+    await assertFails(setDoc(doc(m, `support/${ADMIN}/messages/x2`), msg()));
+    await assertFails(setDoc(doc(m, `support/${MEMBER}/messages/x3`), msg({ request: { ws: WS, plan: "trader", period: "year", amount: 1900 } }))); // not admin
+    await assertFails(setDoc(doc(m, `support/${MEMBER}`), thread(MEMBER, { lastFrom: "owner" })));
+    await assertFails(getDocs(collection(m, "support")));
+    await assertFails(getDoc(doc(db(MEMBER), `support/${ADMIN}`)));
+  });
+  it("the owner lists threads, replies, notifies and activates the shop", async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), `support/${ADMIN}`), { ...thread(ADMIN), lastAt: Timestamp.now() }));
+    const f = boss();
+    await assertSucceeds(getDocs(collection(f, "support")));
+    const b = writeBatch(f);
+    b.set(doc(f, `support/${ADMIN}/messages/r1`), { from: "owner", text: "تفعّلت ✅", at: serverTimestamp() });
+    b.update(doc(f, `support/${ADMIN}`), { lastText: "تفعّلت ✅", lastAt: serverTimestamp(), lastFrom: "owner", unreadOwner: false, unreadUser: true });
+    b.set(doc(f, `users/${ADMIN}/notifications/n1`), { type: "support", title: "رد من الدعم", body: "تفعّلت ✅", workspaceId: null, listId: null, read: false, createdAt: serverTimestamp(), senderUid: "bossUid" });
+    b.update(doc(f, `workspaces/${WS}`), { plan: "trader", planUntil: Timestamp.fromMillis(Date.now() + 365 * 86_400_000), trial: false, paidOnce: true, gift: false, updatedAt: serverTimestamp() });
+    b.set(doc(f, "payments/msg_1"), { ws: WS, amount: 1900, currency: "dzd", method: "message" });
+    await assertSucceeds(b.commit());
+    await assertSucceeds(setDoc(doc(f, "config/billing"), { whatsapp: "213555000000", updatedAt: serverTimestamp() }, { merge: true }));
+  });
+});
