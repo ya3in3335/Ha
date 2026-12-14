@@ -170,202 +170,224 @@ fun GlassApp(
         themeColorFromArtwork = artworkSeedColor != null,
         pureBlack = Settings.shared.isPureBlackTheme(darkTheme),
     ) {
-        val connection = playbackViewModel.playerConnection
-        val scope = rememberCoroutineScope()
-        val downloadManager: SongDownloadManager = koinInject()
-        val database: MusicDatabase = koinInject()
-        val downloadedIds by remember(database) {
-            database.dao().cachedAudioIdsByKind(KIND_DOWNLOAD).distinctUntilChanged().map { it.toSet() }
-        }.collectAsStateWithLifecycle(initialValue = emptySet())
-        val currentSong by connection.currentSong.collectAsStateWithLifecycle()
+        GlassAccentTheme {
+            val connection = playbackViewModel.playerConnection
+            val scope = rememberCoroutineScope()
+            val downloadManager: SongDownloadManager = koinInject()
+            val database: MusicDatabase = koinInject()
+            val downloadedIds by remember(database) {
+                database.dao().cachedAudioIdsByKind(KIND_DOWNLOAD).distinctUntilChanged().map { it.toSet() }
+            }.collectAsStateWithLifecycle(initialValue = emptySet())
+            val currentSong by connection.currentSong.collectAsStateWithLifecycle()
 
-        LaunchedEffect(connection) { connection.refreshPersistedPreview() }
+            LaunchedEffect(connection) { connection.refreshPersistedPreview() }
 
-        var tab by rememberSaveable { mutableStateOf(GlassTab.HOME) }
-        var libraryTab by rememberSaveable { mutableStateOf(GlassLibraryTab.COLLECTION) }
-        var page by rememberSaveable { mutableStateOf<GlassPage?>(null) }
-        var playerOpen by rememberSaveable { mutableStateOf(false) }
-        var pendingSearch by remember { mutableStateOf<String?>(null) }
-        var menuSong by remember { mutableStateOf<SongItem?>(null) }
+            var tab by rememberSaveable { mutableStateOf(GlassTab.HOME) }
+            var libraryTab by rememberSaveable { mutableStateOf(GlassLibraryTab.COLLECTION) }
+            var page by rememberSaveable { mutableStateOf<GlassPage?>(null) }
+            var playerOpen by rememberSaveable { mutableStateOf(false) }
+            var pendingSearch by remember { mutableStateOf<String?>(null) }
+            var menuSong by remember { mutableStateOf<SongItem?>(null) }
 
-        val actions =
-            remember(connection) {
-                GlassActions(
-                    playSongs = { songs, index ->
-                        // One song plays with its radio after it; a list plays as that list.
-                        if (songs.size == 1) connection.playSong(songs[index], "") else connection.playQueue(songs, index)
-                    },
-                    openItem = { item ->
-                        openItem(item, connection) { query ->
-                            pendingSearch = query
-                            tab = GlassTab.SEARCH
-                        }
-                    },
-                    showSongMenu = { menuSong = it },
-                )
-            }
-
-        // Links, widgets and shortcuts that open the app.
-        val fallbackArtist = stringResource(Res.string.youtube_music)
-        LaunchedEffect(incomingIntent) {
-            val intent = incomingIntent ?: return@LaunchedEffect
-            when (val destination = intent.toIncomingDestination()) {
-                IncomingDestination.Home -> tab = GlassTab.HOME
-                IncomingDestination.Library -> {
-                    libraryTab = GlassLibraryTab.COLLECTION
-                    tab = GlassTab.LIBRARY
+            val actions =
+                remember(connection) {
+                    GlassActions(
+                        playSongs = { songs, index ->
+                            // One song plays with its radio after it; a list plays as that list.
+                            if (songs.size == 1) connection.playSong(songs[index], "") else connection.playQueue(songs, index)
+                        },
+                        openItem = { item ->
+                            openItem(item, connection) { query ->
+                                pendingSearch = query
+                                tab = GlassTab.SEARCH
+                            }
+                        },
+                        showSongMenu = { menuSong = it },
+                    )
                 }
-                IncomingDestination.Downloads -> {
-                    libraryTab = GlassLibraryTab.DOWNLOADS
-                    tab = GlassTab.LIBRARY
-                }
-                IncomingDestination.Settings -> tab = GlassTab.SETTINGS
-                IncomingDestination.Login -> page = GlassPage.LOGIN
-                IncomingDestination.Player -> playerOpen = true
-                is IncomingDestination.Search -> {
-                    pendingSearch = destination.query
-                    tab = GlassTab.SEARCH
-                }
-                is IncomingDestination.PlaySearch -> {
-                    val songs =
-                        withContext(Dispatchers.IO) {
-                            runCatching {
-                                GlobalYouTubeRepository.instance
-                                    .searchFiltered(destination.query, SearchFilter.SONG)
-                                    .items
-                                    .filterIsInstance<SongItem>()
-                            }.getOrDefault(emptyList())
-                        }
-                    if (songs.isNotEmpty()) {
-                        connection.playQueue(songs, finite = true)
-                    } else {
+
+            // Links, widgets and shortcuts that open the app.
+            val fallbackArtist = stringResource(Res.string.youtube_music)
+            LaunchedEffect(incomingIntent) {
+                val intent = incomingIntent ?: return@LaunchedEffect
+                when (val destination = intent.toIncomingDestination()) {
+                    IncomingDestination.Home -> tab = GlassTab.HOME
+                    IncomingDestination.Library -> {
+                        libraryTab = GlassLibraryTab.COLLECTION
+                        tab = GlassTab.LIBRARY
+                    }
+                    IncomingDestination.Downloads -> {
+                        libraryTab = GlassLibraryTab.DOWNLOADS
+                        tab = GlassTab.LIBRARY
+                    }
+                    IncomingDestination.Settings -> tab = GlassTab.SETTINGS
+                    IncomingDestination.Login -> page = GlassPage.LOGIN
+                    IncomingDestination.Player -> playerOpen = true
+                    is IncomingDestination.Search -> {
                         pendingSearch = destination.query
                         tab = GlassTab.SEARCH
                     }
-                }
-                is IncomingDestination.PlayVideo -> {
-                    val song =
-                        incomingPlaybackSong?.await() ?: resolveIncomingPlaybackSong(
-                            videoId = destination.videoId,
-                            fallbackArtist = fallbackArtist,
-                            loadMetadata = GlobalYouTubeRepository.instance::getSongMetadata,
-                            loadPlayerInformation = GlobalYouTubeRepository.instance::getSongPlayerInformation,
-                        )
-                    connection.playSong(song, "", startPositionMs = destination.startPositionMs)
-                }
-                is IncomingDestination.Album -> connection.playAlbum(destination.id, "")
-                is IncomingDestination.Playlist -> connection.playPlaylist(destination.id, "")
-                else -> Unit
-            }
-            onIncomingIntentConsumed(intent)
-        }
-
-        BackHandler(enabled = playerOpen || page != null || tab != GlassTab.HOME) {
-            when {
-                playerOpen -> playerOpen = false
-                page != null -> page = null
-                else -> tab = GlassTab.HOME
-            }
-        }
-
-        CompositionLocalProvider(
-            LocalPlayerConnection provides connection,
-            LocalGlassActions provides actions,
-            LocalGlassDownloadedIds provides downloadedIds,
-            LocalGlassCurrentSongId provides currentSong?.id,
-        ) {
-            val density = LocalDensity.current
-            var barsHeight by remember { mutableStateOf(0.dp) }
-            val contentPadding = PaddingValues(bottom = barsHeight + 12.dp)
-
-            Box(Modifier.fillMaxSize()) {
-                // L0 and the screens: everything here is what the glass bars blur and refract.
-                Box(Modifier.fillMaxSize().glassSource()) {
-                    GlassBackdrop(currentSong?.thumbnail)
-                    when (page) {
-                        GlassPage.LOGIN -> {
-                            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
-                                LoginScreen(
-                                    onNavigateBack = { page = null },
-                                    onNavigateToTokenLogin = { page = GlassPage.TOKEN_LOGIN },
-                                )
+                    is IncomingDestination.PlaySearch -> {
+                        val songs =
+                            withContext(Dispatchers.IO) {
+                                runCatching {
+                                    GlobalYouTubeRepository.instance
+                                        .searchFiltered(destination.query, SearchFilter.SONG)
+                                        .items
+                                        .filterIsInstance<SongItem>()
+                                }.getOrDefault(emptyList())
                             }
+                        if (songs.isNotEmpty()) {
+                            connection.playQueue(songs, finite = true)
+                        } else {
+                            pendingSearch = destination.query
+                            tab = GlassTab.SEARCH
                         }
+                    }
+                    is IncomingDestination.PlayVideo -> {
+                        val song =
+                            incomingPlaybackSong?.await() ?: resolveIncomingPlaybackSong(
+                                videoId = destination.videoId,
+                                fallbackArtist = fallbackArtist,
+                                loadMetadata = GlobalYouTubeRepository.instance::getSongMetadata,
+                                loadPlayerInformation = GlobalYouTubeRepository.instance::getSongPlayerInformation,
+                            )
+                        connection.playSong(song, "", startPositionMs = destination.startPositionMs)
+                    }
+                    is IncomingDestination.Album -> connection.playAlbum(destination.id, "")
+                    is IncomingDestination.Playlist -> connection.playPlaylist(destination.id, "")
+                    else -> Unit
+                }
+                onIncomingIntentConsumed(intent)
+            }
 
-                        GlassPage.TOKEN_LOGIN -> {
-                            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
-                                TokenLoginScreen(onNavigateBack = { page = GlassPage.LOGIN })
+            BackHandler(enabled = playerOpen || page != null || tab != GlassTab.HOME) {
+                when {
+                    playerOpen -> playerOpen = false
+                    page != null -> page = null
+                    else -> tab = GlassTab.HOME
+                }
+            }
+
+            CompositionLocalProvider(
+                LocalPlayerConnection provides connection,
+                LocalGlassActions provides actions,
+                LocalGlassDownloadedIds provides downloadedIds,
+                LocalGlassCurrentSongId provides currentSong?.id,
+            ) {
+                val density = LocalDensity.current
+                var barsHeight by remember { mutableStateOf(0.dp) }
+                val contentPadding = PaddingValues(bottom = barsHeight + 12.dp)
+
+                Box(Modifier.fillMaxSize()) {
+                    // L0 and the screens: everything here is what the glass bars blur and refract.
+                    Box(Modifier.fillMaxSize().glassSource()) {
+                        GlassBackdrop(currentSong?.thumbnail)
+                        when (page) {
+                            GlassPage.LOGIN -> {
+                                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+                                    LoginScreen(
+                                        onNavigateBack = { page = null },
+                                        onNavigateToTokenLogin = { page = GlassPage.TOKEN_LOGIN },
+                                    )
+                                }
                             }
-                        }
 
-                        null -> {
-                            when (tab) {
-                                GlassTab.HOME -> {
-                                    Box(Modifier.statusBarsPadding()) { GlassHomeScreen(contentPadding) }
+                            GlassPage.TOKEN_LOGIN -> {
+                                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+                                    TokenLoginScreen(onNavigateBack = { page = GlassPage.LOGIN })
                                 }
+                            }
 
-                                GlassTab.SEARCH -> {
-                                    GlassSearchScreen(contentPadding, pendingSearch) { pendingSearch = null }
-                                }
+                            null -> {
+                                when (tab) {
+                                    GlassTab.HOME -> {
+                                        Box(Modifier.statusBarsPadding()) { GlassHomeScreen(contentPadding) }
+                                    }
 
-                                GlassTab.LIBRARY -> {
-                                    GlassLibraryScreen(contentPadding, libraryTab)
-                                }
+                                    GlassTab.SEARCH -> {
+                                        GlassSearchScreen(contentPadding, pendingSearch) { pendingSearch = null }
+                                    }
 
-                                GlassTab.SETTINGS -> {
-                                    GlassSettingsScreen(contentPadding, onOpenLogin = { page = GlassPage.LOGIN })
+                                    GlassTab.LIBRARY -> {
+                                        GlassLibraryScreen(contentPadding, libraryTab)
+                                    }
+
+                                    GlassTab.SETTINGS -> {
+                                        GlassSettingsScreen(contentPadding, onOpenLogin = { page = GlassPage.LOGIN })
+                                    }
                                 }
                             }
                         }
                     }
-                }
 
-                // L2: the mini player and the navigation pill, melting together when close.
-                if (page == null) {
-                    Column(
-                        Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .onSizeChanged { barsHeight = with(density) { it.height.toDp() } }
-                            .navigationBarsPadding()
-                            .padding(horizontal = 14.dp, vertical = 10.dp)
-                            .glassGroup(),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    // L2: the mini player and the navigation pill, melting together when close.
+                    if (page == null) {
+                        Column(
+                            Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .onSizeChanged { barsHeight = with(density) { it.height.toDp() } }
+                                .navigationBarsPadding()
+                                .padding(horizontal = 14.dp, vertical = 10.dp)
+                                .glassGroup(),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            currentSong?.let { song ->
+                                GlassMiniPlayer(connection, song, onOpen = { playerOpen = true })
+                            }
+                            GlassNavigationBar(selected = tab, onSelect = { tab = it })
+                        }
+                    }
+
+                    // L3: the full player slides over everything.
+                    AnimatedVisibility(
+                        visible = playerOpen && currentSong != null,
+                        enter = slideInVertically(spring(dampingRatio = 0.9f, stiffness = 500f)) { it },
+                        exit = slideOutVertically(spring(dampingRatio = 1f, stiffness = 600f)) { it },
                     ) {
-                        currentSong?.let { song ->
-                            GlassMiniPlayer(connection, song, onOpen = { playerOpen = true })
-                        }
-                        GlassNavigationBar(selected = tab, onSelect = { tab = it })
+                        GlassFullPlayer(connection, onClose = { playerOpen = false })
                     }
                 }
 
-                // L3: the full player slides over everything.
-                AnimatedVisibility(
-                    visible = playerOpen && currentSong != null,
-                    enter = slideInVertically(spring(dampingRatio = 0.9f, stiffness = 500f)) { it },
-                    exit = slideOutVertically(spring(dampingRatio = 1f, stiffness = 600f)) { it },
-                ) {
-                    GlassFullPlayer(connection, onClose = { playerOpen = false })
+                menuSong?.let { song ->
+                    val downloaded = song.id in downloadedIds
+                    GlassSongMenu(
+                        song = song,
+                        isDownloaded = downloaded,
+                        onDismiss = { menuSong = null },
+                        onPlayNext = { connection.playNext(song) },
+                        onAddToQueue = { connection.addToQueue(song, playNext = false) },
+                        onToggleDownload = {
+                            scope.launch {
+                                if (downloaded) downloadManager.removeDownload(song) else downloadManager.download(song)
+                            }
+                        },
+                    )
                 }
-            }
-
-            menuSong?.let { song ->
-                val downloaded = song.id in downloadedIds
-                GlassSongMenu(
-                    song = song,
-                    isDownloaded = downloaded,
-                    onDismiss = { menuSong = null },
-                    onPlayNext = { connection.playNext(song) },
-                    onAddToQueue = { connection.addToQueue(song, playNext = false) },
-                    onToggleDownload = {
-                        scope.launch {
-                            if (downloaded) downloadManager.removeDownload(song) else downloadManager.download(song)
-                        }
-                    },
-                )
             }
         }
     }
+}
+
+/** Spotify-style green on everything that marks "active": buttons, selected tabs, the playing song. */
+private val GlassAccent = Color(0xFF1DB954)
+
+@Composable
+private fun GlassAccentTheme(content: @Composable () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    MaterialTheme(
+        colorScheme =
+            scheme.copy(
+                primary = GlassAccent,
+                onPrimary = Color.Black,
+                secondaryContainer = GlassAccent,
+                onSecondaryContainer = Color.Black,
+            ),
+        typography = MaterialTheme.typography,
+        shapes = MaterialTheme.shapes,
+        content = content,
+    )
 }
 
 private fun openItem(

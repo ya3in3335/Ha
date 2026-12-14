@@ -48,7 +48,7 @@ python3 glass-music/scripts/glass_debrand.py
 | `androidApp/build.gradle.kts` | `applicationId` → `com.glassmusic.player` | 1 |
 | `shared/src/commonMain/composeResources/values/strings.xml` | `app_name` / `app_name_debug` | 1 |
 | `gradle/libs.versions.toml` · `shared/build.gradle.kts` | اعتمادية `haze` و `haze-glass` 2.2.0 | 2 |
-| `settings/Settings.kt` · `constants/PreferenceKeys.kt` | تفضيل `glassIntensity` فقط (الألوان على افتراضيات الأصل) | 2 |
+| `settings/Settings.kt` · `constants/PreferenceKeys.kt` | تفضيل `glassIntensity`؛ افتراضيات اللون: أخضر `#1DB954`، لوحة VIBRANT، Material You معطّل (والأخضر نفسه مفروض على الأزرار في `GlassApp`) | 3 |
 | `androidApp/.../MainActivity.kt` | استدعاء `GlassApp` بدل `MetrolistApp` (سطر واحد تقريبًا) | 3 |
 | `composeResources/values{,-ar,-fr}/strings.xml` | مفاتيح `glass_*` في آخر الملف | 2 |
 | `composeResources/values*/strings.xml` (كل اللغات) | إزالة اسم «YouTube Music» من النصوص — يولّدها `scripts/glass_debrand.py` | 2 |
