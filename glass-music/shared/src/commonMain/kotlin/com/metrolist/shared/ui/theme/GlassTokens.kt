@@ -1,6 +1,9 @@
 package com.metrolist.shared.ui.theme
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -53,7 +56,7 @@ object GlassTokens {
     const val GRAIN_TILE_PX = 96
 
     /** Chroma lift applied to the blurred backdrop, so the glass shines instead of looking washed out. */
-    const val SATURATION = 1.4f
+    const val SATURATION = 1.7f
 
     /** Soft ambient shadow instead of a sharp Material elevation shadow. */
     const val AMBIENT_SHADOW_ALPHA = 0.08f
@@ -65,6 +68,16 @@ object GlassTokens {
     val RefractionEdgeWidth: Dp = 18.dp
     const val REFRACTION_STRENGTH = 0.8f
     const val CHROMATIC_ABERRATION = 0.05f
+
+    /** Saturated blue that runs diagonally across every glass surface and fades towards its bottom. */
+    val AccentStart = Color(0xFF1F5BFF)
+    val AccentEnd = Color(0xFF1FC8FF)
+    const val ACCENT_TINT_TOP_ALPHA = 0.42f
+    const val ACCENT_TINT_BOTTOM_ALPHA = 0.08f
+
+    /** Solid accent gradient for selected tabs and active buttons. */
+    val AccentBrush: Brush =
+        Brush.linearGradient(listOf(AccentStart, AccentEnd), start = Offset.Zero, end = Offset.Infinite)
 
     /** Gap below which neighbouring glass shapes (navigation pill and search button) melt together. */
     val MergeDistance: Dp = 14.dp

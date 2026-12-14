@@ -182,6 +182,15 @@ private fun Modifier.grainAndRim(
         val outline = shape.createOutline(size, layoutDirection, this)
         val path = outline.toPath()
         clipPath(path) {
+            drawRect(
+                brush =
+                    Brush.linearGradient(
+                        0f to GlassTokens.AccentStart.copy(alpha = GlassTokens.ACCENT_TINT_TOP_ALPHA),
+                        1f to GlassTokens.AccentEnd.copy(alpha = GlassTokens.ACCENT_TINT_BOTTOM_ALPHA),
+                        start = Offset.Zero,
+                        end = Offset(size.width * 0.35f, size.height),
+                    ),
+            )
             drawRect(brush = grainBrush, alpha = GlassTokens.GRAIN_ALPHA)
         }
         drawContent()

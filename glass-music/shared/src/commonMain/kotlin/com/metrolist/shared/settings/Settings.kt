@@ -396,13 +396,14 @@ class Settings(
     var knownUploadIdsJson by preference(KnownUploadIdsJsonKey, "")
     var hasNewUploads by preference(HasNewUploadsKey, false)
 
-    var materialYouEnabled by preference(true)
+    // Glass fork: a fixed saturated blue instead of the wallpaper palette.
+    var materialYouEnabled by preference(false)
     var uiEnhancements by preference(true)
     var dynamicTheme by preference(true)
     var themeMode by preference(ThemeMode.AUTO)
     var autoPureBlack by preference(AutoPureBlackKey, false)
-    var selectedThemeColor by preference(0L)
-    var themePaletteStyle by preference(ThemePaletteStyle.DYNAMIC)
+    var selectedThemeColor by preference(0xFF1E6BFFL)
+    var themePaletteStyle by preference(ThemePaletteStyle.VIBRANT)
     var matugenTheme by preference(MatugenThemeKey, false)
 
     var appFont by preference(FontOption.SYSTEM)

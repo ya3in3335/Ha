@@ -4,6 +4,7 @@ package com.metrolist.shared.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
@@ -52,6 +53,7 @@ import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.glass.glass
 import com.metrolist.shared.ui.glass.glassGroup
 import com.metrolist.shared.ui.theme.GlassLevel
+import com.metrolist.shared.ui.theme.GlassTokens
 
 val LocalFloatingNavBar = compositionLocalOf { false }
 
@@ -144,22 +146,22 @@ private fun <T> FloatingNavigationBar(
 
         if (separateItem != null) {
             val selected = separateItem.key == selectedKey
-            val container by animateColorAsState(
-                if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-                label = "floatingSearchContainer",
-            )
+            val searchAccentAlpha by animateFloatAsState(if (selected) 1f else 0f, label = "floatingSearchContainer")
             val content by animateColorAsState(
-                if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+                if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
                 label = "floatingSearchContent",
             )
             Surface(
                 onClick = { onSelect(separateItem.key) },
                 modifier = Modifier.size(FloatingBarHeight).glass(GlassLevel.L2, CircleShape).then(itemModifier(separateItem.key)),
                 shape = CircleShape,
-                color = container,
+                color = Color.Transparent,
                 contentColor = content,
             ) {
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.fillMaxSize().background(GlassTokens.AccentBrush, CircleShape, alpha = searchAccentAlpha),
+                ) {
                     Icon(
                         imageVector = if (selected) separateItem.selectedIcon else separateItem.icon,
                         contentDescription = separateItem.label,
@@ -177,12 +179,9 @@ private fun <T> FloatingNavigationItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val indicator by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0f),
-        label = "floatingItemIndicator",
-    )
+    val indicatorAlpha by animateFloatAsState(if (selected) 1f else 0f, label = "floatingItemIndicator")
     val contentColor by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+        if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
         label = "floatingItemContent",
     )
     Row(
@@ -190,7 +189,7 @@ private fun <T> FloatingNavigationItem(
             modifier
                 .height(FloatingItemHeight)
                 .clip(CircleShape)
-                .background(indicator)
+                .background(GlassTokens.AccentBrush, alpha = indicatorAlpha)
                 .focusOutline(CircleShape)
                 .selectable(
                     selected = selected,

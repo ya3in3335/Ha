@@ -44,6 +44,13 @@ git subtree pull --prefix=glass-music https://github.com/MetrolistGroup/Metrolis
 | --- | --- | --- |
 | `androidApp/build.gradle.kts` | `applicationId` → `com.glassmusic.player` | 1 |
 | `shared/src/commonMain/composeResources/values/strings.xml` | `app_name` / `app_name_debug` | 1 |
+| `gradle/libs.versions.toml` · `shared/build.gradle.kts` | اعتمادية `haze` و `haze-glass` 2.2.0 | 2 |
+| `settings/Settings.kt` · `constants/PreferenceKeys.kt` | `glassIntensity`؛ افتراضيات: تنقل عائم، أزرق مشبع `#1E6BFF`، لوحة VIBRANT، Material You معطّل | 2 |
+| `ui/navigation/AdaptiveNavigationScaffold.kt` | `.glassSource()` على محتوى الشاشة | 2 |
+| `ui/navigation/FloatingNavigationBar.kt` | الحبّة ودائرة البحث زجاج L2، المؤشر النشط بتدرّج أزرق | 2 |
+| `ui/components/PlayerSheetContainer.kt` · `BottomSheet.kt` | المشغّل المصغّر زجاج L2 بلا خلفية معتمة تحته | 2 |
+| `ui/settings/AppearanceSettingsRegistration.kt` | سطر واحد: خيار «شدة الزجاج» | 2 |
+| `composeResources/values{,-ar,-fr}/strings.xml` | مفاتيح `glass_*` في آخر الملف | 2 |
 
 ## البناء
 
