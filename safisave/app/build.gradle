@@ -1,0 +1,126 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.safisave.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.safisave.app'
+        minSdk 24
+        targetSdk 35
+        versionCode((project.findProperty('safisave.versionCode') ?: '1') as int)
+        versionName project.findProperty('safisave.versionName') ?: '1.0.0'
+
+        // The engine ships native binaries (Python, ffmpeg, aria2c) for every ABI below.
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64', 'x86'
+        }
+
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments += ['room.schemaLocation': "$projectDir/schemas".toString()]
+            }
+        }
+    }
+
+    // One APK per ABI (~70-90 MB each) instead of one ~300 MB APK, plus a universal APK.
+    splits {
+        abi {
+            enable true
+            reset()
+            include 'arm64-v8a', 'armeabi-v7a', 'x86_64', 'x86'
+            universalApk true
+        }
+    }
+
+    signingConfigs {
+        // Repository-local debug key so every CI build can be installed over the previous one.
+        safisave {
+            storeFile file('safisave-debug.jks')
+            storePassword 'safisave'
+            keyAlias 'safisave'
+            keyPassword 'safisave'
+        }
+    }
+
+    buildTypes {
+        debug {
+            if (file('safisave-debug.jks').exists()) signingConfig signingConfigs.safisave
+        }
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (file('safisave-debug.jks').exists()) signingConfig signingConfigs.safisave
+        }
+    }
+
+    packagingOptions {
+        jniLibs {
+            // Binaries must be extracted to nativeLibraryDir so they can be executed.
+            useLegacyPackaging true
+        }
+        resources {
+            excludes += ['META-INF/DEPENDENCIES', 'META-INF/LICENSE*', 'META-INF/NOTICE*']
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+// Distinct versionCode per ABI split so the right APK wins on each device.
+def abiCodes = ['armeabi-v7a': 1, 'arm64-v8a': 2, 'x86': 3, 'x86_64': 4]
+android.applicationVariants.configureEach { variant ->
+    variant.outputs.each { output ->
+        def abi = output.getFilter(com.android.build.OutputFile.ABI)
+        if (abi != null) {
+            output.versionCodeOverride = variant.versionCode * 10 + abiCodes.get(abi)
+        }
+        output.outputFileName = "SafiSave-${variant.versionName}-${abi ?: 'universal'}.apk"
+    }
+}
+
+dependencies {
+    // Engine: Python + yt-dlp + ffmpeg + aria2c, all bundled inside the APK.
+    implementation 'io.github.junkfood02.youtubedl-android:library:0.18.1'
+    implementation 'io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1'
+    implementation 'io.github.junkfood02.youtubedl-android:aria2c:0.18.1'
+
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.core:core:1.15.0'
+    implementation 'androidx.activity:activity:1.9.3'
+    implementation 'androidx.fragment:fragment:1.8.5'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.0'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.dynamicanimation:dynamicanimation:1.0.0'
+    implementation 'androidx.preference:preference:1.2.1'
+    implementation 'androidx.documentfile:documentfile:1.0.1'
+    implementation 'androidx.lifecycle:lifecycle-livedata:2.8.7'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel:2.8.7'
+
+    implementation 'androidx.room:room-runtime:2.6.1'
+    annotationProcessor 'androidx.room:room-compiler:2.6.1'
+
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}

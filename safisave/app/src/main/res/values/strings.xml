@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">SafiSave</string>
+    <string name="tagline">Any link. Original quality.</string>
+    <string name="engine_preparing">Preparing engine…</string>
+    <string name="engine_preparing_desc">Unpacking Python, yt-dlp and ffmpeg. This only happens once.</string>
+    <string name="engine_failed">The download engine could not start: %1$s</string>
+    <string name="hint_url">Paste a video link</string>
+    <string name="action_fetch">Analyse</string>
+    <string name="action_paste">Paste</string>
+    <string name="clipboard_found">Link found in clipboard</string>
+    <string name="action_use">Use</string>
+    <string name="action_batch">Batch</string>
+    <string name="batch_title">Batch download</string>
+    <string name="batch_hint">One link per line</string>
+    <string name="batch_none">No valid links found</string>
+    <string name="batch_preset">Quality for all links</string>
+    <string name="fetching">Reading link…</string>
+    <string name="choose_quality">Choose quality</string>
+    <string name="quick_download">Download best</string>
+    <string name="invalid_url">That doesn\'t look like a link</string>
+    <string name="preset_original">Original / Maximum</string>
+    <string name="preset_original_desc">Best video + best audio, merged without re-encoding (MKV)</string>
+    <string name="preset_mp4">Best MP4 (compatible)</string>
+    <string name="preset_mp4_desc">H.264 + AAC, plays everywhere</string>
+    <string name="preset_1080">1080p</string>
+    <string name="preset_720">720p</string>
+    <string name="preset_480">480p</string>
+    <string name="preset_capped_desc">Best streams up to this height, no re-encoding</string>
+    <string name="preset_audio_original">Audio — original</string>
+    <string name="preset_audio_original_desc">Original AAC/Opus stream, no conversion</string>
+    <string name="preset_audio_mp3">Audio — MP3 320</string>
+    <string name="preset_audio_mp3_desc">Converted to high quality MP3</string>
+    <string name="section_presets">Presets</string>
+    <string name="section_video_streams">Video streams</string>
+    <string name="section_audio_streams">Audio streams</string>
+    <string name="section_subtitles">Subtitles</string>
+    <string name="section_container">Container</string>
+    <string name="best_badge">BEST</string>
+    <string name="video_only_merged">+ best audio</string>
+    <string name="size_unknown">size unknown</string>
+    <string name="auto_caption">auto</string>
+    <string name="container_mkv">MKV · original</string>
+    <string name="container_mp4">MP4 · compatible</string>
+    <string name="action_download">Download</string>
+    <string name="download_queued">Added to queue</string>
+    <string name="playlist_label">Playlist</string>
+    <string name="playlist_select_all">Select all</string>
+    <string name="playlist_download_selected">Download (%1$d)</string>
+    <string name="playlist_none_selected">Select at least one video</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_queue">Queue</string>
+    <string name="tab_history">History</string>
+    <string name="tab_settings">Settings</string>
+    <string name="queue_title">Downloads</string>
+    <string name="queue_empty">Nothing downloading</string>
+    <string name="queue_empty_desc">Share a link to SafiSave from any app, or paste one on the Home tab.</string>
+    <string name="queue_clear_failed">Clear failed</string>
+    <string name="history_title">History</string>
+    <string name="history_empty">No downloads yet</string>
+    <string name="history_empty_desc">Finished downloads appear here.</string>
+    <string name="status_queued">Queued</string>
+    <string name="status_paused">Paused</string>
+    <string name="status_failed">Failed</string>
+    <string name="status_canceled">Canceled</string>
+    <string name="status_completed">Completed</string>
+    <string name="phase_starting">Starting…</string>
+    <string name="phase_video">Video stream</string>
+    <string name="phase_audio">Audio stream</string>
+    <string name="phase_download">Downloading</string>
+    <string name="phase_merging">Merging (stream copy)</string>
+    <string name="phase_post">Embedding metadata</string>
+    <string name="phase_saving">Saving</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_play">Play</string>
+    <string name="action_share">Share</string>
+    <string name="action_delete_file">Delete file</string>
+    <string name="action_remove_history">Remove from history</string>
+    <string name="action_ok">OK</string>
+    <string name="action_close">Close</string>
+    <string name="action_details">Details</string>
+    <string name="error_details_title">Error details</string>
+    <string name="delete_confirm_title">Delete file?</string>
+    <string name="delete_confirm_msg">“%1$s” will be removed from your device.</string>
+    <string name="deleted">Deleted</string>
+    <string name="no_player">No app can open this file</string>
+    <string name="channel_progress">Downloads in progress</string>
+    <string name="channel_done">Finished downloads</string>
+    <string name="notif_done">Download complete</string>
+    <string name="notif_failed">Download failed</string>
+    <string name="err_geo">This video is not available in your country (geo-blocked).</string>
+    <string name="err_private">This video is private.</string>
+    <string name="err_login">This content requires you to be logged in. Import your cookies in Settings and try again.</string>
+    <string name="err_unsupported">This site or link is not supported.</string>
+    <string name="err_storage">Not enough storage space on the device.</string>
+    <string name="err_network">Network connection lost. It will retry when you are back online.</string>
+    <string name="err_unavailable">This video is unavailable or has been removed.</string>
+    <string name="err_generic">Download failed.</string>
+    <string name="err_no_output">yt-dlp finished but produced no file.</string>
+    <string name="disclaimer_title">Before you start</string>
+    <string name="disclaimer_msg">Download only content you own, content you have permission to download, or content under a licence that allows it. Respect copyright and the terms of the sites you use.</string>
+    <string name="disclaimer_accept">I understand</string>
+    <string name="storage_permission_needed">Storage permission is needed to save files on this Android version.</string>
+    <string name="pref_cat_appearance">Appearance</string>
+    <string name="pref_theme">Theme</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_system">Follow system</string>
+    <string name="pref_dynamic_color">Dynamic colour</string>
+    <string name="pref_dynamic_color_sum">Use colours from your wallpaper (Android 12+). Applies after restart.</string>
+    <string name="pref_cat_downloads">Downloads</string>
+    <string name="pref_default_preset">Default quality</string>
+    <string name="pref_concurrent">Simultaneous downloads</string>
+    <string name="pref_aria2c">Turbo (aria2c)</string>
+    <string name="pref_aria2c_sum">16 connections per file. Faster on most sites.</string>
+    <string name="pref_sponsorblock">SponsorBlock</string>
+    <string name="pref_sponsorblock_sum">Remove sponsor segments and self-promotion (YouTube).</string>
+    <string name="pref_sub_langs">Default subtitle languages</string>
+    <string name="pref_sub_langs_sum">e.g. en,ar,fr — empty for none</string>
+    <string name="pref_folder">Save location</string>
+    <string name="folder_default">Movies/SafiSave and Music/SafiSave</string>
+    <string name="pref_folder_reset">Use default location</string>
+    <string name="pref_clipboard">Detect copied links</string>
+    <string name="pref_cat_cookies">Accounts &amp; cookies</string>
+    <string name="pref_cookies_import">Import cookies.txt</string>
+    <string name="cookies_summary_none">Needed for private, age-restricted or Instagram content.</string>
+    <string name="cookies_summary_set">Imported · %1$s</string>
+    <string name="pref_use_cookies">Use cookies</string>
+    <string name="pref_cookies_clear">Remove cookies</string>
+    <string name="cookies_imported">Cookies imported</string>
+    <string name="cookies_removed">Cookies removed</string>
+    <string name="cookies_invalid">That file doesn\'t look like a Netscape cookies.txt</string>
+    <string name="pref_cat_engine">Engine</string>
+    <string name="pref_engine_version">yt-dlp version</string>
+    <string name="pref_update">Update yt-dlp now</string>
+    <string name="pref_update_sum">Sites change often: update when downloads start failing.</string>
+    <string name="update_running">Updating yt-dlp…</string>
+    <string name="update_done">yt-dlp updated to %1$s</string>
+    <string name="update_latest">yt-dlp is already up to date</string>
+    <string name="update_failed">Update failed: %1$s</string>
+    <string name="pref_auto_update">Check for updates weekly</string>
+    <string name="pref_selftest">Engine self-test</string>
+    <string name="pref_selftest_sum">Downloads a Creative Commons 4K sample (Big Buck Bunny) at original quality to verify download + merge.</string>
+    <string name="selftest_title">Engine self-test · Big Buck Bunny</string>
+    <string name="selftest_queued">Self-test queued — watch the Queue tab</string>
+    <string name="pref_cat_advanced">Advanced</string>
+    <string name="pref_commands">Custom commands</string>
+    <string name="pref_commands_sum">Run raw yt-dlp flags and save templates.</string>
+    <string name="pref_cat_about">About</string>
+    <string name="pref_license">Licence</string>
+    <string name="pref_license_sum">GPL-3.0 · powered by yt-dlp, youtubedl-android and ffmpeg</string>
+    <string name="pref_legal">Legal notice</string>
+    <string name="pref_version">App version</string>
+    <string name="commands_title">Custom commands</string>
+    <string name="commands_url_hint">Link</string>
+    <string name="commands_args_hint">yt-dlp flags</string>
+    <string name="commands_args_helper">e.g. -f "bv*+ba" --merge-output-format mkv</string>
+    <string name="commands_run">Run</string>
+    <string name="commands_save">Save as template</string>
+    <string name="commands_templates">Templates</string>
+    <string name="commands_empty">No templates yet</string>
+    <string name="template_name_hint">Template name</string>
+    <string name="template_saved">Template saved</string>
+    <string name="template_delete">Delete this template?</string>
+    <string name="commands_queued">Command queued</string>
+    <string name="custom_label">Custom command</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_save">Save</string>
+    <string name="speed_label">Speed</string>
+    <string name="eta_label">Remaining</string>
+    <string name="size_label">Size</string>
+    <plurals name="batch_queued">
+        <item quantity="one">%d link queued</item>
+        <item quantity="other">%d links queued</item>
+    </plurals>
+    <plurals name="playlist_items">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
+    <plurals name="notif_summary">
+        <item quantity="one">%1$d downloading · %2$d waiting</item>
+        <item quantity="other">%1$d downloading · %2$d waiting</item>
+    </plurals>
+    <string-array name="theme_values" translatable="false">
+        <item>dark</item>
+        <item>light</item>
+        <item>system</item>
+    </string-array>
+    <string-array name="preset_values" translatable="false">
+        <item>original</item>
+        <item>mp4</item>
+        <item>1080</item>
+        <item>720</item>
+        <item>480</item>
+        <item>audio_original</item>
+        <item>audio_mp3</item>
+    </string-array>
+    <string-array name="theme_entries">
+        <item>@string/theme_dark</item>
+        <item>@string/theme_light</item>
+        <item>@string/theme_system</item>
+    </string-array>
+    <string-array name="preset_entries">
+        <item>@string/preset_original</item>
+        <item>@string/preset_mp4</item>
+        <item>@string/preset_1080</item>
+        <item>@string/preset_720</item>
+        <item>@string/preset_480</item>
+        <item>@string/preset_audio_original</item>
+        <item>@string/preset_audio_mp3</item>
+    </string-array>
+</resources>

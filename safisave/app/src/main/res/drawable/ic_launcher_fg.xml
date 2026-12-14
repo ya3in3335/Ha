@@ -1,0 +1,7 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Download arrow over a tray, with a small sparkle ("original quality"). -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M49,30 h10 a2,2 0 0 1 2,2 v22 h9 a1.5,1.5 0 0 1 1.1,2.5 L55.1,73 a1.5,1.5 0 0 1 -2.2,0 L36.9,56.5 A1.5,1.5 0 0 1 38,54 h9 V32 a2,2 0 0 1 2,-2 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M35,79 h38 a3,3 0 0 1 0,6 h-38 a3,3 0 0 1 0,-6 Z" />
+    <path android:fillColor="#CCFFFFFF" android:pathData="M74,30 l1.6,4.4 4.4,1.6 -4.4,1.6 -1.6,4.4 -1.6,-4.4 -4.4,-1.6 4.4,-1.6 Z" />
+</vector>

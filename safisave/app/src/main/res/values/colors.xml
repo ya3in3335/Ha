@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#8C7CFF</color>
+    <color name="brand_cyan">#4DE1FF</color>
+    <color name="brand_pink">#FF6FB5</color>
+    <color name="success">#3DDC97</color>
+    <color name="error">#FF5370</color>
+    <color name="ink">#07070D</color>
+
+    <!-- Light scheme (used when dynamic colour is off or unavailable). -->
+    <color name="l_primary">#5B4BDB</color>
+    <color name="l_onPrimary">#FFFFFF</color>
+    <color name="l_primaryContainer">#E4DFFF</color>
+    <color name="l_onPrimaryContainer">#170065</color>
+    <color name="l_secondary">#B0307A</color>
+    <color name="l_secondaryContainer">#FFD8E9</color>
+    <color name="l_onSecondaryContainer">#3D0026</color>
+    <color name="l_tertiary">#00677D</color>
+    <color name="l_tertiaryContainer">#B1EBFF</color>
+    <color name="l_surface">#FCF8FF</color>
+    <color name="l_onSurface">#1B1A23</color>
+    <color name="l_surfaceVariant">#E5E0F0</color>
+    <color name="l_onSurfaceVariant">#48454F</color>
+    <color name="l_outline">#797582</color>
+    <color name="l_surfaceContainer">#F2ECFA</color>
+    <color name="l_surfaceContainerHigh">#ECE6F4</color>
+
+    <!-- Dark scheme (default). -->
+    <color name="d_primary">#C6BFFF</color>
+    <color name="d_onPrimary">#2A1A9E</color>
+    <color name="d_primaryContainer">#4434C3</color>
+    <color name="d_onPrimaryContainer">#E4DFFF</color>
+    <color name="d_secondary">#FFAFD3</color>
+    <color name="d_secondaryContainer">#8D1460</color>
+    <color name="d_onSecondaryContainer">#FFD8E9</color>
+    <color name="d_tertiary">#5AD5F9</color>
+    <color name="d_tertiaryContainer">#004E5F</color>
+    <color name="d_surface">#0B0A12</color>
+    <color name="d_onSurface">#E6E1EE</color>
+    <color name="d_surfaceVariant">#2A2836</color>
+    <color name="d_onSurfaceVariant">#C9C4D6</color>
+    <color name="d_outline">#938F9F</color>
+    <color name="d_surfaceContainer">#171522</color>
+    <color name="d_surfaceContainerHigh">#211F2D</color>
+</resources>

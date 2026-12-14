@@ -1,0 +1,231 @@
+"""Single source of truth for SafiSave's UI strings in English, Arabic and French.
+
+Edit the table below, then run:  python3 scripts/gen_strings.py
+It rewrites res/values/strings.xml, res/values-ar/strings.xml and res/values-fr/strings.xml,
+so the three languages can never drift apart (every key exists in every language).
+"""
+import os
+from xml.sax.saxutils import escape
+RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "src", "main", "res")
+S = [
+("app_name","SafiSave","SafiSave","SafiSave"),
+("tagline","Any link. Original quality.","أي رابط. بالجودة الأصلية.","N'importe quel lien. Qualité d'origine."),
+("engine_preparing","Preparing engine…","جارٍ تجهيز المحرك…","Préparation du moteur…"),
+("engine_preparing_desc","Unpacking Python, yt-dlp and ffmpeg. This only happens once.","فك ضغط Python وyt-dlp وffmpeg. يحدث هذا مرة واحدة فقط.","Décompression de Python, yt-dlp et ffmpeg. Cela n'arrive qu'une fois."),
+("engine_failed","The download engine could not start: %1$s","تعذّر تشغيل محرك التنزيل: %1$s","Le moteur de téléchargement n'a pas pu démarrer : %1$s"),
+("hint_url","Paste a video link","الصق رابط الفيديو","Collez un lien vidéo"),
+("action_fetch","Analyse","تحليل","Analyser"),
+("action_paste","Paste","لصق","Coller"),
+("clipboard_found","Link found in clipboard","تم العثور على رابط في الحافظة","Lien trouvé dans le presse-papiers"),
+("action_use","Use","استخدام","Utiliser"),
+("action_batch","Batch","دفعة","Lot"),
+("batch_title","Batch download","تنزيل دفعة روابط","Téléchargement par lot"),
+("batch_hint","One link per line","رابط واحد في كل سطر","Un lien par ligne"),
+("batch_none","No valid links found","لم يتم العثور على روابط صالحة","Aucun lien valide trouvé"),
+("batch_preset","Quality for all links","الجودة لكل الروابط","Qualité pour tous les liens"),
+("fetching","Reading link…","جارٍ قراءة الرابط…","Lecture du lien…"),
+("choose_quality","Choose quality","اختر الجودة","Choisir la qualité"),
+("quick_download","Download best","تنزيل الأفضل","Télécharger le meilleur"),
+("invalid_url","That doesn't look like a link","هذا لا يبدو رابطًا","Cela ne ressemble pas à un lien"),
+("preset_original","Original / Maximum","الأصلية / القصوى","Originale / Maximale"),
+("preset_original_desc","Best video + best audio, merged without re-encoding (MKV)","أفضل فيديو + أفضل صوت، يُدمجان دون إعادة ترميز (MKV)","Meilleure vidéo + meilleur audio, fusionnés sans réencodage (MKV)"),
+("preset_mp4","Best MP4 (compatible)","أفضل MP4 (متوافق)","Meilleur MP4 (compatible)"),
+("preset_mp4_desc","H.264 + AAC, plays everywhere","H.264 + AAC، يعمل على كل الأجهزة","H.264 + AAC, lisible partout"),
+("preset_1080","1080p","1080p","1080p"),
+("preset_720","720p","720p","720p"),
+("preset_480","480p","480p","480p"),
+("preset_capped_desc","Best streams up to this height, no re-encoding","أفضل البثوث حتى هذا الارتفاع، دون إعادة ترميز","Meilleurs flux jusqu'à cette hauteur, sans réencodage"),
+("preset_audio_original","Audio — original","صوت — أصلي","Audio — original"),
+("preset_audio_original_desc","Original AAC/Opus stream, no conversion","بث AAC/Opus الأصلي، دون تحويل","Flux AAC/Opus d'origine, sans conversion"),
+("preset_audio_mp3","Audio — MP3 320","صوت — MP3 320","Audio — MP3 320"),
+("preset_audio_mp3_desc","Converted to high quality MP3","محوّل إلى MP3 عالي الجودة","Converti en MP3 haute qualité"),
+("section_presets","Presets","إعدادات جاهزة","Préréglages"),
+("section_video_streams","Video streams","بثوث الفيديو","Flux vidéo"),
+("section_audio_streams","Audio streams","بثوث الصوت","Flux audio"),
+("section_subtitles","Subtitles","الترجمات","Sous-titres"),
+("section_container","Container","الحاوية","Conteneur"),
+("best_badge","BEST","الأفضل","MEILLEUR"),
+("video_only_merged","+ best audio","+ أفضل صوت","+ meilleur audio"),
+("size_unknown","size unknown","الحجم غير معروف","taille inconnue"),
+("auto_caption","auto","تلقائية","auto"),
+("container_mkv","MKV · original","MKV · أصلي","MKV · original"),
+("container_mp4","MP4 · compatible","MP4 · متوافق","MP4 · compatible"),
+("action_download","Download","تنزيل","Télécharger"),
+("download_queued","Added to queue","أُضيف إلى قائمة الانتظار","Ajouté à la file"),
+("playlist_label","Playlist","قائمة تشغيل","Playlist"),
+("playlist_select_all","Select all","تحديد الكل","Tout sélectionner"),
+("playlist_download_selected","Download (%1$d)","تنزيل (%1$d)","Télécharger (%1$d)"),
+("playlist_none_selected","Select at least one video","اختر فيديو واحدًا على الأقل","Sélectionnez au moins une vidéo"),
+("tab_home","Home","الرئيسية","Accueil"),
+("tab_queue","Queue","التنزيلات","File"),
+("tab_history","History","السجل","Historique"),
+("tab_settings","Settings","الإعدادات","Réglages"),
+("queue_title","Downloads","التنزيلات","Téléchargements"),
+("queue_empty","Nothing downloading","لا يوجد تنزيل حاليًا","Aucun téléchargement"),
+("queue_empty_desc","Share a link to SafiSave from any app, or paste one on the Home tab.","شارك رابطًا مع SafiSave من أي تطبيق، أو الصقه في الصفحة الرئيسية.","Partagez un lien vers SafiSave depuis n'importe quelle app, ou collez-le dans l'accueil."),
+("queue_clear_failed","Clear failed","مسح الفاشلة","Effacer les échecs"),
+("history_title","History","السجل","Historique"),
+("history_empty","No downloads yet","لا توجد تنزيلات بعد","Aucun téléchargement"),
+("history_empty_desc","Finished downloads appear here.","تظهر التنزيلات المكتملة هنا.","Les téléchargements terminés apparaissent ici."),
+("status_queued","Queued","في الانتظار","En attente"),
+("status_paused","Paused","متوقف مؤقتًا","En pause"),
+("status_failed","Failed","فشل","Échec"),
+("status_canceled","Canceled","أُلغي","Annulé"),
+("status_completed","Completed","اكتمل","Terminé"),
+("phase_starting","Starting…","جارٍ البدء…","Démarrage…"),
+("phase_video","Video stream","بث الفيديو","Flux vidéo"),
+("phase_audio","Audio stream","بث الصوت","Flux audio"),
+("phase_download","Downloading","جارٍ التنزيل","Téléchargement"),
+("phase_merging","Merging (stream copy)","دمج (نسخ البث دون ترميز)","Fusion (copie des flux)"),
+("phase_post","Embedding metadata","تضمين البيانات الوصفية","Intégration des métadonnées"),
+("phase_saving","Saving","جارٍ الحفظ","Enregistrement"),
+("action_pause","Pause","إيقاف مؤقت","Pause"),
+("action_resume","Resume","استئناف","Reprendre"),
+("action_cancel","Cancel","إلغاء","Annuler"),
+("action_retry","Retry","إعادة المحاولة","Réessayer"),
+("action_remove","Remove","إزالة","Retirer"),
+("action_play","Play","تشغيل","Lire"),
+("action_share","Share","مشاركة","Partager"),
+("action_delete_file","Delete file","حذف الملف","Supprimer le fichier"),
+("action_remove_history","Remove from history","إزالة من السجل","Retirer de l'historique"),
+("action_ok","OK","حسنًا","OK"),
+("action_close","Close","إغلاق","Fermer"),
+("action_details","Details","التفاصيل","Détails"),
+("error_details_title","Error details","تفاصيل الخطأ","Détails de l'erreur"),
+("delete_confirm_title","Delete file?","حذف الملف؟","Supprimer le fichier ?"),
+("delete_confirm_msg","“%1$s” will be removed from your device.","سيتم حذف «%1$s» من جهازك.","« %1$s » sera supprimé de votre appareil."),
+("deleted","Deleted","تم الحذف","Supprimé"),
+("no_player","No app can open this file","لا يوجد تطبيق يمكنه فتح هذا الملف","Aucune application ne peut ouvrir ce fichier"),
+("channel_progress","Downloads in progress","التنزيلات الجارية","Téléchargements en cours"),
+("channel_done","Finished downloads","التنزيلات المكتملة","Téléchargements terminés"),
+("notif_done","Download complete","اكتمل التنزيل","Téléchargement terminé"),
+("notif_failed","Download failed","فشل التنزيل","Échec du téléchargement"),
+("err_geo","This video is not available in your country (geo-blocked).","هذا الفيديو غير متاح في بلدك (حظر جغرافي).","Cette vidéo n'est pas disponible dans votre pays (géo-bloquée)."),
+("err_private","This video is private.","هذا الفيديو خاص.","Cette vidéo est privée."),
+("err_login","This content requires you to be logged in. Import your cookies in Settings and try again.","هذا المحتوى يتطلب تسجيل الدخول. استورد ملف الكوكيز من الإعدادات وأعد المحاولة.","Ce contenu nécessite une connexion. Importez vos cookies dans les réglages puis réessayez."),
+("err_unsupported","This site or link is not supported.","هذا الموقع أو الرابط غير مدعوم.","Ce site ou ce lien n'est pas pris en charge."),
+("err_storage","Not enough storage space on the device.","لا توجد مساحة تخزين كافية على الجهاز.","Espace de stockage insuffisant sur l'appareil."),
+("err_network","Network connection lost. It will retry when you are back online.","انقطع الاتصال بالشبكة. ستُعاد المحاولة عند عودة الاتصال.","Connexion réseau perdue. Nouvelle tentative au retour du réseau."),
+("err_unavailable","This video is unavailable or has been removed.","هذا الفيديو غير متاح أو تم حذفه.","Cette vidéo est indisponible ou a été supprimée."),
+("err_generic","Download failed.","فشل التنزيل.","Échec du téléchargement."),
+("err_no_output","yt-dlp finished but produced no file.","انتهى yt-dlp دون إنتاج أي ملف.","yt-dlp s'est terminé sans produire de fichier."),
+("disclaimer_title","Before you start","قبل أن تبدأ","Avant de commencer"),
+("disclaimer_msg","Download only content you own, content you have permission to download, or content under a licence that allows it. Respect copyright and the terms of the sites you use.","نزّل فقط المحتوى الذي تملكه، أو الذي لديك إذن بتنزيله، أو المحتوى المنشور بترخيص يسمح بذلك. احترم حقوق النشر وشروط المواقع التي تستخدمها.","Ne téléchargez que du contenu qui vous appartient, que vous avez l'autorisation de télécharger, ou publié sous une licence qui le permet. Respectez le droit d'auteur et les conditions des sites utilisés."),
+("disclaimer_accept","I understand","فهمت","J'ai compris"),
+("storage_permission_needed","Storage permission is needed to save files on this Android version.","يلزم إذن التخزين لحفظ الملفات على هذا الإصدار من أندرويد.","L'autorisation de stockage est nécessaire pour enregistrer sur cette version d'Android."),
+("pref_cat_appearance","Appearance","المظهر","Apparence"),
+("pref_theme","Theme","السمة","Thème"),
+("theme_dark","Dark","داكن","Sombre"),
+("theme_light","Light","فاتح","Clair"),
+("theme_system","Follow system","حسب النظام","Selon le système"),
+("pref_dynamic_color","Dynamic colour","ألوان ديناميكية","Couleurs dynamiques"),
+("pref_dynamic_color_sum","Use colours from your wallpaper (Android 12+). Applies after restart.","استخدم ألوان خلفية الشاشة (أندرويد 12+). يُطبّق بعد إعادة التشغيل.","Utiliser les couleurs du fond d'écran (Android 12+). Après redémarrage."),
+("pref_cat_downloads","Downloads","التنزيلات","Téléchargements"),
+("pref_default_preset","Default quality","الجودة الافتراضية","Qualité par défaut"),
+("pref_concurrent","Simultaneous downloads","التنزيلات المتزامنة","Téléchargements simultanés"),
+("pref_aria2c","Turbo (aria2c)","تسريع (aria2c)","Turbo (aria2c)"),
+("pref_aria2c_sum","16 connections per file. Faster on most sites.","16 اتصالًا لكل ملف. أسرع في معظم المواقع.","16 connexions par fichier. Plus rapide sur la plupart des sites."),
+("pref_sponsorblock","SponsorBlock","SponsorBlock","SponsorBlock"),
+("pref_sponsorblock_sum","Remove sponsor segments and self-promotion (YouTube).","إزالة المقاطع الإعلانية والترويج الذاتي (يوتيوب).","Supprimer les segments sponsorisés et l'autopromotion (YouTube)."),
+("pref_sub_langs","Default subtitle languages","لغات الترجمة الافتراضية","Langues de sous-titres par défaut"),
+("pref_sub_langs_sum","e.g. en,ar,fr — empty for none","مثال: en,ar,fr — اتركه فارغًا لعدم التنزيل","ex. en,ar,fr — vide pour aucune"),
+("pref_folder","Save location","مكان الحفظ","Emplacement"),
+("folder_default","Movies/SafiSave and Music/SafiSave","Movies/SafiSave و Music/SafiSave","Movies/SafiSave et Music/SafiSave"),
+("pref_folder_reset","Use default location","استخدام المكان الافتراضي","Emplacement par défaut"),
+("pref_clipboard","Detect copied links","اكتشاف الروابط المنسوخة","Détecter les liens copiés"),
+("pref_cat_cookies","Accounts & cookies","الحسابات والكوكيز","Comptes et cookies"),
+("pref_cookies_import","Import cookies.txt","استيراد cookies.txt","Importer cookies.txt"),
+("cookies_summary_none","Needed for private, age-restricted or Instagram content.","مطلوب للمحتوى الخاص أو المقيّد بالعمر أو محتوى إنستغرام.","Nécessaire pour le contenu privé, soumis à l'âge ou Instagram."),
+("cookies_summary_set","Imported · %1$s","تم الاستيراد · %1$s","Importés · %1$s"),
+("pref_use_cookies","Use cookies","استخدام الكوكيز","Utiliser les cookies"),
+("pref_cookies_clear","Remove cookies","حذف الكوكيز","Supprimer les cookies"),
+("cookies_imported","Cookies imported","تم استيراد الكوكيز","Cookies importés"),
+("cookies_removed","Cookies removed","تم حذف الكوكيز","Cookies supprimés"),
+("cookies_invalid","That file doesn't look like a Netscape cookies.txt","هذا الملف لا يبدو ملف cookies.txt بصيغة Netscape","Ce fichier ne ressemble pas à un cookies.txt Netscape"),
+("pref_cat_engine","Engine","المحرك","Moteur"),
+("pref_engine_version","yt-dlp version","إصدار yt-dlp","Version de yt-dlp"),
+("pref_update","Update yt-dlp now","تحديث yt-dlp الآن","Mettre à jour yt-dlp"),
+("pref_update_sum","Sites change often: update when downloads start failing.","المواقع تتغير باستمرار: حدّث عندما تبدأ التنزيلات بالفشل.","Les sites changent souvent : mettez à jour si les téléchargements échouent."),
+("update_running","Updating yt-dlp…","جارٍ تحديث yt-dlp…","Mise à jour de yt-dlp…"),
+("update_done","yt-dlp updated to %1$s","تم تحديث yt-dlp إلى %1$s","yt-dlp mis à jour en %1$s"),
+("update_latest","yt-dlp is already up to date","yt-dlp محدّث بالفعل","yt-dlp est déjà à jour"),
+("update_failed","Update failed: %1$s","فشل التحديث: %1$s","Échec de la mise à jour : %1$s"),
+("pref_auto_update","Check for updates weekly","التحقق من التحديثات أسبوعيًا","Vérifier chaque semaine"),
+("pref_selftest","Engine self-test","اختبار المحرك","Auto-test du moteur"),
+("pref_selftest_sum","Downloads a Creative Commons 4K sample (Big Buck Bunny) at original quality to verify download + merge.","ينزّل عينة 4K بترخيص المشاع الإبداعي (Big Buck Bunny) بالجودة الأصلية للتحقق من التنزيل والدمج.","Télécharge un extrait 4K Creative Commons (Big Buck Bunny) en qualité d'origine pour vérifier téléchargement + fusion."),
+("selftest_title","Engine self-test · Big Buck Bunny","اختبار المحرك · Big Buck Bunny","Auto-test · Big Buck Bunny"),
+("selftest_queued","Self-test queued — watch the Queue tab","أُضيف الاختبار — تابعه في تبويب التنزيلات","Auto-test ajouté — suivez l'onglet File"),
+("pref_cat_advanced","Advanced","متقدم","Avancé"),
+("pref_commands","Custom commands","أوامر مخصصة","Commandes personnalisées"),
+("pref_commands_sum","Run raw yt-dlp flags and save templates.","شغّل خيارات yt-dlp مباشرة واحفظها كقوالب.","Exécuter des options yt-dlp brutes et enregistrer des modèles."),
+("pref_cat_about","About","حول","À propos"),
+("pref_license","Licence","الترخيص","Licence"),
+("pref_license_sum","GPL-3.0 · powered by yt-dlp, youtubedl-android and ffmpeg","GPL-3.0 · يعمل بـ yt-dlp و youtubedl-android و ffmpeg","GPL-3.0 · propulsé par yt-dlp, youtubedl-android et ffmpeg"),
+("pref_legal","Legal notice","إشعار قانوني","Mentions légales"),
+("pref_version","App version","إصدار التطبيق","Version de l'app"),
+("commands_title","Custom commands","أوامر مخصصة","Commandes personnalisées"),
+("commands_url_hint","Link","الرابط","Lien"),
+("commands_args_hint","yt-dlp flags","خيارات yt-dlp","Options yt-dlp"),
+("commands_args_helper","e.g. -f \"bv*+ba\" --merge-output-format mkv","مثال: -f \"bv*+ba\" --merge-output-format mkv","ex. -f \"bv*+ba\" --merge-output-format mkv"),
+("commands_run","Run","تشغيل","Exécuter"),
+("commands_save","Save as template","حفظ كقالب","Enregistrer comme modèle"),
+("commands_templates","Templates","القوالب","Modèles"),
+("commands_empty","No templates yet","لا توجد قوالب بعد","Aucun modèle"),
+("template_name_hint","Template name","اسم القالب","Nom du modèle"),
+("template_saved","Template saved","تم حفظ القالب","Modèle enregistré"),
+("template_delete","Delete this template?","حذف هذا القالب؟","Supprimer ce modèle ?"),
+("commands_queued","Command queued","أُضيف الأمر إلى قائمة الانتظار","Commande ajoutée"),
+("custom_label","Custom command","أمر مخصص","Commande personnalisée"),
+("action_delete","Delete","حذف","Supprimer"),
+("action_save","Save","حفظ","Enregistrer"),
+("speed_label","Speed","السرعة","Vitesse"),
+("eta_label","Remaining","المتبقي","Restant"),
+("size_label","Size","الحجم","Taille"),
+]
+PL = {
+ "batch_queued": ({"one":"%d link queued","other":"%d links queued"},
+                  {"zero":"لم تُضف روابط","one":"أُضيف رابط واحد","two":"أُضيف رابطان","few":"أُضيفت %d روابط","many":"أُضيف %d رابطًا","other":"أُضيف %d رابط"},
+                  {"one":"%d lien ajouté","many":"%d de liens ajoutés","other":"%d liens ajoutés"}),
+ "playlist_items": ({"one":"%d video","other":"%d videos"},
+                    {"zero":"لا فيديوهات","one":"فيديو واحد","two":"فيديوهان","few":"%d فيديوهات","many":"%d فيديو","other":"%d فيديو"},
+                    {"one":"%d vidéo","many":"%d de vidéos","other":"%d vidéos"}),
+ "notif_summary": ({"one":"%1$d downloading · %2$d waiting","other":"%1$d downloading · %2$d waiting"},
+                   {"zero":"%1$d قيد التنزيل · %2$d في الانتظار","one":"%1$d قيد التنزيل · %2$d في الانتظار","two":"%1$d قيد التنزيل · %2$d في الانتظار","few":"%1$d قيد التنزيل · %2$d في الانتظار","many":"%1$d قيد التنزيل · %2$d في الانتظار","other":"%1$d قيد التنزيل · %2$d في الانتظار"},
+                   {"one":"%1$d en cours · %2$d en attente","many":"%1$d en cours · %2$d en attente","other":"%1$d en cours · %2$d en attente"}),
+}
+ARRAYS = {
+ "theme_values": ["dark","light","system"],
+ "preset_values": ["original","mp4","1080","720","480","audio_original","audio_mp3"],
+}
+ARR_LABELS = {"theme_entries": ["theme_dark","theme_light","theme_system"],
+ "preset_entries": ["preset_original","preset_mp4","preset_1080","preset_720","preset_480","preset_audio_original","preset_audio_mp3"]}
+
+def esc(s):
+    s = escape(s)
+    s = s.replace("'", "\\'")
+    return s
+
+for idx, folder in ((1,"values"),(2,"values-ar"),(3,"values-fr")):
+    out = ['<?xml version="1.0" encoding="utf-8"?>', '<resources>']
+    for row in S:
+        if idx > 1 and row[0] == "app_name":
+            continue
+        tr = ' translatable="false"' if row[0] == "app_name" else ''
+        out.append(f'    <string name="{row[0]}"{tr}>{esc(row[idx])}</string>')
+    for k,v in PL.items():
+        out.append(f'    <plurals name="{k}">')
+        for q,t in v[idx-1].items():
+            out.append(f'        <item quantity="{q}">{esc(t)}</item>')
+        out.append('    </plurals>')
+    if idx == 1:
+        for k,v in ARRAYS.items():
+            out.append(f'    <string-array name="{k}" translatable="false">')
+            out += [f'        <item>{x}</item>' for x in v]
+            out.append('    </string-array>')
+        for k,v in ARR_LABELS.items():
+            out.append(f'    <string-array name="{k}">')
+            out += [f'        <item>@string/{x}</item>' for x in v]
+            out.append('    </string-array>')
+    out.append('</resources>')
+    open(f"{RES}/{folder}/strings.xml","w").write("\n".join(out)+"\n")
+print(len(S))

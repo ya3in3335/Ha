@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory app:title="@string/pref_cat_downloads" app:iconSpaceReserved="false">
+        <ListPreference
+            app:defaultValue="original"
+            app:entries="@array/preset_entries"
+            app:entryValues="@array/preset_values"
+            app:iconSpaceReserved="false"
+            app:key="default_preset"
+            app:title="@string/pref_default_preset"
+            app:useSimpleSummaryProvider="true" />
+        <SeekBarPreference
+            android:max="3"
+            app:defaultValue="2"
+            app:iconSpaceReserved="false"
+            app:key="concurrent_jobs"
+            app:min="1"
+            app:showSeekBarValue="true"
+            app:title="@string/pref_concurrent" />
+        <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:key="use_aria2c"
+            app:summary="@string/pref_aria2c_sum"
+            app:title="@string/pref_aria2c" />
+        <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:key="sponsorblock"
+            app:summary="@string/pref_sponsorblock_sum"
+            app:title="@string/pref_sponsorblock" />
+        <EditTextPreference
+            app:iconSpaceReserved="false"
+            app:key="default_sub_langs"
+            app:summary="@string/pref_sub_langs_sum"
+            app:title="@string/pref_sub_langs" />
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="folder"
+            app:title="@string/pref_folder" />
+        <Preference
+            app:iconSpaceReserved="false"
+            app:isPreferenceVisible="false"
+            app:key="folder_reset"
+            app:title="@string/pref_folder_reset" />
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="clipboard_detect"
+            app:title="@string/pref_clipboard" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/pref_cat_cookies" app:iconSpaceReserved="false">
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="cookies_import"
+            app:title="@string/pref_cookies_import" />
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="use_cookies"
+            app:title="@string/pref_use_cookies" />
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="cookies_clear"
+            app:title="@string/pref_cookies_clear" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/pref_cat_engine" app:iconSpaceReserved="false">
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="engine_version"
+            app:selectable="false"
+            app:title="@string/pref_engine_version" />
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="engine_update"
+            app:summary="@string/pref_update_sum"
+            app:title="@string/pref_update" />
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="auto_update_engine"
+            app:title="@string/pref_auto_update" />
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="self_test"
+            app:summary="@string/pref_selftest_sum"
+            app:title="@string/pref_selftest" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/pref_cat_advanced" app:iconSpaceReserved="false">
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="commands"
+            app:summary="@string/pref_commands_sum"
+            app:title="@string/pref_commands" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/pref_cat_appearance" app:iconSpaceReserved="false">
+        <ListPreference
+            app:defaultValue="dark"
+            app:entries="@array/theme_entries"
+            app:entryValues="@array/theme_values"
+            app:iconSpaceReserved="false"
+            app:key="theme"
+            app:title="@string/pref_theme"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="dynamic_color"
+            app:summary="@string/pref_dynamic_color_sum"
+            app:title="@string/pref_dynamic_color" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/pref_cat_about" app:iconSpaceReserved="false">
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="license"
+            app:summary="@string/pref_license_sum"
+            app:title="@string/pref_license" />
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="legal"
+            app:title="@string/pref_legal" />
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="version"
+            app:selectable="false"
+            app:title="@string/pref_version" />
+    </PreferenceCategory>
+</PreferenceScreen>

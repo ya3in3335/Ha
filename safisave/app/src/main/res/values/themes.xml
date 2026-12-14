@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.SafiSave" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/l_primary</item>
+        <item name="colorOnPrimary">@color/l_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/l_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/l_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/l_secondary</item>
+        <item name="colorSecondaryContainer">@color/l_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/l_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/l_tertiary</item>
+        <item name="colorTertiaryContainer">@color/l_tertiaryContainer</item>
+        <item name="colorSurface">@color/l_surface</item>
+        <item name="colorOnSurface">@color/l_onSurface</item>
+        <item name="colorSurfaceVariant">@color/l_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/l_onSurfaceVariant</item>
+        <item name="colorOutline">@color/l_outline</item>
+        <item name="colorSurfaceContainer">@color/l_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/l_surfaceContainerHigh</item>
+        <item name="android:colorBackground">@color/l_surface</item>
+        <item name="android:windowBackground">@color/l_surface</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+        <item name="shapeAppearanceCornerLarge">@style/Shape.SafiSave.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/Shape.SafiSave.ExtraLarge</item>
+        <item name="materialCardViewStyle">@style/Widget.SafiSave.Card</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay</item>
+    </style>
+</resources>

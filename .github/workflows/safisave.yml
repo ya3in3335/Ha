@@ -1,0 +1,56 @@
+# Builds SafiSave (the standalone app in safisave/) and publishes the APKs as the GitHub release
+# "safisave-latest". The app is GPL-3.0: every release must stay next to its source (this repository).
+name: SafiSave
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "safisave/**"
+      - ".github/workflows/safisave.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: safisave
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: safisave
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Test and build
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain :app:testDebugUnitTest :app:assembleRelease \
+            -Psafisave.versionCode=${{ github.run_number }} -Psafisave.versionName=1.0.${{ github.run_number }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: safisave-${{ github.run_number }}
+          path: safisave/app/build/outputs/apk/release/*.apk
+          retention-days: 14
+
+      - name: Publish release "safisave-latest"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd app/build/outputs/apk/release
+          gh release delete safisave-latest --cleanup-tag --yes 2>/dev/null || true
+          gh release create safisave-latest *.apk \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "SafiSave ${{ github.run_number }}" \
+            --notes "Most phones: SafiSave-*-arm64-v8a.apk. Older 32-bit phones: armeabi-v7a. Not sure: universal (bigger). Source code: safisave/ in this repository (GPL-3.0)."
