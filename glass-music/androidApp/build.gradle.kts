@@ -267,7 +267,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.metrolist.music"
+        applicationId = "com.glassmusic.player"
         minSdk = 24
         targetSdk = 37
         versionCode = 156
