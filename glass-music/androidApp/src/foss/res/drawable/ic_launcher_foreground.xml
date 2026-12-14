@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Glass fork: a frosted tile with a lit top edge and a music note, kept inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Soft ambient shadow under the tile -->
+    <path
+        android:fillColor="#22000000"
+        android:pathData="M42,36h24a12,12 0 0,1 12,12v24a12,12 0 0,1 -12,12h-24a12,12 0 0,1 -12,-12v-24a12,12 0 0,1 12,-12z" />
+    <!-- Glass body -->
+    <path
+        android:pathData="M42,30h24a12,12 0 0,1 12,12v24a12,12 0 0,1 -12,12h-24a12,12 0 0,1 -12,-12v-24a12,12 0 0,1 12,-12z"
+        android:strokeWidth="1.2">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="30" android:startY="30"
+                android:endX="78" android:endY="78"
+                android:startColor="#59FFFFFF"
+                android:endColor="#1AFFFFFF" />
+        </aapt:attr>
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="54" android:startY="30"
+                android:endX="54" android:endY="78"
+                android:startColor="#B3FFFFFF"
+                android:endColor="#14FFFFFF" />
+        </aapt:attr>
+    </path>
+    <!-- Specular highlight -->
+    <path
+        android:fillColor="#26FFFFFF"
+        android:pathData="M42,31.5h24a10.5,10.5 0 0,1 10.5,10.5v2c-8,-4 -36,-4 -45,0v-2a10.5,10.5 0 0,1 10.5,-10.5z" />
+    <!-- Music note -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M45,65a7,6 0 1,0 14,0a7,6 0 1,0 -14,0z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M55.5,40h3.5v25h-3.5z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M59,40c4.5,1 11,4.5 10.5,12c-2,-3.5 -6,-5.5 -10.5,-5.5z" />
+</vector>
