@@ -1,0 +1,6 @@
+[submodule "glass-music/metroproto"]
+	path = glass-music/metroproto
+	url = https://github.com/MetrolistGroup/metroproto.git
+[submodule "glass-music/opusDecoder/src/main/jni/libopus"]
+	path = glass-music/opusDecoder/src/main/jni/libopus
+	url = https://github.com/xiph/opus.git
