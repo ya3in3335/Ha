@@ -36,7 +36,8 @@ python3 glass-music/scripts/glass_debrand.py
 | ماذا | أين |
 | --- | --- |
 | الأيقونة | `androidApp/src/foss/res/drawable/` — ملفات جديدة تتجاوز أيقونة الأصل بآلية دمج الموارد |
-| كود الزجاج | ملفات جديدة تحت `shared/src/commonMain/kotlin/com/metrolist/shared/ui/glass/` و `ui/theme/GlassTokens.kt` |
+| واجهتنا (كل الشاشات) | ملفات جديدة تحت `androidApp/src/main/kotlin/com/metrolist/android/glass/` — تستعمل المحرّك فقط: `PlayerConnection` و ViewModels المشتركة وقاعدة البيانات و `SongDownloadManager` |
+| نظام الزجاج | `shared/src/commonMain/kotlin/com/metrolist/shared/ui/glass/` و `ui/theme/GlassTokens.kt` |
 | النصوص | `values/` و `values-ar/` و `values-fr/` بمفاتيح تبدأ بـ `glass_` |
 | تعديلات ملفات الأصل | بأقل عدد أسطر ممكن، وكل واحد مسجّل في الجدول أدناه |
 
@@ -47,13 +48,16 @@ python3 glass-music/scripts/glass_debrand.py
 | `androidApp/build.gradle.kts` | `applicationId` → `com.glassmusic.player` | 1 |
 | `shared/src/commonMain/composeResources/values/strings.xml` | `app_name` / `app_name_debug` | 1 |
 | `gradle/libs.versions.toml` · `shared/build.gradle.kts` | اعتمادية `haze` و `haze-glass` 2.2.0 | 2 |
-| `settings/Settings.kt` · `constants/PreferenceKeys.kt` | `glassIntensity`؛ افتراضيات: تنقل عائم، أزرق مشبع `#1E6BFF`، لوحة VIBRANT، Material You معطّل | 2 |
-| `ui/navigation/AdaptiveNavigationScaffold.kt` | `.glassSource()` على محتوى الشاشة | 2 |
-| `ui/navigation/FloatingNavigationBar.kt` | الحبّة ودائرة البحث زجاج L2، المؤشر النشط بتدرّج أزرق | 2 |
-| `ui/components/PlayerSheetContainer.kt` · `BottomSheet.kt` | المشغّل المصغّر زجاج L2 بلا خلفية معتمة تحته | 2 |
-| `ui/settings/AppearanceSettingsRegistration.kt` | سطر واحد: خيار «شدة الزجاج» | 2 |
+| `settings/Settings.kt` · `constants/PreferenceKeys.kt` | تفضيل `glassIntensity` فقط (الألوان على افتراضيات الأصل) | 2 |
+| `androidApp/.../MainActivity.kt` | استدعاء `GlassApp` بدل `MetrolistApp` (سطر واحد تقريبًا) | 3 |
 | `composeResources/values{,-ar,-fr}/strings.xml` | مفاتيح `glass_*` في آخر الملف | 2 |
 | `composeResources/values*/strings.xml` (كل اللغات) | إزالة اسم «YouTube Music» من النصوص — يولّدها `scripts/glass_debrand.py` | 2 |
+
+## الواجهة
+
+`MainActivity` يرسم `GlassApp` (واجهتنا) بدل `MetrolistApp`. كود واجهة الأصل باقٍ في الملفات دون استدعاء
+(يحذفه R8 من الـ APK) — لا نحذفه فعليًا لأن المحرّك يستورد منه أجزاء ولأن حذفه يجعل كل سحب شهري تضاربًا.
+شاشة تسجيل الدخول (WebView) هي الوحيدة المأخوذة من الأصل كما هي.
 
 ## البناء
 

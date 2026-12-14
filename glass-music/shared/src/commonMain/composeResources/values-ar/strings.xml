@@ -683,4 +683,18 @@
     <string name="album_saved_to_account">حُفظ الألبوم في الحساب المحدد.</string>
     <string name="playlist_removed_from_youtube">لم تعد قائمة التشغيل هذه متاحة على الإنترنت فحُذفت من مكتبتك. تبقى الأغاني المنزَّلة متاحة.</string>
     <string name="youtube_sync_failed">تعذّرت المزامنة مع حسابك. تحقّق من الاتصال أو سجّل الدخول مجددًا.</string>
+    <string name="glass_home_greeting">استمع الآن</string>
+    <string name="glass_home_empty">لا شيء هنا بعد. ابحث عن شيء لتشغيله.</string>
+    <string name="glass_library_empty">مكتبتك فارغة</string>
+    <string name="glass_downloads_empty">لا توجد أغانٍ منزّلة بعد</string>
+    <string name="glass_liked_empty">لا توجد أغانٍ معجب بها بعد</string>
+    <string name="glass_search_empty">اكتب للبحث عن الأغاني والألبومات والفنانين</string>
+    <string name="glass_sign_in_hint">سجّل الدخول لمزامنة مكتبتك والحصول على اقتراحات شخصية</string>
+    <string name="glass_signed_in_as">مسجّل الدخول باسم %1$s</string>
+    <string name="glass_appearance">المظهر</string>
+    <string name="glass_playback">التشغيل</string>
+    <string name="glass_theme_system">حسب النظام</string>
+    <string name="glass_minimize_player">تصغير المشغّل</string>
+    <string name="glass_downloaded">منزّلة</string>
+    <string name="glass_nothing_playing">لا شيء قيد التشغيل</string>
 </resources>

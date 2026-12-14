@@ -2742,4 +2742,18 @@
     <string name="account_logout_message">Vous serez déconnecté de votre compte sur cet appareil. Le contenu téléchargé et local restera disponible.</string>
     <string name="youtube_request_failed">Impossible de charger le contenu. Réessayez.</string>
     <string name="youtube_request_failed_http">Le serveur n’a pas pu traiter la demande (HTTP %1$d). Réessayez plus tard.</string>
+    <string name="glass_home_greeting">Écouter</string>
+    <string name="glass_home_empty">Rien pour l'instant. Recherchez quelque chose à écouter.</string>
+    <string name="glass_library_empty">Votre bibliothèque est vide</string>
+    <string name="glass_downloads_empty">Aucun titre téléchargé pour l'instant</string>
+    <string name="glass_liked_empty">Aucun titre aimé pour l'instant</string>
+    <string name="glass_search_empty">Tapez pour chercher des titres, albums et artistes</string>
+    <string name="glass_sign_in_hint">Connectez-vous pour synchroniser votre bibliothèque et obtenir des suggestions personnelles</string>
+    <string name="glass_signed_in_as">Connecté en tant que %1$s</string>
+    <string name="glass_appearance">Apparence</string>
+    <string name="glass_playback">Lecture</string>
+    <string name="glass_theme_system">Selon le système</string>
+    <string name="glass_minimize_player">Réduire le lecteur</string>
+    <string name="glass_downloaded">Téléchargé</string>
+    <string name="glass_nothing_playing">Aucune lecture en cours</string>
 </resources>

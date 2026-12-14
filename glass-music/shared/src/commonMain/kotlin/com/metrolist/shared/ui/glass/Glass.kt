@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -63,6 +64,16 @@ private val AppGlassHazeState = HazeState()
 
 val LocalGlassHazeState = staticCompositionLocalOf { AppGlassHazeState }
 
+/**
+ * Starts a separate glass stack for content drawn over the app, such as the full player, so its glass
+ * samples its own backdrop instead of the screen underneath.
+ */
+@Composable
+fun GlassLayer(content: @Composable () -> Unit) {
+    val state = remember { HazeState() }
+    CompositionLocalProvider(LocalGlassHazeState provides state, content = content)
+}
+
 /** The tier actually rendered: the device capability, capped by the user's glass intensity setting. */
 @Composable
 fun rememberGlassTier(): GlassTier {
@@ -101,11 +112,13 @@ fun Modifier.glassGroup(): Modifier {
  * a lit rim, grain and a soft ambient shadow. All values come from [GlassTokens].
  *
  * @param shape overrides the level's default corner radius, e.g. `CircleShape` for pills.
+ * @param live false for surfaces inside scrolling lists: they keep tint, rim and grain but never blur live.
  */
 @Composable
 fun Modifier.glass(
     level: GlassLevel,
     shape: RoundedCornerShape? = null,
+    live: Boolean = true,
 ): Modifier {
     val tokens = GlassTokens.of(level) ?: return this
     val glassShape = shape ?: RoundedCornerShape(tokens.cornerRadius)
@@ -114,7 +127,7 @@ fun Modifier.glass(
     val tier = rememberGlassTier()
 
     val base =
-        if (tier.blursLive(level)) {
+        if (live && tier.blursLive(level)) {
             val state = LocalGlassHazeState.current
             val tintAlpha = if (dark) tokens.tintAlphaDark else tokens.tintAlphaDark + GlassTokens.LIGHT_TINT_BOOST
             val style =
@@ -182,15 +195,6 @@ private fun Modifier.grainAndRim(
         val outline = shape.createOutline(size, layoutDirection, this)
         val path = outline.toPath()
         clipPath(path) {
-            drawRect(
-                brush =
-                    Brush.linearGradient(
-                        0f to GlassTokens.AccentStart.copy(alpha = GlassTokens.ACCENT_TINT_TOP_ALPHA),
-                        1f to GlassTokens.AccentEnd.copy(alpha = GlassTokens.ACCENT_TINT_BOTTOM_ALPHA),
-                        start = Offset.Zero,
-                        end = Offset(size.width * 0.35f, size.height),
-                    ),
-            )
             drawRect(brush = grainBrush, alpha = GlassTokens.GRAIN_ALPHA)
         }
         drawContent()

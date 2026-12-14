@@ -5944,4 +5944,18 @@
     <string name="glass_intensity_full">Full</string>
     <string name="glass_intensity_light">Light</string>
     <string name="glass_intensity_off">Off</string>
+    <string name="glass_home_greeting">Listen now</string>
+    <string name="glass_home_empty">Nothing here yet. Search for something to play.</string>
+    <string name="glass_library_empty">Your library is empty</string>
+    <string name="glass_downloads_empty">No downloaded songs yet</string>
+    <string name="glass_liked_empty">No liked songs yet</string>
+    <string name="glass_search_empty">Type to search songs, albums and artists</string>
+    <string name="glass_sign_in_hint">Sign in to sync your library and get personal picks</string>
+    <string name="glass_signed_in_as">Signed in as %1$s</string>
+    <string name="glass_appearance">Appearance</string>
+    <string name="glass_playback">Playback</string>
+    <string name="glass_theme_system">Follow system</string>
+    <string name="glass_minimize_player">Minimize player</string>
+    <string name="glass_downloaded">Downloaded</string>
+    <string name="glass_nothing_playing">Nothing is playing</string>
 </resources>

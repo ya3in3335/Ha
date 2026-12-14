@@ -499,7 +499,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     description = stringResource(Res.string.appearance_floating_bottom_nav_description),
                     checked = settings.floatingNavBar,
                 ) { settings.floatingNavBar = it }
-                glassIntensityChoice(settings)
                 if (host.platform == SettingsPlatform.ANDROID) {
                     switch(
                         id = "floatingTopBar",
