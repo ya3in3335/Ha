@@ -127,10 +127,7 @@ fun GlassLikedScreen(
     contentPadding: PaddingValues,
     onBack: () -> Unit,
 ) {
-    val database: MusicDatabase = koinInject()
-    val songs by remember(database) {
-        database.dao().likedSongsByCreateDateAsc().map { list -> list.map { it.toSongItem() }.asReversed() }
-    }.collectAsStateWithLifecycle(initialValue = emptyList())
+    val songs by GlassLikes.songs.collectAsStateWithLifecycle()
     CollectionPage(
         title = stringResource(Res.string.liked_songs),
         subtitle = null,

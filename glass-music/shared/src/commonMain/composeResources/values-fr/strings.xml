@@ -2764,4 +2764,6 @@
     <string name="glass_your_library">Votre bibliothèque</string>
     <string name="glass_browse_all">Tout parcourir</string>
     <string name="glass_all">Tout</string>
+    <string name="glass_like">J'aime</string>
+    <string name="glass_unlike">Retirer des titres aimés</string>
 </resources>

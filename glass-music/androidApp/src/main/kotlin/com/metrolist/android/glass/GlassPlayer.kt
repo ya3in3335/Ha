@@ -67,7 +67,9 @@ import androidx.media3.common.Player
 import coil3.compose.AsyncImage
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.glass_like
 import com.metrolist.shared.generated.resources.glass_minimize_player
+import com.metrolist.shared.generated.resources.glass_unlike
 import com.metrolist.shared.generated.resources.next
 import com.metrolist.shared.generated.resources.now_playing
 import com.metrolist.shared.generated.resources.pause
@@ -321,25 +323,65 @@ fun GlassFullPlayer(
                 }
 
                 Spacer(Modifier.height(20.dp))
-                Text(
-                    current.title,
-                    style = glassHeadlineStyle().copy(fontSize = glassHeadlineStyle().fontSize * 1.15f),
-                    maxLines = 1,
-                    modifier = Modifier.fillMaxWidth().basicMarquee(),
-                )
-                val artistId = current.artists.firstOrNull()?.id
-                Text(
-                    current.artists.names(),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = if (artistId != null) Modifier.bouncyClick(onClick = { onOpenArtist(artistId) }) else Modifier,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            current.title,
+                            style = glassHeadlineStyle().copy(fontSize = glassHeadlineStyle().fontSize * 1.15f),
+                            maxLines = 1,
+                            modifier = Modifier.fillMaxWidth().basicMarquee(),
+                        )
+                        val artistId = current.artists.firstOrNull()?.id
+                        Text(
+                            current.artists.names(),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = if (artistId != null) Modifier.bouncyClick(onClick = { onOpenArtist(artistId) }) else Modifier,
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    LikeButton(current)
+                }
                 Spacer(Modifier.height(16.dp))
                 GlassControls(connection, Modifier.padding(bottom = 12.dp))
             }
         }
+    }
+}
+
+/** Saves the song on this device only (see [GlassLikes]); the heart pops when it fills. */
+@Composable
+private fun LikeButton(song: SongItem) {
+    val likedIds by GlassLikes.ids.collectAsStateWithLifecycle()
+    val liked = song.id in likedIds
+    val pop = remember { Animatable(1f) }
+    val scope = rememberCoroutineScope()
+    Box(
+        Modifier
+            .size(52.dp)
+            .bouncyClick(onClick = {
+                GlassLikes.toggle(song)
+                if (!liked) {
+                    scope.launch {
+                        pop.snapTo(0.6f)
+                        pop.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 500f))
+                    }
+                }
+            }),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            if (liked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Filled.FavoriteBorder,
+            contentDescription = stringResource(if (liked) Res.string.glass_unlike else Res.string.glass_like),
+            tint = if (liked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            modifier =
+                Modifier.size(30.dp).graphicsLayer {
+                    scaleX = pop.value
+                    scaleY = pop.value
+                },
+        )
     }
 }
 

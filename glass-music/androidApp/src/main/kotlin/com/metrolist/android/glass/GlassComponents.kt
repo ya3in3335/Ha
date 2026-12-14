@@ -69,6 +69,8 @@ import com.metrolist.android.ui.theme.extractThemeColor
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_download
 import com.metrolist.shared.generated.resources.add_to_queue
+import com.metrolist.shared.generated.resources.glass_like
+import com.metrolist.shared.generated.resources.glass_unlike
 import com.metrolist.shared.generated.resources.play_next
 import com.metrolist.shared.generated.resources.remove_download
 import com.metrolist.shared.model.AlbumItem
@@ -105,17 +107,20 @@ val LocalGlassActions =
 /** Ids of songs stored for offline listening, so rows can mark them. */
 val LocalGlassDownloadedIds = staticCompositionLocalOf<Set<String>> { emptySet() }
 
+/** Ids of songs liked on this device ([GlassLikes]), so rows can mark them. */
+val LocalGlassLikedIds = staticCompositionLocalOf<Set<String>> { emptySet() }
+
 /** Id of the song now playing, so rows can highlight it. */
 val LocalGlassCurrentSongId = staticCompositionLocalOf<String?> { null }
 
 /** Large display type: tight tracking, heavy weight. */
 @Composable
 internal fun glassDisplayStyle() =
-    MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Black, letterSpacing = (-1.2).sp)
+    MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Black)
 
 @Composable
 internal fun glassHeadlineStyle() =
-    MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.6).sp)
+    MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold)
 
 internal fun List<ArtistTiny>.names(): String = joinToString { it.name }
 
@@ -340,6 +345,7 @@ fun GlassItemRow(
 ) {
     val isCurrent = item is SongItem && item.id == LocalGlassCurrentSongId.current
     val isDownloaded = item is SongItem && item.id in LocalGlassDownloadedIds.current
+    val isLiked = item is SongItem && item.id in LocalGlassLikedIds.current
     val rowShape = RoundedCornerShape(18.dp)
     Row(
         modifier =
@@ -387,6 +393,14 @@ fun GlassItemRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+        }
+        if (isLiked) {
+            Icon(
+                MetrolistIcons.Filled.Favorite,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 8.dp).size(18.dp),
+            )
         }
         if (isDownloaded) {
             Icon(
@@ -519,10 +533,9 @@ fun GlassHeroCard(
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    label.uppercase(),
-                    style = MaterialTheme.typography.labelMedium,
+                    label,
+                    style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.5.sp,
                     color = Color.White.copy(alpha = 0.75f),
                 )
                 Text(
@@ -575,7 +588,9 @@ fun GlassAvatar(
 fun GlassSongMenu(
     song: SongItem,
     isDownloaded: Boolean,
+    isLiked: Boolean,
     onDismiss: () -> Unit,
+    onToggleLike: () -> Unit,
     onPlayNext: () -> Unit,
     onAddToQueue: () -> Unit,
     onToggleDownload: () -> Unit,
@@ -608,6 +623,13 @@ fun GlassSongMenu(
                 }
             }
             Spacer(Modifier.height(8.dp))
+            GlassMenuItem(
+                if (isLiked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Filled.FavoriteBorder,
+                stringResource(if (isLiked) Res.string.glass_unlike else Res.string.glass_like),
+            ) {
+                onToggleLike()
+                onDismiss()
+            }
             GlassMenuItem(MetrolistIcons.AutoMirrored.Filled.PlaylistPlay, stringResource(Res.string.play_next)) {
                 onPlayNext()
                 onDismiss()

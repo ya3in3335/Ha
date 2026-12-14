@@ -5966,4 +5966,6 @@
     <string name="glass_your_library">Your library</string>
     <string name="glass_browse_all">Browse all</string>
     <string name="glass_all">All</string>
+    <string name="glass_like">Like</string>
+    <string name="glass_unlike">Remove from liked</string>
 </resources>

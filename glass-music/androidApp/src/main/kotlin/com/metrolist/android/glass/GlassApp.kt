@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -187,6 +189,7 @@ fun GlassApp(
                 database.dao().cachedAudioIdsByKind(KIND_DOWNLOAD).distinctUntilChanged().map { it.toSet() }
             }.collectAsStateWithLifecycle(initialValue = emptySet())
             val currentSong by connection.currentSong.collectAsStateWithLifecycle()
+            val likedIds by GlassLikes.ids.collectAsStateWithLifecycle()
 
             LaunchedEffect(connection) { connection.refreshPersistedPreview() }
 
@@ -289,6 +292,7 @@ fun GlassApp(
                 LocalPlayerConnection provides connection,
                 LocalGlassActions provides actions,
                 LocalGlassDownloadedIds provides downloadedIds,
+                LocalGlassLikedIds provides likedIds,
                 LocalGlassCurrentSongId provides currentSong?.id,
             ) {
                 val density = LocalDensity.current
@@ -379,7 +383,9 @@ fun GlassApp(
                     GlassSongMenu(
                         song = song,
                         isDownloaded = downloaded,
+                        isLiked = song.id in likedIds,
                         onDismiss = { menuSong = null },
+                        onToggleLike = { GlassLikes.toggle(song) },
                         onPlayNext = { connection.playNext(song) },
                         onAddToQueue = { connection.addToQueue(song, playNext = false) },
                         onToggleDownload = {
@@ -394,24 +400,60 @@ fun GlassApp(
     }
 }
 
-/** Spotify-style green on everything that marks "active": buttons, selected tabs, the playing song. */
-private val GlassAccent = Color(0xFF1DB954)
+/**
+ * Glass Music's palette. Surfaces are neutral graphite (or clean white in light mode) so the colour
+ * comes from two places only: the artwork of what is playing, and the green accent.
+ */
+private object GlassPalette {
+    val Accent = Color(0xFF1DB954)
+    val AccentLight = Color(0xFF169C46)
+
+    val DarkSurface = Color(0xFF121212)
+    val DarkContainers = listOf(Color(0xFF0B0B0B), Color(0xFF181818), Color(0xFF1F1F1F), Color(0xFF282828), Color(0xFF333333))
+    val DarkOnSurface = Color(0xFFFFFFFF)
+    val DarkOnSurfaceVariant = Color(0xFFB3B3B3)
+    val DarkTertiary = Color(0xFF509BF5)
+
+    val LightSurface = Color(0xFFFFFFFF)
+    val LightContainers = listOf(Color(0xFFFFFFFF), Color(0xFFF7F7F7), Color(0xFFF0F0F0), Color(0xFFE9E9E9), Color(0xFFE1E1E1))
+    val LightOnSurface = Color(0xFF121212)
+    val LightOnSurfaceVariant = Color(0xFF5E5E5E)
+    val LightTertiary = Color(0xFF2E77D0)
+}
 
 @Composable
 private fun GlassAccentTheme(content: @Composable () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    MaterialTheme(
-        colorScheme =
-            scheme.copy(
-                primary = GlassAccent,
-                onPrimary = Color.Black,
-                secondaryContainer = GlassAccent,
-                onSecondaryContainer = Color.Black,
-            ),
-        typography = MaterialTheme.typography,
-        shapes = MaterialTheme.shapes,
-        content = content,
-    )
+    val dark = scheme.surface.luminance() < 0.5f
+    val containers = if (dark) GlassPalette.DarkContainers else GlassPalette.LightContainers
+    val surface = if (dark) GlassPalette.DarkSurface else GlassPalette.LightSurface
+    val onSurface = if (dark) GlassPalette.DarkOnSurface else GlassPalette.LightOnSurface
+    val onSurfaceVariant = if (dark) GlassPalette.DarkOnSurfaceVariant else GlassPalette.LightOnSurfaceVariant
+    val colors =
+        scheme.copy(
+            primary = if (dark) GlassPalette.Accent else GlassPalette.AccentLight,
+            onPrimary = if (dark) Color.Black else Color.White,
+            secondaryContainer = if (dark) GlassPalette.Accent else GlassPalette.AccentLight,
+            onSecondaryContainer = if (dark) Color.Black else Color.White,
+            tertiary = if (dark) GlassPalette.DarkTertiary else GlassPalette.LightTertiary,
+            background = surface,
+            onBackground = onSurface,
+            surface = surface,
+            onSurface = onSurface,
+            surfaceVariant = containers[3],
+            onSurfaceVariant = onSurfaceVariant,
+            surfaceContainerLowest = containers[0],
+            surfaceContainerLow = containers[1],
+            surfaceContainer = containers[2],
+            surfaceContainerHigh = containers[3],
+            surfaceContainerHighest = containers[4],
+            outline = onSurfaceVariant.copy(alpha = 0.5f),
+            outlineVariant = onSurfaceVariant.copy(alpha = 0.2f),
+        )
+    MaterialTheme(colorScheme = colors, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
+        // Text and icons without an explicit colour follow the surface, never the platform's black.
+        CompositionLocalProvider(LocalContentColor provides colors.onSurface, content = content)
+    }
 }
 
 /** The floating L2 navigation pill. The selected tab widens and shows its name. */

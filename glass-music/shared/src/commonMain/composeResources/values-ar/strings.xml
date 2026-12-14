@@ -705,4 +705,6 @@
     <string name="glass_your_library">مكتبتك</string>
     <string name="glass_browse_all">تصفّح الكل</string>
     <string name="glass_all">الكل</string>
+    <string name="glass_like">أعجبني</string>
+    <string name="glass_unlike">إزالة من المعجبات</string>
 </resources>
