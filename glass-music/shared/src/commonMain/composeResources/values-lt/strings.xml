@@ -105,14 +105,14 @@
     <string name="playlist_add_progress">Apdorota %1$d iš %2$d dainų</string>
     <string name="playlist_add_stopped">Pridėta arba jau yra %1$d dainų; %2$d dainų pridėjimas dar nepatvirtintas. Sėkmingai pridėtos dainos išsaugotos.</string>
     <string name="playlist_add_uncertain">Paskutinė užklausa galėjo būti sėkminga. Prieš bandydami dar kartą, patikrinkite grojaraštį.</string>
-    <string name="upload_sign_in_required">Prieš įkeldami dainas, prisijunkite prie „YouTube Music“.</string>
+    <string name="upload_sign_in_required">Prieš įkeldami dainas, prisijunkite prie „Glass Music“.</string>
     <string name="upload_unsupported_type">Nepalaikomas failo tipas. Naudokite mp3, m4a, wma, flac arba ogg.</string>
     <string name="upload_empty_file">Pasirinktas failas tuščias arba jo dydis nežinomas.</string>
-    <string name="upload_too_large">Į „YouTube Music“ įkeliami failai turi būti mažesni nei 300 MB.</string>
+    <string name="upload_too_large">Į „Glass Music“ įkeliami failai turi būti mažesni nei 300 MB.</string>
     <string name="upload_http_error">Įkelti nepavyko (%1$d).</string>
-    <string name="upload_already_exists">Ši daina jau yra jūsų YouTube Music įkėlimuose.</string>
+    <string name="upload_already_exists">Ši daina jau yra jūsų Glass Music įkėlimuose.</string>
     <string name="delete_upload">Ištrinti įkėlimą</string>
-    <string name="delete_upload_question">Ištrinti šį įkėlimą iš YouTube Music?</string>
+    <string name="delete_upload_question">Ištrinti šį įkėlimą iš Glass Music?</string>
     <string name="like_all">Pridėti viską prie mėgiamų</string>
     <string name="dislike_all">Pridėti viską prie nemėgiamų</string>
     <string name="import_error_playlist_tracks_unavailable">Nepavyko įkelti grojaraščio kūrinių iš %1$s. Eksportuokite grojaraštį ir įklijuokite kūrinių sąrašą.</string>
@@ -255,7 +255,7 @@
     <string name="onboarding_backup_picker_error">Nepavyko atverti atsarginės kopijos parinkiklio: %1$s</string>
     <string name="onboarding_backup_restore_failed">Atkurti nepavyko: %1$s</string>
     <string name="new_badge">Nauja</string>
-    <string name="start_typing_to_search_music">Pradėkite rašyti, kad ieškotumėte „YouTube Music“</string>
+    <string name="start_typing_to_search_music">Pradėkite rašyti, kad ieškotumėte „Glass Music“</string>
     <string name="filter_episodes">Epizodai</string>
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s Hz</string>

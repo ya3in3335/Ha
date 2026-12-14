@@ -271,14 +271,14 @@
     <string name="playlist_add_progress">%2$d곡 중 %1$d곡 처리됨</string>
     <string name="playlist_add_stopped">%1$d곡은 추가되었거나 이미 재생목록에 있습니다. %2$d곡은 추가 여부가 아직 확인되지 않았습니다. 추가된 곡은 유지됩니다.</string>
     <string name="playlist_add_uncertain">마지막 요청이 성공했을 수 있습니다. 다시 시도하기 전에 재생목록을 확인하세요.</string>
-    <string name="upload_sign_in_required">노래를 업로드하기 전에 YouTube Music에 로그인하세요.</string>
-    <string name="upload_unsupported_type">YouTube Music에서 지원하지 않는 파일 형식입니다. 업로드하기 전에 MP3, M4A, WMA, FLAC 또는 OGG로 변환하세요. Ogg Opus 파일(.opus)도 지원됩니다.</string>
+    <string name="upload_sign_in_required">노래를 업로드하기 전에 Glass Music에 로그인하세요.</string>
+    <string name="upload_unsupported_type">Glass Music에서 지원하지 않는 파일 형식입니다. 업로드하기 전에 MP3, M4A, WMA, FLAC 또는 OGG로 변환하세요. Ogg Opus 파일(.opus)도 지원됩니다.</string>
     <string name="upload_empty_file">선택한 파일이 비어 있거나 크기를 확인할 수 없습니다.</string>
-    <string name="upload_too_large">YouTube Music에 업로드하는 파일은 300 MB보다 작아야 합니다.</string>
+    <string name="upload_too_large">Glass Music에 업로드하는 파일은 300 MB보다 작아야 합니다.</string>
     <string name="upload_http_error">업로드하지 못했습니다(%1$d).</string>
-    <string name="upload_already_exists">이 노래는 이미 YouTube Music 업로드에 있습니다.</string>
+    <string name="upload_already_exists">이 노래는 이미 Glass Music 업로드에 있습니다.</string>
     <string name="delete_upload">업로드 삭제</string>
-    <string name="delete_upload_question">YouTube Music에서 이 업로드를 삭제할까요?</string>
+    <string name="delete_upload_question">Glass Music에서 이 업로드를 삭제할까요?</string>
     <string name="like_all">모두 좋아요</string>
     <string name="dislike_all">모두 좋아요 취소</string>
     <string name="import_error_playlist_tracks_unavailable">%1$s에서 재생목록의 곡을 불러오지 못했습니다. 재생목록을 내보내고 곡 목록을 붙여넣으세요.</string>
@@ -418,7 +418,7 @@
     <string name="onboarding_backup_picker_error">백업 선택기를 열 수 없습니다: %1$s</string>
     <string name="onboarding_backup_restore_failed">복원 실패: %1$s</string>
     <string name="new_badge">신규</string>
-    <string name="start_typing_to_search_music">YouTube Music에서 검색하려면 입력하세요</string>
+    <string name="start_typing_to_search_music">Glass Music에서 검색하려면 입력하세요</string>
     <string name="filter_episodes">에피소드</string>
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s Hz</string>
@@ -450,8 +450,8 @@
     <string name="settings_release_overview">출시 정보 및 설치 옵션</string>
     <string name="settings_notification_access_summary">Android에서 Metrolist에 허용할 알림 선택</string>
     <string name="settings_crash_reports_summary">저장된 비정상 종료 보고서 읽기 및 공유</string>
-    <string name="settings_content_language_summary">YouTube Music 검색과 추천에 사용할 언어</string>
-    <string name="settings_content_country_summary">YouTube Music 차트와 추천에 사용할 지역</string>
+    <string name="settings_content_language_summary">Glass Music 검색과 추천에 사용할 언어</string>
+    <string name="settings_content_country_summary">Glass Music 차트와 추천에 사용할 지역</string>
     <string name="settings_artist_icon_summary">YouTube, Apple Music, Last.fm 또는 사용자 지정 프로필 이미지 선택</string>
     <string name="settings_artist_banner_summary">YouTube, Apple Music, Last.fm 또는 사용자 지정 배너 이미지 선택</string>
     <string name="settings_auto_playlist_summary">보관함에 이 자동 재생목록 표시</string>
@@ -506,9 +506,9 @@
     <string name="spotify_login_button">Spotify 로그인 열기</string>
     <string name="recognition_listening_hint">휴대전화를 음악 가까이에 대세요</string>
     <string name="lyrics_share_scroll_options">미리보기 아래로 스크롤해 이미지를 꾸미세요.</string>
-    <string name="album_saved_to_account">선택한 YouTube Music 계정에 앨범을 저장했습니다.</string>
+    <string name="album_saved_to_account">선택한 Glass Music 계정에 앨범을 저장했습니다.</string>
     <string name="lyrics_share_failed">이미지를 만들거나 내보내지 못했습니다. 다시 시도하세요.</string>
-    <string name="spotify_import_destination_description">동기화되는 YouTube Music 재생목록을 새로 만들거나, 편집할 수 있는 기존 재생목록에 이 노래들을 추가하세요.</string>
+    <string name="spotify_import_destination_description">동기화되는 Glass Music 재생목록을 새로 만들거나, 편집할 수 있는 기존 재생목록에 이 노래들을 추가하세요.</string>
     <string name="foreign_import_title">다른 앱에서 가져오기</string>
     <string name="settings_layout_stage">스테이지</string>
     <string name="auto_playlist_top_title">내 Top 100</string>
@@ -615,7 +615,7 @@
     <string name="title">제목</string>
     <string name="discord_error_timeout">인증 시간이 초과되었습니다. 다시 시도하세요.</string>
     <string name="liked_songs_empty">좋아요 표시한 노래 없음</string>
-    <string name="menu_show_in_youtube_music">YouTube Music에서 보기</string>
+    <string name="menu_show_in_youtube_music">Glass Music에서 보기</string>
     <string name="lyrics_provider_user">사용자</string>
     <string name="restore_stage_restarting_app">앱 다시 시작</string>
     <string name="play_latest">최신순으로 재생</string>
@@ -704,7 +704,7 @@
     <string name="navigation">탐색</string>
     <string name="lastfm_now_playing_description">현재 재생 중인 곡을 Last.fm에 표시</string>
     <string name="account_picker_title">YouTube 채널 선택</string>
-    <string name="uploaded_song_to_youtube_music">YouTube Music에 노래를 업로드했습니다</string>
+    <string name="uploaded_song_to_youtube_music">Glass Music에 노래를 업로드했습니다</string>
     <string name="statistics_save_image">통계 이미지 저장</string>
     <string name="device_connect_rescan">다시 검색</string>
     <string name="listen_together_users">사용자</string>
@@ -754,9 +754,9 @@
     <string name="sleep_timer_finish_current_song">타이머가 끝나면 현재 노래까지 재생한 뒤 중지</string>
     <string name="cached_audio">캐시된 오디오</string>
     <string name="ai_system_prompt_label">시스템 프롬프트</string>
-    <string name="import_provider_youtube_desc">YouTube 또는 YouTube Music 링크에서 공개 재생목록을 가져옵니다</string>
+    <string name="import_provider_youtube_desc">YouTube 또는 Glass Music 링크에서 공개 재생목록을 가져옵니다</string>
     <string name="refreshing">새로고침 중</string>
-    <string name="youtube_sync_failed">YouTube Music과 동기화하지 못했습니다. 연결 상태를 확인하거나 다시 로그인하세요.</string>
+    <string name="youtube_sync_failed">Glass Music과 동기화하지 못했습니다. 연결 상태를 확인하거나 다시 로그인하세요.</string>
     <string name="no_recognized_songs_hint">인식한 노래가 여기에 표시됩니다.</string>
     <string name="credits_android_developer">Android 개발자</string>
     <string name="menu_new_playlist">새 재생목록</string>
@@ -862,7 +862,7 @@
     <string name="history_remote_delete_unavailable">로그인한 상태에서 이 항목을 YouTube에서 동기화해야 YouTube에서도 삭제할 수 있습니다.</string>
     <string name="ai_setup_title">AI 가사 번역 설정</string>
     <string name="android_auto_local_playlist">저장된 재생목록</string>
-    <string name="spotify_import_create_new_playlist">새 YouTube Music 재생목록 만들기</string>
+    <string name="spotify_import_create_new_playlist">새 Glass Music 재생목록 만들기</string>
     <string name="block_screenshots_desc">스크린샷과 화면 녹화를 차단합니다. 최근 앱 화면과 보안되지 않은 다른 디스플레이에서도 앱 콘텐츠를 숨깁니다.</string>
     <string name="import_error_youtube_dedicated_flow">YouTube 재생목록은 전용 YouTube 가져오기 기능으로 가져와야 합니다</string>
     <string name="hidden_home_items_empty">홈에서 숨긴 항목 없음</string>
@@ -1462,7 +1462,7 @@
     <string name="settings_hide_secret">비밀 값 숨기기</string>
     <string name="appearance_slim_bottom_nav_description">탐색 바에서 텍스트 라벨 제거</string>
     <string name="sleep_timer_cancel">타이머 취소</string>
-    <string name="sign_in_to_youtube_music">YouTube Music에 로그인</string>
+    <string name="sign_in_to_youtube_music">Glass Music에 로그인</string>
     <string name="technical_information">기술 정보</string>
     <string name="remove_from_saved_podcasts">저장한 팟캐스트에서 삭제</string>
     <string name="spotify_login_open">로그인 창 열림</string>
@@ -1515,7 +1515,7 @@
     <string name="blocked_artists_empty_desc">플레이어 메뉴에서 아티스트를 차단하면 재생과 추천에서 제외됩니다</string>
     <string name="share_playlist">재생목록 공유</string>
     <string name="import_error_unsupported_link">인식할 수 없거나 지원하지 않는 링크입니다.</string>
-    <string name="playback_error_explicit_sign_in">이 선정적인 곡을 재생하려면 YouTube Music에 로그인하세요.</string>
+    <string name="playback_error_explicit_sign_in">이 선정적인 곡을 재생하려면 Glass Music에 로그인하세요.</string>
     <string name="lyrics_editor_save_error">가사를 저장하지 못했습니다. 편집기를 나가기 전에 다시 시도하세요.</string>
     <string name="no_provider_results_found">제공업체 검색 결과 없음</string>
     <string name="updates_available_title">Metrolist %1$s 업데이트 가능</string>
@@ -1554,7 +1554,7 @@
     <string name="language_chinese">중국어</string>
     <string name="ai_provider_group_custom">사용자 지정 엔드포인트</string>
     <string name="menu_repeat">반복</string>
-    <string name="discord_button1_text_default">YouTube Music에서 듣기</string>
+    <string name="discord_button1_text_default">Glass Music에서 듣기</string>
     <string name="appearance_swipe_song_gesture_playlists_description">노래를 밀어서 재생목록에서 제거</string>
     <string name="updates_changelog_preview">새로운 기능</string>
     <string name="app_font_downloads">빠른 글꼴 다운로드</string>
@@ -1665,7 +1665,7 @@
         <item quantity="one">%1$d profile</item>
         <item quantity="other">프로필 %1$d개</item>
     </plurals>
-    <string name="uploaded_songs_subtitle">YouTube Music에 업로드한 노래</string>
+    <string name="uploaded_songs_subtitle">Glass Music에 업로드한 노래</string>
     <string name="device_connect_signed_out_pairing">로그아웃된 상태입니다. 승인하기 전에 두 기기의 페어링 코드를 비교하세요.</string>
     <string name="settings_home_library_description">홈 섹션 및 자동 재생목록 바로가기</string>
     <string name="discord_logged_in">로그인됨</string>
@@ -1776,7 +1776,7 @@
     <string name="restore_stage_installing_database">복원된 데이터베이스 설치</string>
     <string name="artist_lastfm_read_more">Last.fm에서 더 읽기</string>
     <string name="settings_interface">인터페이스</string>
-    <string name="import_source_youtube_music">YouTube Music</string>
+    <string name="import_source_youtube_music">Glass Music</string>
     <string name="lyrics_offset_later">%1$d밀리초 느리게</string>
     <string name="account_login_with_token">토큰으로 로그인</string>
     <string name="csv_named_column">%1$d열: %2$s</string>
@@ -1823,7 +1823,7 @@
     <string name="allow_song_to_be_liked_again">이 노래에 다시 좋아요를 표시할 수 있게 합니다</string>
     <string name="menu_seek_backward">되감기</string>
     <string name="failed_to_export_logs">로그를 내보내지 못했습니다</string>
-    <string name="import_paste_youtube_link">YouTube Music 링크 붙여넣기</string>
+    <string name="import_paste_youtube_link">Glass Music 링크 붙여넣기</string>
     <string name="menu_song">노래</string>
     <string name="statistics_calendar_hint">해당 주, 월 또는 연도의 아무 날이나 선택하세요.</string>
     <string name="list_view">목록</string>
@@ -1913,7 +1913,7 @@
     <string name="playlist_picker_library_order">보관함 순서</string>
     <string name="density_ultra_compact">최대한 촘촘하게 (55%)</string>
     <string name="import_notification_channel_desc">재생목록 가져오기의 진행 상황과 결과를 표시합니다</string>
-    <string name="dislike_this_song_on_youtube_music">YouTube Music에서 이 노래에 싫어요 표시</string>
+    <string name="dislike_this_song_on_youtube_music">Glass Music에서 이 노래에 싫어요 표시</string>
     <string name="full_screen">전체 화면</string>
     <string name="search_for_music">음악 검색…</string>
     <string name="lyrics_accessibility">접근성</string>
@@ -2057,7 +2057,7 @@
     <string name="queue_current_paused">현재 곡, 일시중지됨</string>
     <string name="updates_size">업데이트 크기</string>
     <string name="offset">오프셋</string>
-    <string name="sign_in_youtube_music">YouTube Music에 로그인</string>
+    <string name="sign_in_youtube_music">Glass Music에 로그인</string>
     <string name="language_thai">태국어</string>
     <string name="lyrics_editor_invalid_timestamp">%1$d번째 줄의 타임스탬프가 올바르지 않습니다. [mm:ss.cc] 형식을 사용하세요. 수정할 때까지 임시 저장본은 유지됩니다.</string>
     <string name="ai_translation_failed_model">AI 번역 실패: 모델을 사용할 수 없음</string>
@@ -2116,8 +2116,8 @@
     <string name="theme_palette_tonal_spot">톤 스팟</string>
     <string name="ai_model_price">100만 토큰당 입력 %1$s / 출력 %2$s</string>
     <string name="download_completion_summary">%1$d곡 다운로드됨, %2$d곡 실패</string>
-    <string name="album_save_to_account">YouTube Music에 저장</string>
-    <string name="channel_switch_browse_hint">YouTube Music 페이지에서 프로필 사진 메뉴를 열어 채널을 고른 다음 %1$s 버튼을 누르세요.</string>
+    <string name="album_save_to_account">Glass Music에 저장</string>
+    <string name="channel_switch_browse_hint">Glass Music 페이지에서 프로필 사진 메뉴를 열어 채널을 고른 다음 %1$s 버튼을 누르세요.</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">자동</string>
     <string name="restore_hidden_item_message">“%1$s” 항목을 다시 표시할까요?</string>
     <string name="queue_youtube_history_when_offline_desc">청취 보고를 이 기기에 저장해 두었다가, 앱이 실행 중일 때 다시 연결되면 재전송합니다. 기록이 일시중지된 동안에는 재생을 기록하지 않습니다.</string>
@@ -2186,7 +2186,7 @@
     <string name="listen_together_add_queue_title">%1$s 추가할까요?</string>
     <string name="settings_crop_album_art_description">플레이어 화면에 맞게 앨범 아트워크 자르기</string>
     <string name="no_bio_hint">이 아티스트는 아직 소개가 없습니다. Last.fm 프로필을 편집해 도움을 줄 수 있습니다.</string>
-    <string name="export_format_m3u_description">YouTube Music 링크가 담긴 재생목록 파일</string>
+    <string name="export_format_m3u_description">Glass Music 링크가 담긴 재생목록 파일</string>
     <string name="player_type_expressive">익스프레시브</string>
     <string name="ai_model_load_failed">모델을 불러오지 못했습니다</string>
     <string name="shortcut_play_pause">재생 / 일시중지</string>
@@ -2298,7 +2298,7 @@
     <string name="lyrics_hide_status_bar_fullscreen_desc">가사가 전체 화면일 때 미디어 컨트롤 숨기기</string>
     <string name="hide_queue">대기열 숨기기</string>
     <string name="playlist_direction_descending">정렬: 내림차순</string>
-    <string name="uploaded_songs_empty_hint">YouTube Music에 업로드한 노래가 여기에 표시됩니다.</string>
+    <string name="uploaded_songs_empty_hint">Glass Music에 업로드한 노래가 여기에 표시됩니다.</string>
     <string name="equalizer_autoeq_unavailable">AutoEQ 프로필을 불러오지 못했습니다</string>
     <string name="import_notification_failed">“%1$s” 가져오기 실패: %2$s</string>
     <string name="change_folder">폴더 변경</string>
@@ -2316,7 +2316,7 @@
     <string name="credits_creator">Metrolist 제작자</string>
     <string name="theme_mode">테마 모드</string>
     <string name="collection_sort_newest">최신순</string>
-    <string name="playlist_removed_from_youtube">이 재생목록은 YouTube Music에서 더 이상 사용할 수 없어 보관함에서 삭제되었습니다. 다운로드한 노래는 계속 들을 수 있습니다.</string>
+    <string name="playlist_removed_from_youtube">이 재생목록은 Glass Music에서 더 이상 사용할 수 없어 보관함에서 삭제되었습니다. 다운로드한 노래는 계속 들을 수 있습니다.</string>
     <string name="sync_playlist">재생목록 동기화</string>
     <string name="scrobble_connection_failed">연결 실패</string>
     <string name="import_notifier_title">재생목록 가져오는 중</string>
@@ -2382,7 +2382,7 @@
     <string name="token_adv_login_description">고급 로그인 방법입니다. 웹 포털 대신 여기에서 로그인 토큰을 직접 입력하거나 업데이트할 수 있습니다.\n예를 들어 여러 기기에서 더 빠르게 로그인할 수 있습니다.\n앱이 해석하지 못하는 잘못된 형식의 토큰은 받아들이지 않습니다.\n\n토큰을 공유하지 마세요.</string>
     <string name="customize_colors">색상 맞춤 설정</string>
     <string name="view_podcast">팟캐스트 보기</string>
-    <string name="refetch_desc">YouTube Music에서 최신 메타데이터 가져오기</string>
+    <string name="refetch_desc">Glass Music에서 최신 메타데이터 가져오기</string>
     <string name="discord_activity_playing">플레이 중</string>
     <string name="lyrics_romanize_title">로마자 표기</string>
     <string name="no_match_found">일치하는 곡 없음</string>
@@ -2571,9 +2571,9 @@
     <string name="clipboard_copy_failed">클립보드에 복사하지 못했습니다</string>
     <string name="lyrics_search_online_query">%1$s %2$s 가사</string>
     <string name="playlist_cover_local">Metrolist에서만</string>
-    <string name="playlist_cover_local_description">YouTube Music은 그대로 두고 이 기기에서만 커버를 변경합니다.</string>
-    <string name="playlist_cover_youtube">YouTube Music과 동기화</string>
-    <string name="edit_playlist_cover_note">재생목록 커버를 YouTube Music과 동기화하려면 전화번호로 인증된 Google 계정이 필요합니다.</string>
+    <string name="playlist_cover_local_description">Glass Music은 그대로 두고 이 기기에서만 커버를 변경합니다.</string>
+    <string name="playlist_cover_youtube">Glass Music과 동기화</string>
+    <string name="edit_playlist_cover_note">재생목록 커버를 Glass Music과 동기화하려면 전화번호로 인증된 Google 계정이 필요합니다.</string>
     <string name="sleep_timer_fade_out_enabled">마지막 1분 동안 소리가 점점 작아집니다</string>
     <string name="external_activity_unavailable">이 작업을 열 수 있는 앱이 없거나 접근이 거부되었습니다.</string>
     <string name="classic_recommendations">이전 방식 추천</string>
@@ -2673,7 +2673,7 @@
     <string name="no_new_playlist_suggestions">새로 제안할 노래 없음</string>
     <string name="share_song_to_story">스토리에 공유</string>
     <string name="song_share_link">노래 링크</string>
-    <string name="song_share_link_description">song.link는 다른 음악 서비스에서 이 노래를 찾을 수 있는 페이지를 엽니다. 타임스탬프가 포함된 링크와 팟캐스트 에피소드는 항상 YouTube Music을 사용합니다.</string>
+    <string name="song_share_link_description">song.link는 다른 음악 서비스에서 이 노래를 찾을 수 있는 페이지를 엽니다. 타임스탬프가 포함된 링크와 팟캐스트 에피소드는 항상 Glass Music을 사용합니다.</string>
     <string name="library_albums_liked_empty">좋아요 표시한 앨범이 없습니다. 보관함 노래의 앨범을 보려면 보관함을 선택하세요.</string>
     <string name="legacy_shuffle_desc">이전 방식 셔플은 현재 노래를 맨 앞에 두고 이미 재생한 노래도 섞습니다. 끄면 앞으로 재생할 노래만 섞습니다. 자동 믹스나 추천으로 표시된 항목은 두 모드 모두에서 순서를 유지합니다.</string>
     <string name="upload_date">업로드 날짜</string>
@@ -2690,7 +2690,7 @@
     <string name="widget_track_description">%1$s, %2$s</string>
     <string name="widget_play_item">%1$s 재생</string>
     <string name="discord_logout_message">Discord에서 로그아웃되며 리치 프레즌스 업데이트가 중지됩니다.</string>
-    <string name="account_logout_message">이 기기에서 YouTube Music 계정이 로그아웃됩니다. 다운로드한 콘텐츠와 로컬 콘텐츠는 계속 사용할 수 있습니다.</string>
+    <string name="account_logout_message">이 기기에서 Glass Music 계정이 로그아웃됩니다. 다운로드한 콘텐츠와 로컬 콘텐츠는 계속 사용할 수 있습니다.</string>
     <string name="account_downloading_nightly_update">Nightly 업데이트 다운로드 중</string>
     <string name="account_nightly_update_available">새 Nightly 사용 가능</string>
     <string name="webview_runtime_unavailable">내장 브라우저를 시작하지 못했습니다. Microsoft Edge WebView2 Runtime을 설치하거나 복구한 후 Metrolist를 다시 시작하세요.</string>
@@ -2713,8 +2713,8 @@
     <string name="metroeq_preset_pop">팝</string>
     <string name="metroeq_preset_electronic">일렉트로닉</string>
     <string name="metroeq_preset_acoustic">어쿠스틱</string>
-    <string name="youtube_request_failed">YouTube Music에서 콘텐츠를 불러오지 못했습니다. 다시 시도하세요.</string>
-    <string name="youtube_request_failed_http">YouTube Music이 요청을 처리하지 못했습니다(HTTP %1$d). 나중에 다시 시도하세요.</string>
+    <string name="youtube_request_failed">Glass Music에서 콘텐츠를 불러오지 못했습니다. 다시 시도하세요.</string>
+    <string name="youtube_request_failed_http">Glass Music이 요청을 처리하지 못했습니다(HTTP %1$d). 나중에 다시 시도하세요.</string>
     <string name="lyrics_share_square_image">정사각형 이미지</string>
     <string name="lyrics_share_story_image">스토리 이미지</string>
     <string name="discord_presence_listening_to">듣는 중</string>

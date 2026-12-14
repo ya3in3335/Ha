@@ -267,7 +267,7 @@
     <string name="discord_login_description">Conectează-ți contul de Discord</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Stare</string>
-    <string name="discord_button1_text_default">Ascultă pe YouTube Music</string>
+    <string name="discord_button1_text_default">Ascultă pe Glass Music</string>
     <string name="discord_button2_text_default">Vizitează Metrolist</string>
     <string name="discord_status_authorizing">Se autorizează…</string>
     <string name="discord_status_not_initialized">Neinițializat</string>
@@ -707,7 +707,7 @@
     <string name="export_format_csv" translatable="false">CSV</string>
     <string name="export_format_csv_description">Listă de melodii pentru foi de calcul</string>
     <string name="export_format_m3u" translatable="false">M3U</string>
-    <string name="export_format_m3u_description">Fișier playlist cu linkuri YouTube Music</string>
+    <string name="export_format_m3u_description">Fișier playlist cu linkuri Glass Music</string>
     <string name="export_saved">Export salvat</string>
     <string name="full_screen">Ecran complet</string>
     <string name="enter_pip" tools:ignore="MissingTranslation">Intră în modul Picture-in-Picture</string>
@@ -864,7 +864,7 @@
     <string name="share_song">Distribuie melodia</string>
     <string name="shuffle_playlist">Amestecă playlistul</string>
     <string name="sign_in_on_tv">Autentifică-te pe televizor</string>
-    <string name="sign_in_to_youtube_music">Autentifică-te la YouTube Music</string>
+    <string name="sign_in_to_youtube_music">Autentifică-te la Glass Music</string>
     <string name="choose_youtube_channel">Alege un canal de YouTube</string>
     <string name="choose_youtube_channel_description">Acest cont Google are mai multe canale. Alege unul pe care vrei să-l folosești.</string>
     <string name="switch_youtube_channel">Schimbă canalul de YouTube</string>
@@ -883,7 +883,7 @@
     <string name="song_saved_to_library_description">Salvată în biblioteca ta</string>
     <string name="song_updated">Melodie actualizată</string>
     <string name="source">Sursă</string>
-    <string name="start_typing_to_search_music">Începe să scrii pentru a căuta pe YouTube Music</string>
+    <string name="start_typing_to_search_music">Începe să scrii pentru a căuta pe Glass Music</string>
     <string name="statistics_activity">Activitate</string>
     <string name="statistics_duration_hours_minutes">%1$dh %2$dm</string>
     <string name="statistics_duration_minutes">%1$dm</string>
@@ -924,7 +924,7 @@
     <string name="unlike">Anulează aprecierea</string>
     <string name="unlock_queue">Deblochează coada</string>
     <string name="upload">Încarcă</string>
-    <string name="uploaded_song_to_youtube_music">Melodii încărcate pe YouTube Music</string>
+    <string name="uploaded_song_to_youtube_music">Melodii încărcate pe Glass Music</string>
     <string name="use_search_text">Utilizează textul căutării</string>
     <string name="use_suggestion">Utilizează sugestia</string>
     <string name="song">Melodie</string>
@@ -1114,7 +1114,7 @@
     <string name="play_next_desc">Adaugă la începutul cozii</string>
     <string name="add_to_queue_desc">Adaugă la sfârșitul cozii</string>
     <string name="download_desc">Fă disponibil pentru redare offline</string>
-    <string name="refetch_desc">Preia metadatele cele mai recente de la YouTube Music</string>
+    <string name="refetch_desc">Preia metadatele cele mai recente de la Glass Music</string>
     <string name="cache_size_warning_title">Reduci limita de cache?</string>
     <string name="cache_size_warning_message">Limita nouă pentru cache este mai mică decât dimensiunea folosită în prezent (%1$s). Aplicația poate elimina unele fișiere din %2$s pentru a respecta noua limită. Continui?</string>
     <string name="lyrics_animation_style">Stil de animație pentru fiecare cuvânt</string>
@@ -1270,8 +1270,8 @@
     <string name="spotify_import_review">Verifică (%1$d)</string>
     <string name="spotify_import_limit_warning">Importurile Spotify sunt limitate la primele 5.000 de elemente din fiecare playlist.</string>
     <string name="spotify_import_choose_destination">Alege destinația</string>
-    <string name="spotify_import_destination_description">Creează un playlist YouTube Music sincronizat sau adaugă aceste melodii într-unul pe care îl poți edita.</string>
-    <string name="spotify_import_create_new_playlist">Creează un playlist nou YouTube Music</string>
+    <string name="spotify_import_destination_description">Creează un playlist Glass Music sincronizat sau adaugă aceste melodii într-unul pe care îl poți edita.</string>
+    <string name="spotify_import_create_new_playlist">Creează un playlist nou Glass Music</string>
     <string name="spotify_import_existing_playlists">Playlisturi existente</string>
     <string name="spotify_import_loading_library">Se încarcă biblioteca ta Spotify</string>
     <string name="spotify_import_loading_playlists">Se încarcă playlisturile Spotify</string>
@@ -1385,7 +1385,7 @@
     <string name="menu_add_to_queue">Adaugă la coadă</string>
     <string name="menu_show_artist_in_library">Afișează artistul în bibliotecă</string>
     <string name="menu_show_album_in_library">Afișează albumul în bibliotecă</string>
-    <string name="menu_show_in_youtube_music">Afișează pe YouTube Music</string>
+    <string name="menu_show_in_youtube_music">Afișează pe Glass Music</string>
     <string name="menu_love_song">Adaugă la Melodii apreciate</string>
     <string name="menu_unlove_song">Elimină din Melodii apreciate</string>
     <string name="menu_download">Descarcă</string>
@@ -1531,7 +1531,7 @@
     <string name="detail_available">Disponibil</string>
     <string name="detail_in_library">În bibliotecă</string>
     <string name="detail_remove_token">Elimină tokenul</string>
-    <string name="dislike_this_song_on_youtube_music">Apreciază negativ această melodie pe YouTube Music</string>
+    <string name="dislike_this_song_on_youtube_music">Apreciază negativ această melodie pe Glass Music</string>
     <string name="technical_information">Informații tehnice</string>
     <plurals name="n_song">
         <item quantity="one">%1$d melodie</item>
@@ -1587,9 +1587,9 @@
     <string name="cached_songs_empty">Nu există melodii în cache</string>
     <string name="cached_songs_empty_hint">Melodiile puse în cache în timpul redării vor apărea aici.</string>
     <string name="uploaded_songs_title">Melodii încărcate</string>
-    <string name="uploaded_songs_subtitle">Melodii pe care le-ai încărcat pe YouTube Music</string>
+    <string name="uploaded_songs_subtitle">Melodii pe care le-ai încărcat pe Glass Music</string>
     <string name="uploaded_songs_empty">Nu există melodii încărcate</string>
-    <string name="uploaded_songs_empty_hint">Melodiile pe care le-ai încărcat pe YouTube Music vor apărea aici.</string>
+    <string name="uploaded_songs_empty_hint">Melodiile pe care le-ai încărcat pe Glass Music vor apărea aici.</string>
     <string name="upload_action">Încarcă</string>
     <string name="uploading_action">Se încarcă</string>
     <string name="menu">Meniu</string>
@@ -1611,7 +1611,7 @@
     <string name="tray_quit_metrolist">Închide Metrolist</string>
     <string name="sign_in_discord">Autentifică-te la Discord</string>
     <string name="discord_sign_in_unavailable">Autentificarea la Discord nu este disponibilă</string>
-    <string name="sign_in_youtube_music">Autentifică-te la YouTube Music</string>
+    <string name="sign_in_youtube_music">Autentifică-te la Glass Music</string>
     <string name="webview_cleanup_failed">Profilul de autentificare WebView nu a putut fi eliminat.</string>
     <string name="clearing_signin_session">Se curăță sesiunea de conectare neterminată…</string>
     <string name="signin_cleanup_failed">Curățarea sesiunii de conectare a eșuat.</string>
@@ -1639,7 +1639,7 @@
     <string name="apple_music_artist_video_quality_description">Alege rezoluția maximă pentru videoclipurile de profil animate ale artiștilor</string>
     <string name="playback_error_sabr_attestation">YouTube a respins atestarea fluxului SABR.</string>
     <string name="playback_error_explicit_signed_in">Această piesă explicită nu poate fi redată cu sesiunea YouTube actuală.</string>
-    <string name="playback_error_explicit_sign_in">Autentifică-te la YouTube Music pentru a reda această piesă explicită.</string>
+    <string name="playback_error_explicit_sign_in">Autentifică-te la Glass Music pentru a reda această piesă explicită.</string>
     <string name="playback_error_no_playable_stream">Nu a fost găsit niciun flux audio redabil.</string>
     <string name="playback_error_track_unavailable">Această piesă nu este disponibilă.</string>
     <string name="playback_error_age_restricted">Această piesă este restricționată în funcție de vârstă.</string>
@@ -1663,8 +1663,8 @@
     <string name="import_provider_spotify_desc">Conectează-ți contul sau lipește un link Spotify</string>
     <string name="import_provider_apple_music" translatable="false">Apple Music</string>
     <string name="import_provider_apple_music_desc">Conectează-ți contul sau lipește un link Apple Music</string>
-    <string name="import_provider_youtube" translatable="false">YouTube Music</string>
-    <string name="import_provider_youtube_desc">Importă playlisturi publice din linkuri YouTube sau YouTube Music</string>
+    <string name="import_provider_youtube" translatable="false">Glass Music</string>
+    <string name="import_provider_youtube_desc">Importă playlisturi publice din linkuri YouTube sau Glass Music</string>
     <string name="import_provider_deezer" translatable="false">Deezer</string>
     <string name="import_provider_deezer_desc">Conectează-ți contul sau lipește un link Deezer</string>
     <string name="import_provider_tidal" translatable="false">Tidal</string>
@@ -1681,7 +1681,7 @@
     <string name="import_apple_music_account_playlists">Alege din biblioteca Apple Music</string>
     <string name="import_paste_apple_music_link">Lipește linkul Apple Music</string>
     <string name="import_paste_apple_music_hint" translatable="false">https://music.apple.com/.../playlist/...</string>
-    <string name="import_paste_youtube_link">Lipește linkul YouTube Music</string>
+    <string name="import_paste_youtube_link">Lipește linkul Glass Music</string>
     <string name="import_paste_youtube_hint" translatable="false">https://music.youtube.com/playlist?list=...</string>
     <string name="import_paste_deezer_link">Lipește linkul Deezer</string>
     <string name="import_paste_deezer_hint" translatable="false">https://www.deezer.com/playlist/...</string>
@@ -1746,7 +1746,7 @@
     <string name="import_error_no_tracks_to_import">Nu există piese de importat</string>
     <string name="import_error_no_library_matches">Nu s-a putut găsi o potrivire pentru nicio piesă din bibliotecă</string>
     <string name="import_error_generic">Importul a eșuat</string>
-    <string name="import_source_youtube_music">YouTube Music</string>
+    <string name="import_source_youtube_music">Glass Music</string>
     <string name="startup_error_title">Eroare la pornirea Metrolist</string>
     <string name="video_viewer">Vizualizator de videoclipuri</string>
     <string name="subtitles">Subtitrări</string>
@@ -2003,20 +2003,20 @@
     <string name="playlist_add_progress">S-au procesat %1$d din %2$d (de) piese</string>
     <string name="playlist_add_stopped">%1$d (de) piese au fost adăugate sau erau deja prezente; adăugarea a %2$d (de) piese rămâne neconfirmată. Piesele adăugate au fost păstrate.</string>
     <string name="playlist_add_uncertain">Este posibil ca ultima solicitare să fi reușit. Verifică playlistul înainte de a încerca din nou.</string>
-    <string name="upload_sign_in_required">Autentifică-te la YouTube Music înainte de a încărca melodii.</string>
-    <string name="upload_unsupported_type">YouTube Music nu acceptă acest format de fișier. Convertește-l la MP3, M4A, WMA, FLAC sau OGG înainte de a-l încărca. Fișierele OGG Opus (.opus) sunt de asemenea acceptate.</string>
+    <string name="upload_sign_in_required">Autentifică-te la Glass Music înainte de a încărca melodii.</string>
+    <string name="upload_unsupported_type">Glass Music nu acceptă acest format de fișier. Convertește-l la MP3, M4A, WMA, FLAC sau OGG înainte de a-l încărca. Fișierele OGG Opus (.opus) sunt de asemenea acceptate.</string>
     <string name="upload_empty_file">Fișierul selectat este gol sau dimensiunea lui nu este disponibilă.</string>
-    <string name="upload_too_large">Fișierele încărcate pe YouTube Music trebuie să fie mai mici de 300 MB.</string>
+    <string name="upload_too_large">Fișierele încărcate pe Glass Music trebuie să fie mai mici de 300 MB.</string>
     <string name="upload_http_error">Încărcarea a eșuat (%1$d).</string>
-    <string name="upload_already_exists">Această melodie este deja printre încărcările tale de pe YouTube Music.</string>
+    <string name="upload_already_exists">Această melodie este deja printre încărcările tale de pe Glass Music.</string>
     <string name="delete_upload">Șterge încărcarea</string>
-    <string name="delete_upload_question">Ștergi această încărcare de pe YouTube Music?</string>
+    <string name="delete_upload_question">Ștergi această încărcare de pe Glass Music?</string>
     <string name="like_all">Apreciază-le pe toate</string>
     <string name="dislike_all">Apreciază-le negativ pe toate</string>
     <string name="downloads_empty">Nicio descărcare în progres</string>
     <string name="downloads_empty_hint">Melodiile pe care le salvezi pentru ascultare offline vor apărea aici în timp ce se descarcă.</string>
     <string name="edit_playlist_cover">Editează coperta playlistului</string>
-    <string name="edit_playlist_cover_note">Sincronizarea unei coperte a unui playlist cu YouTube Music necesită un cont Google verificat cu un număr de telefon.</string>
+    <string name="edit_playlist_cover_note">Sincronizarea unei coperte a unui playlist cu Glass Music necesită un cont Google verificat cu un număr de telefon.</string>
     <string name="edit_playlist_cover_note_wait">După selectarea unei imagini, așteaptă un moment pentru ca coperta nouă să apară la playlistul tău</string>
     <string name="choose_from_library">Alege din bibliotecă</string>
     <string name="remove_custom_image">Elimină imaginea personalizată</string>
@@ -2341,8 +2341,8 @@
     <string name="device_connect_default_device">Dispozitiv de redare prestabilit</string>
     <string name="device_connect_default_device_description">Începe redarea pe acest dispozitiv asociat atunci când este conectat. Alege Niciunul pentru a elimina valoarea prestabilită.</string>
     <string name="listen_together_suggestion_auto_approved">Sugestie de melodie auto-aprobată</string>
-    <string name="album_save_to_account">Salvează în YouTube Music</string>
-    <string name="album_saved_to_account">Album salvat în contul de YouTube Music selectat.</string>
+    <string name="album_save_to_account">Salvează în Glass Music</string>
+    <string name="album_saved_to_account">Album salvat în contul de Glass Music selectat.</string>
     <string name="statistics_choose_dates">Alege datele</string>
     <string name="statistics_custom_dates">Interval personalizat</string>
     <string name="statistics_monday_week">Săptămână (luni–duminică)</string>
@@ -2387,7 +2387,7 @@
     <string name="keep_paused_on_song_change">Menține întreruperea în timpul schimbării melodiei</string>
     <string name="keep_paused_on_song_change_description">Rămâi pe pauză atunci când omiți sau selectezi o altă melodie pe acest dispozitiv</string>
     <string name="error_audio_output_unavailable">Ieșirea audio nu este disponibilă. Verifică-ți setările audio ale dispozitivului, apoi încearcă să redai din nou.</string>
-    <string name="playlist_removed_from_youtube">Acest playlist nu mai este disponibil pe YouTube music și a fost eliminat din biblioteca ta. Melodiile descărcate sunt încă disponibile.</string>
+    <string name="playlist_removed_from_youtube">Acest playlist nu mai este disponibil pe Glass Music și a fost eliminat din biblioteca ta. Melodiile descărcate sunt încă disponibile.</string>
     <string name="settings_appearance_overview">Temă, fonturi și aspectul playerului</string>
     <string name="settings_android_auto_overview">Playlisturi pentru condus și destinația adăugării rapide</string>
     <string name="settings_about_overview">Contribuitori, linkuri ale comunității și licențe</string>
@@ -2409,8 +2409,8 @@
     <string name="settings_release_overview">Note de lansare și opțiuni de instalare</string>
     <string name="settings_notification_access_summary">Alege ce notificări permite Android pentru Metrolist</string>
     <string name="settings_crash_reports_summary">Citește și partajează rapoartele de blocare salvate</string>
-    <string name="settings_content_language_summary">Limba folosită pentru căutările și recomandările YouTube Music</string>
-    <string name="settings_content_country_summary">Regiunea folosită pentru clasamentele și recomandările YouTube Music</string>
+    <string name="settings_content_language_summary">Limba folosită pentru căutările și recomandările Glass Music</string>
+    <string name="settings_content_country_summary">Regiunea folosită pentru clasamentele și recomandările Glass Music</string>
     <string name="settings_artist_icon_summary">Alege imagini de profil de pe YouTube, Apple Music, Last.fm sau personalizate</string>
     <string name="settings_artist_banner_summary">Alege imagini de banner de pe YouTube, Apple Music, Last.fm sau personalizate</string>
     <string name="settings_auto_playlist_summary">Afișează acest playlist automat în bibliotecă</string>
@@ -2546,9 +2546,9 @@
     <string name="discord_browser_open_failed">Browserul nu a putut fi deschis. Încearcă să-l deschizi din nou.</string>
     <string name="channel_switch_recovery_hint">Nu s-au putut încărca canalele tale de YouTube. Autentifică-te din nou pentru a-ți reîmprospăta sesiunea, apoi alege un canal.</string>
     <string name="channel_switch_sign_in_again">Autentifică-te din nou</string>
-    <string name="channel_switch_browse_hint">Deschide meniul cu fotografia de profil pe pagina YouTube Music și alege-ți canalul, apoi alege %1$s.</string>
+    <string name="channel_switch_browse_hint">Deschide meniul cu fotografia de profil pe pagina Glass Music și alege-ți canalul, apoi alege %1$s.</string>
     <string name="settings_library_grid_columns">Coloanele grilei bibliotecii</string>
-    <string name="youtube_sync_failed">Nu s-a putut sincroniza cu YouTube Music. Verifică-ți conexiunea sau autentifică-te din nou.</string>
+    <string name="youtube_sync_failed">Nu s-a putut sincroniza cu Glass Music. Verifică-ți conexiunea sau autentifică-te din nou.</string>
     <string name="playlist_picker_library_order">Ordine bibliotecă</string>
     <string name="ai_translation_failed">Traducerea cu AI a eșuat</string>
     <string name="ai_setup_title">Configurează traducerea versurilor cu AI</string>
@@ -2703,7 +2703,7 @@
     <string name="duration_three_units">%1$s, %2$s și %3$s</string>
     <string name="duration_two_units">%1$s, %2$s</string>
     <string name="song_share_link">Linkuri melodie</string>
-    <string name="song_share_link_description">song.link deschide o pagină cu melodia pe alte servicii de muzică. Linkurile cu marcaj de timp și episoadele de podcast folosesc întotdeauna YouTube Music.</string>
+    <string name="song_share_link_description">song.link deschide o pagină cu melodia pe alte servicii de muzică. Linkurile cu marcaj de timp și episoadele de podcast folosesc întotdeauna Glass Music.</string>
     <string name="lyrics_always_show_background_lines">Afișează mereu vocile de fundal</string>
     <string name="lyrics_always_show_background_lines_description">Menține vocile de fundal vizibile atunci când versul lor principal este inactiv</string>
     <string name="car_lights_title">Lumini mașină</string>
@@ -2781,8 +2781,8 @@
     <string name="application_failure_log_raw_description">Evenimentele de redare și erorile aplicației sunt înregistrate aici. Evenimentele interfeței de utilizator sunt excluse.</string>
     <string name="application_failure_log_raw_empty">Nu există încă evenimente înregistrate.</string>
     <string name="playlist_cover_local">Doar pe Metrolist</string>
-    <string name="playlist_cover_local_description">Modifică coperta pe acest dispozitiv fără a o modifica pe YouTube Music.</string>
-    <string name="playlist_cover_youtube">Sincronizează cu YouTube Music</string>
+    <string name="playlist_cover_local_description">Modifică coperta pe acest dispozitiv fără a o modifica pe Glass Music.</string>
+    <string name="playlist_cover_youtube">Sincronizează cu Glass Music</string>
     <string name="app_icon_aurum_dark">Aurum întunecat</string>
     <string name="app_icon_aurum_light">Aurum luminos</string>
     <string name="app_icon_haze_dark">Ceață întunecată</string>
@@ -2823,14 +2823,14 @@
     <string name="updates_install_status_storage">Spațiu de stocare insuficient pentru a instala actualizarea.</string>
     <string name="library_albums_liked_empty">Niciun album apreciat. Selectează Bibliotecă pentru a vedea albume din melodiile din biblioteca ta.</string>
     <string name="discord_logout_message">Vei fi deconectat de la Discord și Rich Presence-ul nu va mai fi actualizat.</string>
-    <string name="account_logout_message">Vei fi deconectat de la contul tău de YouTube Music de pe acest dispozitiv. Conținutul descărcat și local va rămâne disponibil.</string>
+    <string name="account_logout_message">Vei fi deconectat de la contul tău de Glass Music de pe acest dispozitiv. Conținutul descărcat și local va rămâne disponibil.</string>
     <string name="go_forward">Mergi înainte</string>
     <string name="desktop_show_taskbar_progress">Arată progresul redării pe bara de activități</string>
     <string name="desktop_show_taskbar_progress_desc">Afișează procesul piesei curente pe pictograma din bara de activități</string>
     <string name="multiline_song_titles">Titluri melodii pe mai multe rânduri</string>
     <string name="multiline_song_titles_description">Permite titlurile lungi ale melodiilor din liste să se încadreze pe până la 3 rânduri în loc ca acestea să fie trunchiate</string>
-    <string name="youtube_request_failed">Nu s-a putut încărca conținutul de la YouTube Music. Încearcă din nou.</string>
-    <string name="youtube_request_failed_http">YouTube Music nu a putut finaliza cererea (HTTP %1$d). Încearcă din nou mai târziu.</string>
+    <string name="youtube_request_failed">Nu s-a putut încărca conținutul de la Glass Music. Încearcă din nou.</string>
+    <string name="youtube_request_failed_http">Glass Music nu a putut finaliza cererea (HTTP %1$d). Încearcă din nou mai târziu.</string>
     <string name="wrapped_short">Retrospectivă</string>
     <string name="wrapped_peak_hour">Ora ta de vârf</string>
     <string name="wrapped_longest_streak">Cea mai lungă serie a ta</string>

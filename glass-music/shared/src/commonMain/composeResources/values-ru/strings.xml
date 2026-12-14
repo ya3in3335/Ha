@@ -35,7 +35,7 @@
     <string name="filter_all">Все</string>
     <string name="filter_videos">Видео</string>
     <string name="filter_community_playlists">Пользовательские плейлисты</string>
-    <string name="filter_featured_playlists">Плейлисты YouTube Music</string>
+    <string name="filter_featured_playlists">Плейлисты Glass Music</string>
     <string name="other_versions">Другие версии</string>
     <string name="liked_songs">Понравившиеся треки</string>
     <string name="downloaded_songs">Скачанные треки</string>
@@ -275,7 +275,7 @@
     <string name="discord_login_description">Подключите свой аккаунт Discord</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Состояние</string>
-    <string name="discord_button1_text_default">Слушать в YouTube Music</string>
+    <string name="discord_button1_text_default">Слушать в Glass Music</string>
     <string name="discord_button2_text_default">Посетить Metrolist</string>
     <string name="discord_status_authorizing">Авторизация…</string>
     <string name="discord_status_not_initialized">Не инициализировано</string>
@@ -720,7 +720,7 @@
     <string name="export_format_csv" translatable="false">CSV</string>
     <string name="export_format_csv_description">Список песен для электронных таблиц</string>
     <string name="export_format_m3u" translatable="false">M3U</string>
-    <string name="export_format_m3u_description">Файл плейлиста со ссылками на YouTube Music</string>
+    <string name="export_format_m3u_description">Файл плейлиста со ссылками на Glass Music</string>
     <string name="export_saved">Экспорт сохранен</string>
     <string name="full_screen">На весь экран</string>
     <string name="enter_pip" tools:ignore="MissingTranslation">Войти в picture-in-picture</string>
@@ -876,7 +876,7 @@
     <string name="share_song">Поделиться песней</string>
     <string name="shuffle_playlist">Перемешать плейлист</string>
     <string name="sign_in_on_tv">Войти на ТВ</string>
-    <string name="sign_in_to_youtube_music">Войти в YouTube Music</string>
+    <string name="sign_in_to_youtube_music">Войти в Glass Music</string>
     <string name="choose_youtube_channel">Выберите канал YouTube</string>
     <string name="choose_youtube_channel_description">У этого аккаунта Google несколько каналов. Выберите нужный.</string>
     <string name="switch_youtube_channel">Сменить канал YouTube</string>
@@ -895,7 +895,7 @@
     <string name="song_saved_to_library_description">Сохранено в вашу библиотеку</string>
     <string name="song_updated">Песня обновлена</string>
     <string name="source">Источник</string>
-    <string name="start_typing_to_search_music">Начните вводить текст для поиска в YouTube Music</string>
+    <string name="start_typing_to_search_music">Начните вводить текст для поиска в Glass Music</string>
     <string name="statistics_activity">Активность</string>
     <string name="statistics_duration_hours_minutes">%1$dч %2$dм</string>
     <string name="statistics_duration_minutes">%1$dм</string>
@@ -936,7 +936,7 @@
     <string name="unlike">Убрать отметку «Нравится»</string>
     <string name="unlock_queue">Разблокировать очередь</string>
     <string name="upload">Загрузить</string>
-    <string name="uploaded_song_to_youtube_music">Песня загружена в YouTube Music</string>
+    <string name="uploaded_song_to_youtube_music">Песня загружена в Glass Music</string>
     <string name="use_search_text">Использовать текст поиска</string>
     <string name="use_suggestion">Использовать предложение</string>
     <string name="song">Песня</string>
@@ -1146,7 +1146,7 @@
     <string name="play_next_desc">Добавить в начало очереди</string>
     <string name="add_to_queue_desc">Добавить в конец очереди</string>
     <string name="download_desc">Сделать доступным для офлайн-воспроизведения</string>
-    <string name="refetch_desc">Получить актуальные метаданные из YouTube Music</string>
+    <string name="refetch_desc">Получить актуальные метаданные из Glass Music</string>
     <string name="cache_size_warning_title">Уменьшить лимит кэша?</string>
     <string name="cache_size_warning_message">Новый лимит кэша меньше текущего размера (%1$s). Приложение может удалить некоторые файлы из %2$s для соблюдения нового лимита. Продолжить?</string>
     <string name="lyrics_animation_style">Стиль пословной анимации</string>
@@ -1303,8 +1303,8 @@
     <string name="spotify_import_review">Просмотр (%1$d)</string>
     <string name="spotify_import_limit_warning">Импорт из Spotify ограничен первыми 5,000 элементами в каждом плейлисте.</string>
     <string name="spotify_import_choose_destination">Выберите место назначения</string>
-    <string name="spotify_import_destination_description">Создать синхронизированный плейлист YouTube Music, или добавить те песни которые вы можете редактировать.</string>
-    <string name="spotify_import_create_new_playlist">Создать новый плейлист YouTube Music</string>
+    <string name="spotify_import_destination_description">Создать синхронизированный плейлист Glass Music, или добавить те песни которые вы можете редактировать.</string>
+    <string name="spotify_import_create_new_playlist">Создать новый плейлист Glass Music</string>
     <string name="spotify_import_existing_playlists">Существующие плейлисты</string>
     <string name="spotify_import_loading_library">Загрузка вашей библиотеки Spotify</string>
     <string name="spotify_import_loading_playlists">Загрузка плейлистов Spotify</string>
@@ -1424,7 +1424,7 @@
     <string name="menu_add_to_queue">Добавить в очередь</string>
     <string name="menu_show_artist_in_library">Показать исполнителя в библиотеке</string>
     <string name="menu_show_album_in_library">Показать альбом в библиотеке</string>
-    <string name="menu_show_in_youtube_music">Показать в YouTube Music</string>
+    <string name="menu_show_in_youtube_music">Показать в Glass Music</string>
     <string name="menu_love_song">Добавить в понравившиеся</string>
     <string name="menu_unlove_song">Удалить из понравившихся</string>
     <string name="menu_download">Скачать</string>
@@ -1570,7 +1570,7 @@
     <string name="detail_available">Доступно</string>
     <string name="detail_in_library">В библиотеке</string>
     <string name="detail_remove_token">Убрать токен</string>
-    <string name="dislike_this_song_on_youtube_music">Поставить этому треку отметку «Не нравится» в YouTube Music</string>
+    <string name="dislike_this_song_on_youtube_music">Поставить этому треку отметку «Не нравится» в Glass Music</string>
     <string name="technical_information">Техническая информация</string>
     <plurals name="n_song">
         <item quantity="one">%1$d песня</item>
@@ -1626,9 +1626,9 @@
     <string name="cached_songs_empty">Нет кэшированных песен</string>
     <string name="cached_songs_empty_hint">Здесь будут отображаться треки, кэшированные во время воспроизведения.</string>
     <string name="uploaded_songs_title">Загруженные песни</string>
-    <string name="uploaded_songs_subtitle">Песни, которые вы загрузили в YouTube Music</string>
+    <string name="uploaded_songs_subtitle">Песни, которые вы загрузили в Glass Music</string>
     <string name="uploaded_songs_empty">Нет загруженных песен</string>
-    <string name="uploaded_songs_empty_hint">Треки, которые вы загрузите в YouTube Music, появятся здесь.</string>
+    <string name="uploaded_songs_empty_hint">Треки, которые вы загрузите в Glass Music, появятся здесь.</string>
     <string name="upload_action">Загрузить</string>
     <string name="uploading_action">Загрузка</string>
     <string name="menu">Меню</string>
@@ -1650,7 +1650,7 @@
     <string name="tray_quit_metrolist">Выйти из Metrolist</string>
     <string name="sign_in_discord">Войти в Discord</string>
     <string name="discord_sign_in_unavailable">Вход в Discord недоступен</string>
-    <string name="sign_in_youtube_music">Войти в YouTube Music</string>
+    <string name="sign_in_youtube_music">Войти в Glass Music</string>
     <string name="webview_cleanup_failed">Не удалось удалить профиль входа WebView.</string>
     <string name="clearing_signin_session">Очистка незавершенной сессии входа…</string>
     <string name="signin_cleanup_failed">Очистка сессии входа не удалась.</string>
@@ -1678,7 +1678,7 @@
     <string name="apple_music_artist_video_quality_description">Выберите максимальное разрешение для анимированных видео профиля исполнителя</string>
     <string name="playback_error_sabr_attestation">YouTube отказал в аттестации потока SABR.</string>
     <string name="playback_error_explicit_signed_in">Этот нецензурный трек недоступен для воспроизведения с текущей сессией YouTube.</string>
-    <string name="playback_error_explicit_sign_in">Войдите в YouTube Music, чтобы воспроизвести этот нецензурный трек.</string>
+    <string name="playback_error_explicit_sign_in">Войдите в Glass Music, чтобы воспроизвести этот нецензурный трек.</string>
     <string name="playback_error_no_playable_stream">Не удалось найти воспроизводимый аудио поток.</string>
     <string name="playback_error_track_unavailable">Этот трек недоступен.</string>
     <string name="playback_error_age_restricted">Этот трек имеет возрастные ограничения.</string>
@@ -1700,7 +1700,7 @@
     <string name="playlist_imports_title">Импорты плейлиста</string>
     <string name="import_provider_spotify_desc">Подключите ваш аккаунт или вставьте ссылку на Spotify</string>
     <string name="import_provider_apple_music_desc">Подключите ваш аккаунт или вставьте ссылку на Apple Music</string>
-    <string name="import_provider_youtube_desc">Импортируйте публичные плейлисты из ссылок YouTube или YouTube Music</string>
+    <string name="import_provider_youtube_desc">Импортируйте публичные плейлисты из ссылок YouTube или Glass Music</string>
     <string name="import_provider_deezer_desc">Подключите ваш аккаунт или вставьте ссылку на Deezer</string>
     <string name="import_provider_tidal_desc">Подключите ваш аккаунт или вставьте ссылку на Tidal</string>
     <string name="import_provider_amazon_desc">Подключите ваш аккаунт или вставьте ссылку на Amazon Music</string>
@@ -1712,7 +1712,7 @@
     <string name="import_connect_apple_music_account">Войти с аккаунтом Apple Music</string>
     <string name="import_apple_music_account_playlists">Выбрать из библиотеки Apple Music</string>
     <string name="import_paste_apple_music_link">Вставить ссылку Apple Music</string>
-    <string name="import_paste_youtube_link">Вставить ссылку YouTube Music</string>
+    <string name="import_paste_youtube_link">Вставить ссылку Glass Music</string>
     <string name="import_paste_deezer_link">Вставить ссылку Deezer</string>
     <string name="import_paste_tidal_prompt">Вставить ссылку Tidal</string>
     <string name="import_paste_amazon_prompt">Вставить ссылку Amazon Music</string>
@@ -1773,7 +1773,7 @@
     <string name="import_error_no_tracks_to_import">Нет треков для импорта</string>
     <string name="import_error_no_library_matches">Не удалось сопоставить треки с музыкальной библиотекой</string>
     <string name="import_error_generic">Ошибка импорта</string>
-    <string name="import_source_youtube_music">YouTube Music</string>
+    <string name="import_source_youtube_music">Glass Music</string>
     <string name="startup_error_title">Ошибка запуска Metrolist</string>
     <string name="video_viewer">Видеоплеер</string>
     <string name="subtitles">Субтитры</string>
@@ -1911,14 +1911,14 @@
     <string name="playlist_add_progress">Обработано %1$d из %2$d треков</string>
     <string name="playlist_add_stopped">Добавлено или уже присутствует: %1$d треков; добавление %2$d треков остаётся неподтверждённым. Добавленные треки сохранены.</string>
     <string name="playlist_add_uncertain">Последний запрос мог завершиться успешно. Проверьте плейлист перед повторной попыткой.</string>
-    <string name="upload_sign_in_required">Войдите в YouTube Music перед загрузкой треков.</string>
-    <string name="upload_unsupported_type">YouTube Music не поддерживает этот формат файлов. Перед загрузкой преобразуйте его в формат MP3, M4A, WMA, FLAC или OGG. Также поддерживаются файлы Ogg Opus (.opus).</string>
+    <string name="upload_sign_in_required">Войдите в Glass Music перед загрузкой треков.</string>
+    <string name="upload_unsupported_type">Glass Music не поддерживает этот формат файлов. Перед загрузкой преобразуйте его в формат MP3, M4A, WMA, FLAC или OGG. Также поддерживаются файлы Ogg Opus (.opus).</string>
     <string name="upload_empty_file">Выбранный файл пуст или его размер недоступен.</string>
-    <string name="upload_too_large">Размер файлов для загрузки в YouTube Music должен быть меньше 300 МБ.</string>
+    <string name="upload_too_large">Размер файлов для загрузки в Glass Music должен быть меньше 300 МБ.</string>
     <string name="upload_http_error">Загрузка не удалась (%1$d).</string>
-    <string name="upload_already_exists">Эта песня уже есть в ваших загрузках YouTube Music.</string>
+    <string name="upload_already_exists">Эта песня уже есть в ваших загрузках Glass Music.</string>
     <string name="delete_upload">Удалить загрузку</string>
-    <string name="delete_upload_question">Удалить эту загрузку из YouTube Music?</string>
+    <string name="delete_upload_question">Удалить эту загрузку из Glass Music?</string>
     <string name="like_all">Отметить все как «Нравится»</string>
     <string name="dislike_all">Убрать все отметки «Нравится»</string>
     <string name="import_error_playlist_tracks_unavailable">Не удалось загрузить треки плейлиста из %1$s. Экспортируйте плейлист и вставьте список треков.</string>
@@ -2062,8 +2062,8 @@
     <string name="settings_release_overview">Сведения о версии и варианты установки</string>
     <string name="settings_notification_access_summary">Выберите, какие уведомления Android разрешает для Metrolist</string>
     <string name="settings_crash_reports_summary">Читайте сохранённые отчёты о сбоях и делитесь ими</string>
-    <string name="settings_content_language_summary">Язык поиска и рекомендаций YouTube Music</string>
-    <string name="settings_content_country_summary">Регион для хит-парадов и рекомендаций YouTube Music</string>
+    <string name="settings_content_language_summary">Язык поиска и рекомендаций Glass Music</string>
+    <string name="settings_content_country_summary">Регион для хит-парадов и рекомендаций Glass Music</string>
     <string name="settings_artist_icon_summary">Выберите изображения профиля из YouTube, Apple Music, Last.fm или свои</string>
     <string name="settings_artist_banner_summary">Выберите баннеры из YouTube, Apple Music, Last.fm или свои</string>
     <string name="settings_auto_playlist_summary">Показывать этот автоматический плейлист в библиотеке</string>
@@ -2132,7 +2132,7 @@
     <string name="lyrics_capability_unsynced">Без синхронизации</string>
     <string name="lyrics_youtube_captions">Субтитры YouTube</string>
     <string name="edit_playlist_cover">Изменить обложку альбома</string>
-    <string name="edit_playlist_cover_note">Для синхронизации обложки плейлиста с YouTube Music требуется аккаунт Google, подтверждённый по номеру телефона.</string>
+    <string name="edit_playlist_cover_note">Для синхронизации обложки плейлиста с Glass Music требуется аккаунт Google, подтверждённый по номеру телефона.</string>
     <string name="edit_playlist_cover_note_wait">После выбора изображения подождите немного, пока новая обложка появится в вашем плейлисте</string>
     <string name="choose_from_library">Выбрать из библиотеки</string>
     <string name="remove_custom_image">Удалить изменённую обложку</string>
@@ -2271,8 +2271,8 @@
     <string name="device_connect_default_device">Устройство воспроизведения по умолчанию</string>
     <string name="device_connect_default_device_description">Запустить воспроизведение на этом сопряженном устройстве при его подключении. Выберите «Нет», чтобы сбросить настройку по умолчанию.</string>
     <string name="listen_together_suggestion_auto_approved">Предложение песни одобрено автоматически</string>
-    <string name="album_save_to_account">Сохранить в YouTube Music</string>
-    <string name="album_saved_to_account">Альбом сохранен в выбранной учетной записи YouTube Music.</string>
+    <string name="album_save_to_account">Сохранить в Glass Music</string>
+    <string name="album_saved_to_account">Альбом сохранен в выбранной учетной записи Glass Music.</string>
     <string name="statistics_choose_dates">Выберите даты</string>
     <string name="statistics_custom_dates">Произвольный период</string>
     <string name="statistics_monday_week">Неделя (понедельник–воскресенье)</string>
@@ -2319,7 +2319,7 @@
     <string name="keep_paused_on_song_change">Сохранять паузу при смене песни</string>
     <string name="keep_paused_on_song_change_description">При пропуске или выборе другого трека на этом устройстве, воспроизведение останется в режиме паузы</string>
     <string name="error_audio_output_unavailable">Аудиовыход недоступен. Проверьте системные настройки звука и повторите попытку воспроизведения.</string>
-    <string name="playlist_removed_from_youtube">Этот плейлист больше недоступен на YouTube Music и был удален из вашей библиотеки. Загруженные песни по-прежнему доступны.</string>
+    <string name="playlist_removed_from_youtube">Этот плейлист больше недоступен на Glass Music и был удален из вашей библиотеки. Загруженные песни по-прежнему доступны.</string>
     <string name="mini_player_cookie_artwork">Обложка в форме «печеньки»</string>
     <string name="mini_player_shape_motion">Вращать «печеньку» во время воспроизведения</string>
     <string name="mini_player_progress_overlay">Кольцо прогресса на обложке</string>
@@ -2574,7 +2574,7 @@
     <string name="switch_to_audio">Переключить на аудио</string>
     <string name="prefer_word_synced_lyrics">Предпочитать текст с пословной синхронизацией</string>
     <string name="channel_switch_sign_in_again">Войти снова</string>
-    <string name="youtube_sync_failed">Не удалось выполнить синхронизацию с YouTube Music. Проверьте подключение или войдите заново.</string>
+    <string name="youtube_sync_failed">Не удалось выполнить синхронизацию с Glass Music. Проверьте подключение или войдите заново.</string>
     <string name="ai_translation_failed">ИИ-перевод не удался</string>
     <string name="ai_translation_failed_privacy">ИИ-перевод заблокирован из-за настроек конфиденциальности</string>
     <string name="ai_translation_failed_key">ИИ-перевод не удался: неверный или просроченный ключ</string>
@@ -2623,7 +2623,7 @@
     <string name="discord_open_browser_again">Открыть снова</string>
     <string name="discord_browser_open_failed">Не удалось открыть браузер. Попробуйте открыть его ещё раз.</string>
     <string name="channel_switch_recovery_hint">Не удалось загрузить ваши каналы YouTube. Войдите заново, чтобы обновить сессию, а затем выберите канал.</string>
-    <string name="channel_switch_browse_hint">Откройте меню с аватаром на странице YouTube Music, выберите свой канал, а затем выберите %1$s.</string>
+    <string name="channel_switch_browse_hint">Откройте меню с аватаром на странице Glass Music, выберите свой канал, а затем выберите %1$s.</string>
     <string name="lyrics_curated_by">(прислано %1$s)</string>
     <string name="hidden_home_items_desc">Отображать скрытых на главной странице исполнителей и подкасты и отменять их скрытие. Вручную закреплённые элементы Быстрого выбора остаются видимыми.</string>
     <string name="active_lyrics_alignment">Выравнивание текущей строки текста песни</string>
@@ -2781,7 +2781,7 @@
     <string name="already_in_playlist">Уже добавлено</string>
     <string name="no_new_playlist_suggestions">Нет новых предложенных плейлистов</string>
     <string name="song_share_link">Ссылки на трек</string>
-    <string name="song_share_link_description">song.link открывает страницу трека в других музыкальных сервисах. Для ссылок с меткой времени и выпусков подкастов всегда используется YouTube Music.</string>
+    <string name="song_share_link_description">song.link открывает страницу трека в других музыкальных сервисах. Для ссылок с меткой времени и выпусков подкастов всегда используется Glass Music.</string>
     <string name="resume_on_bluetooth_connect">Возобновлять при подключении Bluetooth</string>
     <string name="resume_on_bluetooth_connect_desc">Возобновлять приостановленное воспроизведение при подключении аудиоустройства Bluetooth, пока работает служба воспроизведения.</string>
     <string name="cast_volume_step">Шаг громкости при трансляции</string>
@@ -2850,8 +2850,8 @@
     <string name="lyrics_always_show_background_lines">Всегда показывать бэк-вокал</string>
     <string name="lyrics_always_show_background_lines_description">Оставлять бэк-вокал видимым, когда основная строка неактивна</string>
     <string name="playlist_cover_local">Только в Metrolist</string>
-    <string name="playlist_cover_local_description">Изменить обложку на этом устройстве, не затрагивая YouTube Music.</string>
-    <string name="playlist_cover_youtube">Синхронизировать с YouTube Music</string>
+    <string name="playlist_cover_local_description">Изменить обложку на этом устройстве, не затрагивая Glass Music.</string>
+    <string name="playlist_cover_youtube">Синхронизировать с Glass Music</string>
     <string name="app_icon_aurum_dark">Аурум (тёмная)</string>
     <string name="app_icon_aurum_light">Аурум (светлая)</string>
     <string name="app_icon_haze_dark">Дымка (тёмная)</string>
@@ -2880,14 +2880,14 @@
     <string name="updates_install_status_storage">Недостаточно свободного места для установки обновления.</string>
     <string name="library_albums_liked_empty">Нет понравившихся альбомов. Выберите «Библиотека», чтобы увидеть альбомы из вашей библиотеки.</string>
     <string name="discord_logout_message">Вы выйдете из аккаунта Discord, и статус Rich Presence перестанет обновляться.</string>
-    <string name="account_logout_message">Вы выйдете из аккаунта YouTube Music на этом устройстве. Скачанный и локальный контент останется доступным.</string>
+    <string name="account_logout_message">Вы выйдете из аккаунта Glass Music на этом устройстве. Скачанный и локальный контент останется доступным.</string>
     <string name="linux_audio_legacy_fallback">Metrolist использует PipeWire для работы со звуком в Linux. PipeWire недоступен, поэтому для воспроизведения используется устаревший вывод звука. Пользователи PulseAudio могут и дальше слушать музыку или перейти на PipeWire.</string>
     <string name="clipboard_copy_failed">Не удалось скопировать в буфер обмена</string>
     <string name="external_activity_unavailable">Нет доступного приложения для выполнения этого действия, или в доступе отказано.</string>
     <string name="theme_palette_dynamic">Динамический</string>
     <string name="go_forward">Вперёд</string>
-    <string name="youtube_request_failed">Не удалось загрузить контент из YouTube Music. Повторите попытку.</string>
-    <string name="youtube_request_failed_http">YouTube Music не удалось выполнить запрос (HTTP %1$d). Повторите попытку позже.</string>
+    <string name="youtube_request_failed">Не удалось загрузить контент из Glass Music. Повторите попытку.</string>
+    <string name="youtube_request_failed_http">Glass Music не удалось выполнить запрос (HTTP %1$d). Повторите попытку позже.</string>
     <string name="view_artists">Показать исполнителей</string>
     <string name="discord_browsing">Просматривает</string>
     <string name="app_icon_metromallow">Metromallow</string>

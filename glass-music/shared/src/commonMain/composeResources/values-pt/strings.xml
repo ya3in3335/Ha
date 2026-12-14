@@ -265,7 +265,7 @@
     <string name="discord_login_description">Conecta a tua conta do Discord</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Estado</string>
-    <string name="discord_button1_text_default">Ouvir no YouTube Music</string>
+    <string name="discord_button1_text_default">Ouvir no Glass Music</string>
     <string name="discord_button2_text_default">Visitar o Metrolist</string>
     <string name="discord_status_authorizing">Autorizando…</string>
     <string name="discord_status_not_initialized">Não inicializado</string>
@@ -678,14 +678,14 @@
     <string name="playlist_add_progress">Processadas %1$d de %2$d músicas</string>
     <string name="playlist_add_stopped">%1$d músicas adicionadas ou já presentes; a adição de %2$d músicas continua por confirmar. As músicas adicionadas foram mantidas.</string>
     <string name="playlist_add_uncertain">O último pedido pode ter sido bem-sucedido. Verifique a lista de reprodução antes de tentar novamente.</string>
-    <string name="upload_sign_in_required">Inicie sessão no YouTube Music antes de carregar músicas.</string>
+    <string name="upload_sign_in_required">Inicie sessão no Glass Music antes de carregar músicas.</string>
     <string name="upload_unsupported_type">Tipo de ficheiro não suportado. Utilize mp3, m4a, wma, flac ou ogg.</string>
     <string name="upload_empty_file">O ficheiro selecionado está vazio ou o seu tamanho não está disponível.</string>
-    <string name="upload_too_large">Os ficheiros carregados para o YouTube Music devem ter menos de 300 MB.</string>
+    <string name="upload_too_large">Os ficheiros carregados para o Glass Music devem ter menos de 300 MB.</string>
     <string name="upload_http_error">O carregamento falhou (%1$d).</string>
-    <string name="upload_already_exists">Esta música já está nos seus carregamentos do YouTube Music.</string>
+    <string name="upload_already_exists">Esta música já está nos seus carregamentos do Glass Music.</string>
     <string name="delete_upload">Eliminar carregamento</string>
-    <string name="delete_upload_question">Eliminar este carregamento do YouTube Music?</string>
+    <string name="delete_upload_question">Eliminar este carregamento do Glass Music?</string>
     <string name="like_all">Gostar de tudo</string>
     <string name="dislike_all">Remover todos os gostos</string>
     <string name="import_error_playlist_tracks_unavailable">Não foi possível carregar as músicas da lista de reprodução do %1$s. Exporte a lista de reprodução e cole a lista de músicas.</string>
@@ -827,7 +827,7 @@
     <string name="onboarding_backup_picker_error">Não foi possível abrir o seletor de cópias de segurança: %1$s</string>
     <string name="onboarding_backup_restore_failed">O restauro falhou: %1$s</string>
     <string name="new_badge">Novo</string>
-    <string name="start_typing_to_search_music">Começa a escrever para pesquisar no YouTube Music</string>
+    <string name="start_typing_to_search_music">Começa a escrever para pesquisar no Glass Music</string>
     <string name="filter_episodes">Episódios</string>
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s Hz</string>
@@ -857,8 +857,8 @@
     <string name="settings_release_overview">Notas de versão e opções de instalação</string>
     <string name="settings_notification_access_summary">Escolha as notificações que o Android permite para o Metrolist</string>
     <string name="settings_crash_reports_summary">Leia e partilhe relatórios de falhas guardados</string>
-    <string name="settings_content_language_summary">Idioma das pesquisas e recomendações do YouTube Music</string>
-    <string name="settings_content_country_summary">Região das tabelas de êxitos e recomendações do YouTube Music</string>
+    <string name="settings_content_language_summary">Idioma das pesquisas e recomendações do Glass Music</string>
+    <string name="settings_content_country_summary">Região das tabelas de êxitos e recomendações do Glass Music</string>
     <string name="settings_artist_icon_summary">Escolha imagens de perfil do YouTube, Apple Music, Last.fm ou personalizadas</string>
     <string name="settings_artist_banner_summary">Escolha imagens de faixa do YouTube, Apple Music, Last.fm ou personalizadas</string>
     <string name="settings_auto_playlist_summary">Mostre esta lista automática na sua biblioteca</string>

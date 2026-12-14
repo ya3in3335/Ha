@@ -262,7 +262,7 @@
     <string name="discord_login_description">Connecta el teu compte de Discord</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Estat</string>
-    <string name="discord_button1_text_default">Escolta a YouTube Music</string>
+    <string name="discord_button1_text_default">Escolta a Glass Music</string>
     <string name="discord_button2_text_default">Visita Metrolist</string>
     <string name="discord_status_authorizing">Autoritzant…</string>
     <string name="discord_status_not_initialized">No inicialitzat</string>
@@ -695,7 +695,7 @@
     <string name="export_album">Exporta àlbum</string>
     <string name="export_collection">Exporta %1$s</string>
     <string name="export_format_csv_description">Llista de cançons per a fulls de càlcul</string>
-    <string name="export_format_m3u_description">Fitxer de llista de reproducció amb enllaços de YouTube Music</string>
+    <string name="export_format_m3u_description">Fitxer de llista de reproducció amb enllaços de Glass Music</string>
     <string name="export_saved">Exportació guardada</string>
     <string name="full_screen">Pantalla completa</string>
     <string name="enter_pip" tools:ignore="MissingTranslation">Entra en mode d’imatge dins d’imatge</string>
@@ -850,7 +850,7 @@
     <string name="share_song">Comparteix cançó</string>
     <string name="shuffle_playlist">Reprodueix la llista aleatòriament</string>
     <string name="sign_in_on_tv">Inicia sessió a la TV</string>
-    <string name="sign_in_to_youtube_music">Inicia sessió a YouTube Music</string>
+    <string name="sign_in_to_youtube_music">Inicia sessió a Glass Music</string>
     <string name="choose_youtube_channel">Tria un canal de YouTube</string>
     <string name="choose_youtube_channel_description">Aquest compte de Google té diversos canals. Tria el que vols utilitzar.</string>
     <string name="switch_youtube_channel">Canvia el canal de YouTube</string>
@@ -869,7 +869,7 @@
     <string name="song_saved_to_library_description">Guardat a la teva biblioteca</string>
     <string name="song_updated">Cançó actualitzada</string>
     <string name="source">Font</string>
-    <string name="start_typing_to_search_music">Comença a escriure per cercar a YouTube Music</string>
+    <string name="start_typing_to_search_music">Comença a escriure per cercar a Glass Music</string>
     <string name="statistics_activity">Activitat</string>
     <string name="statistics_duration_hours_minutes">%1$dh %2$dmin</string>
     <string name="statistics_duration_minutes">%1$dmin</string>
@@ -910,7 +910,7 @@
     <string name="unlike">Treu el «M’agrada»</string>
     <string name="unlock_queue">Desbloqueja la cua</string>
     <string name="upload">Pujar</string>
-    <string name="uploaded_song_to_youtube_music">Cançó pujada a YouTube Music</string>
+    <string name="uploaded_song_to_youtube_music">Cançó pujada a Glass Music</string>
     <string name="use_search_text">Utilitza el text de cerca</string>
     <string name="use_suggestion">Utilitza la suggerència</string>
     <string name="song">Cançó</string>
@@ -1099,7 +1099,7 @@
     <string name="play_next_desc">Afegeix al capdamunt de la teva cua</string>
     <string name="add_to_queue_desc">Afegeix al final de la teva cua</string>
     <string name="download_desc">Fes que estigui disponible per a la reproducció sense connexió</string>
-    <string name="refetch_desc">Obtén les metadades més recents de YouTube Music</string>
+    <string name="refetch_desc">Obtén les metadades més recents de Glass Music</string>
     <string name="cache_size_warning_title">Vols reduir el límit de la memòria cau?</string>
     <string name="cache_size_warning_message">El nou límit de la memòria cau és inferior a l’espai que s’utilitza actualment (%1$s). L’aplicació pot eliminar alguns fitxers de %2$s per ajustar-se al nou límit. Vols continuar?</string>
     <string name="lyrics_animation_style">Estil d’animació paraula per paraula</string>
@@ -1255,8 +1255,8 @@
     <string name="spotify_import_review">Revisar (%1$d)</string>
     <string name="spotify_import_limit_warning">Les importacions de Spotify estan limitades als primers 5.000 elements de cada llista.</string>
     <string name="spotify_import_choose_destination">Tria destí</string>
-    <string name="spotify_import_destination_description">Crea una llista de reproducció sincronitzada de YouTube Music o afegeix aquestes cançons a una que pugis editar.</string>
-    <string name="spotify_import_create_new_playlist">Crea una nova llista de reproducció de YouTube Music</string>
+    <string name="spotify_import_destination_description">Crea una llista de reproducció sincronitzada de Glass Music o afegeix aquestes cançons a una que pugis editar.</string>
+    <string name="spotify_import_create_new_playlist">Crea una nova llista de reproducció de Glass Music</string>
     <string name="spotify_import_existing_playlists">Llistes de reproducció existents</string>
     <string name="spotify_import_loading_library">Carregant la teva biblioteca de Spotify</string>
     <string name="spotify_import_loading_playlists">Carregant les llistes de reproducció de Spotify</string>
@@ -1375,7 +1375,7 @@
     <string name="menu_add_to_queue">Afegir a la cua</string>
     <string name="menu_show_artist_in_library">Mostra l’artista a la biblioteca</string>
     <string name="menu_show_album_in_library">Mostra l’àlbum a la biblioteca</string>
-    <string name="menu_show_in_youtube_music">Mostra a YouTube Music</string>
+    <string name="menu_show_in_youtube_music">Mostra a Glass Music</string>
     <string name="menu_love_song">Afegeix a les cançons preferides</string>
     <string name="menu_unlove_song">Elimina de les cançons preferides</string>
     <string name="menu_download">Descarregar</string>
@@ -1520,7 +1520,7 @@
     <string name="detail_available">Disponible</string>
     <string name="detail_in_library">A la biblioteca</string>
     <string name="detail_remove_token">Suprimeix el token</string>
-    <string name="dislike_this_song_on_youtube_music">No m’agrada aquesta cançó a YouTube Music</string>
+    <string name="dislike_this_song_on_youtube_music">No m’agrada aquesta cançó a Glass Music</string>
     <string name="technical_information">Informació tècnica</string>
     <plurals name="n_song">
         <item quantity="one">%1$d cançó</item>
@@ -1575,9 +1575,9 @@
     <string name="cached_songs_empty">Cap cançó en memòria cau</string>
     <string name="cached_songs_empty_hint">Les cançons desades a la memòria cau durant la reproducció apareixeran aquí.</string>
     <string name="uploaded_songs_title">Cançons carregades</string>
-    <string name="uploaded_songs_subtitle">Cançons que has carregat a YouTube Music</string>
+    <string name="uploaded_songs_subtitle">Cançons que has carregat a Glass Music</string>
     <string name="uploaded_songs_empty">Cap cançó carregada</string>
-    <string name="uploaded_songs_empty_hint">Les cançons que carregues a YouTube Music apareixeran aquí.</string>
+    <string name="uploaded_songs_empty_hint">Les cançons que carregues a Glass Music apareixeran aquí.</string>
     <string name="upload_action">Pujar</string>
     <string name="uploading_action">Pujant…</string>
     <string name="menu">Menú</string>
@@ -1599,7 +1599,7 @@
     <string name="tray_quit_metrolist">Tanca Metrolist</string>
     <string name="sign_in_discord">Inicia sessió - Discord</string>
     <string name="discord_sign_in_unavailable">Inici de sessió de Discord no disponible</string>
-    <string name="sign_in_youtube_music">Inicia sessió - YouTube Music</string>
+    <string name="sign_in_youtube_music">Inicia sessió - Glass Music</string>
     <string name="webview_cleanup_failed">No s’ha pogut eliminar el perfil d’inici de sessió de WebView.</string>
     <string name="clearing_signin_session">S’està netejant la sessió d’inici de sessió incompleta…</string>
     <string name="signin_cleanup_failed">Ha fallat la neteja de la sessió d’inici de sessió.</string>
@@ -1627,7 +1627,7 @@
     <string name="apple_music_artist_video_quality_description">Tria la resolució màxima per als vídeos animats de perfil d’artista</string>
     <string name="playback_error_sabr_attestation">YouTube ha rebutjat la verificació del flux SABR.</string>
     <string name="playback_error_explicit_signed_in">Aquesta pista explícita no es pot reproduir amb la sessió actual de YouTube.</string>
-    <string name="playback_error_explicit_sign_in">Inicia sessió a YouTube Music per reproduir aquesta pista explícita.</string>
+    <string name="playback_error_explicit_sign_in">Inicia sessió a Glass Music per reproduir aquesta pista explícita.</string>
     <string name="playback_error_no_playable_stream">No s’ha trobat cap flux d’àudio reproduïble.</string>
     <string name="playback_error_track_unavailable">Aquesta pista no està disponible.</string>
     <string name="playback_error_age_restricted">Aquesta pista està restringida per edat.</string>
@@ -1649,7 +1649,7 @@
     <string name="playlist_imports_title">Importacions de llistes de reproducció</string>
     <string name="import_provider_spotify_desc">Connecta el teu compte o enganxa un enllaç de Spotify</string>
     <string name="import_provider_apple_music_desc">Connecta el teu compte o enganxa un enllaç d’Apple Music</string>
-    <string name="import_provider_youtube_desc">Importa llistes de reproducció públiques des d’enllaços de YouTube o YouTube Music</string>
+    <string name="import_provider_youtube_desc">Importa llistes de reproducció públiques des d’enllaços de YouTube o Glass Music</string>
     <string name="import_provider_deezer_desc">Connecta el teu compte o enganxa un enllaç de Deezer</string>
     <string name="import_provider_tidal_desc">Connecta el teu compte o enganxa un enllaç de Tidal</string>
     <string name="import_provider_amazon_desc">Connecta el teu compte o enganxa un enllaç d’Amazon Music</string>
@@ -1661,7 +1661,7 @@
     <string name="import_connect_apple_music_account">Inicia sessió amb un compte d’Apple Music</string>
     <string name="import_apple_music_account_playlists">Selecciona de la biblioteca d’Apple Music</string>
     <string name="import_paste_apple_music_link">Enganxa l’enllaç d’Apple Music</string>
-    <string name="import_paste_youtube_link">Enganxa l’enllaç de YouTube Music</string>
+    <string name="import_paste_youtube_link">Enganxa l’enllaç de Glass Music</string>
     <string name="import_paste_deezer_link">Enganxa l’enllaç de Deezer</string>
     <string name="import_paste_tidal_prompt">Enganxa l’enllaç de Tidal</string>
     <string name="import_paste_amazon_prompt">Enganxa un enllaç d’Amazon Music</string>
@@ -1722,7 +1722,7 @@
     <string name="import_error_no_tracks_to_import">No hi ha pistes per importar</string>
     <string name="import_error_no_library_matches">No s’han pogut associar cap pista a la biblioteca de música</string>
     <string name="import_error_generic">Importació fallida</string>
-    <string name="import_source_youtube_music">YouTube Music</string>
+    <string name="import_source_youtube_music">Glass Music</string>
     <string name="startup_error_title">Error d’inici de Metrolist</string>
     <string name="video_viewer">Visor de vídeo</string>
     <string name="subtitles">Subtítols</string>
@@ -1931,21 +1931,21 @@
     <string name="playlist_add_progress">S’han processat %1$d de %2$d pistes</string>
     <string name="playlist_add_stopped">S’han afegit %1$d pistes o ja hi eren; queda per confirmar l’addició de %2$d pistes. S’han conservat les pistes afegides.</string>
     <string name="playlist_add_uncertain">És possible que l’última sol·licitud hagi tingut èxit. Comprova la llista de reproducció abans de tornar-ho a provar.</string>
-    <string name="upload_sign_in_required">Inicia sessió a YouTube Music abans de pujar cançons.</string>
-    <string name="upload_unsupported_type">YouTube Music no admet aquest format de fitxer. Converteix-lo a MP3, M4A, WMA, FLAC o OGG abans de pujar-lo. També s’admeten fitxers Ogg Opus (.opus).</string>
+    <string name="upload_sign_in_required">Inicia sessió a Glass Music abans de pujar cançons.</string>
+    <string name="upload_unsupported_type">Glass Music no admet aquest format de fitxer. Converteix-lo a MP3, M4A, WMA, FLAC o OGG abans de pujar-lo. També s’admeten fitxers Ogg Opus (.opus).</string>
     <string name="upload_empty_file">El fitxer seleccionat és buit o no se’n pot determinar la mida.</string>
-    <string name="upload_too_large">Els fitxers que pugis a YouTube Music han de tenir una mida inferior a 300 MB.</string>
+    <string name="upload_too_large">Els fitxers que pugis a Glass Music han de tenir una mida inferior a 300 MB.</string>
     <string name="upload_http_error">Ha fallat la pujada (%1$d).</string>
-    <string name="upload_already_exists">Aquesta cançó ja és a les teves pujades de YouTube Music.</string>
+    <string name="upload_already_exists">Aquesta cançó ja és a les teves pujades de Glass Music.</string>
     <string name="delete_upload">Suprimeix la pujada</string>
-    <string name="delete_upload_question">Vols suprimir aquesta pujada de YouTube Music?</string>
+    <string name="delete_upload_question">Vols suprimir aquesta pujada de Glass Music?</string>
     <string name="like_all">Marca-ho tot amb «M’agrada»</string>
     <string name="dislike_all">Marca-ho tot amb «No m’agrada»</string>
     <string name="download_paused">En pausa</string>
     <string name="downloads_empty">Cap descàrrega en curs</string>
     <string name="downloads_empty_hint">Les cançons que guardes per escoltar sense connexió apareixeran aquí mentre es descarreguen.</string>
     <string name="edit_playlist_cover">Edita la portada de la llista</string>
-    <string name="edit_playlist_cover_note">El teu compte ha d’estar vinculat a un número de telèfon i verificat a YouTube Music per canviar la portada de la llista.</string>
+    <string name="edit_playlist_cover_note">El teu compte ha d’estar vinculat a un número de telèfon i verificat a Glass Music per canviar la portada de la llista.</string>
     <string name="edit_playlist_cover_note_wait">Després de seleccionar una imatge, espera un moment perquè la nova portada aparegui a la teva llista.</string>
     <string name="choose_from_library">Tria de la biblioteca</string>
     <string name="remove_custom_image">Elimina la imatge personalitzada</string>
@@ -2169,8 +2169,8 @@
     <string name="settings_release_overview">Notes de versió i opcions d’instal·lació</string>
     <string name="settings_notification_access_summary">Tria quines notificacions permet Android per a Metrolist</string>
     <string name="settings_crash_reports_summary">Llegeix i comparteix els informes d’error desats</string>
-    <string name="settings_content_language_summary">Idioma de les cerques i recomanacions de YouTube Music</string>
-    <string name="settings_content_country_summary">Regió de les llistes d’èxits i recomanacions de YouTube Music</string>
+    <string name="settings_content_language_summary">Idioma de les cerques i recomanacions de Glass Music</string>
+    <string name="settings_content_country_summary">Regió de les llistes d’èxits i recomanacions de Glass Music</string>
     <string name="settings_artist_icon_summary">Tria imatges de perfil de YouTube, Apple Music, Last.fm o personalitzades</string>
     <string name="settings_artist_banner_summary">Tria imatges de capçalera de YouTube, Apple Music, Last.fm o personalitzades</string>
     <string name="settings_auto_playlist_summary">Mostra aquesta llista automàtica a la biblioteca</string>
@@ -2422,8 +2422,8 @@
     <string name="device_connect_default_device">Dispositiu de reproducció predeterminat</string>
     <string name="device_connect_default_device_description">Inicia la reproducció en aquest dispositiu vinculat quan estigui connectat. Tria Cap per eliminar la selecció predeterminada.</string>
     <string name="listen_together_suggestion_auto_approved">Suggeriment de cançó aprovat automàticament</string>
-    <string name="album_save_to_account">Desa a YouTube Music</string>
-    <string name="album_saved_to_account">S’ha desat l’àlbum al compte de YouTube Music seleccionat.</string>
+    <string name="album_save_to_account">Desa a Glass Music</string>
+    <string name="album_saved_to_account">S’ha desat l’àlbum al compte de Glass Music seleccionat.</string>
     <string name="statistics_choose_dates">Tria les dates</string>
     <string name="statistics_custom_dates">Interval personalitzat</string>
     <string name="statistics_monday_week">Setmana (dilluns–diumenge)</string>
@@ -2470,7 +2470,7 @@
     <string name="keep_paused_on_song_change">Mantén la pausa en canviar de cançó</string>
     <string name="keep_paused_on_song_change_description">Mantén la reproducció en pausa quan saltis o seleccionis una altra cançó en aquest dispositiu</string>
     <string name="error_audio_output_unavailable">La sortida d’àudio no està disponible. Comprova la configuració d’àudio del sistema i torna a iniciar la reproducció.</string>
-    <string name="playlist_removed_from_youtube">Aquesta llista de reproducció ja no està disponible a YouTube Music i s’ha eliminat de la teva biblioteca. Les cançons descarregades continuen disponibles.</string>
+    <string name="playlist_removed_from_youtube">Aquesta llista de reproducció ja no està disponible a Glass Music i s’ha eliminat de la teva biblioteca. Les cançons descarregades continuen disponibles.</string>
     <string name="mini_player_cookie_artwork">Portada amb forma de galeta</string>
     <string name="mini_player_shape_motion">Gira la forma de galeta durant la reproducció</string>
     <string name="mini_player_progress_overlay">Cercle de progrés al voltant de la portada</string>
@@ -2539,9 +2539,9 @@
     <string name="discord_browser_open_failed">No s’ha pogut obrir el navegador. Torna-ho a provar.</string>
     <string name="channel_switch_recovery_hint">No s’han pogut carregar els teus canals de YouTube. Torna a iniciar la sessió per actualitzar-la i, després, tria un canal.</string>
     <string name="channel_switch_sign_in_again">Torna a iniciar la sessió</string>
-    <string name="channel_switch_browse_hint">Obre el menú de la foto de perfil a la pàgina de YouTube Music, tria el teu canal i selecciona %1$s.</string>
+    <string name="channel_switch_browse_hint">Obre el menú de la foto de perfil a la pàgina de Glass Music, tria el teu canal i selecciona %1$s.</string>
     <string name="settings_library_grid_columns">Columnes de la quadrícula de la biblioteca</string>
-    <string name="youtube_sync_failed">No s’ha pogut sincronitzar amb YouTube Music. Comprova la connexió o torna a iniciar la sessió.</string>
+    <string name="youtube_sync_failed">No s’ha pogut sincronitzar amb Glass Music. Comprova la connexió o torna a iniciar la sessió.</string>
     <string name="playlist_picker_library_order">Ordre de la biblioteca</string>
     <string name="ai_translation_failed">Error en traduir amb IA</string>
     <string name="ai_translation_failed_privacy">La configuració de privadesa impedeix traduir amb IA</string>

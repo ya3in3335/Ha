@@ -269,14 +269,14 @@
     <string name="playlist_add_progress">Handsama %1$d av %2$d songar</string>
     <string name="playlist_add_stopped">%1$d songar er lagde til eller finst frå før; det er enno ikkje stadfesta om %2$d songar er lagde til. Songane som vart lagde til, er tekne vare på.</string>
     <string name="playlist_add_uncertain">Den siste førespurnaden kan ha lukkast. Sjekk spelelista før du prøver på nytt.</string>
-    <string name="upload_sign_in_required">Logg inn på YouTube Music før du lastar opp songar.</string>
+    <string name="upload_sign_in_required">Logg inn på Glass Music før du lastar opp songar.</string>
     <string name="upload_unsupported_type">Filtypen er ikkje støtta. Bruk mp3, m4a, wma, flac eller ogg.</string>
     <string name="upload_empty_file">Den valde fila er tom, eller storleiken er ikkje tilgjengeleg.</string>
-    <string name="upload_too_large">Filer som vert lasta opp til YouTube Music, må vere mindre enn 300 MB.</string>
+    <string name="upload_too_large">Filer som vert lasta opp til Glass Music, må vere mindre enn 300 MB.</string>
     <string name="upload_http_error">Opplastinga mislukkast (%1$d).</string>
-    <string name="upload_already_exists">Denne songen er alt mellom opplastingane dine i YouTube Music.</string>
+    <string name="upload_already_exists">Denne songen er alt mellom opplastingane dine i Glass Music.</string>
     <string name="delete_upload">Slett opplasting</string>
-    <string name="delete_upload_question">Vil du slette denne opplastinga frå YouTube Music?</string>
+    <string name="delete_upload_question">Vil du slette denne opplastinga frå Glass Music?</string>
     <string name="like_all">Lik alle</string>
     <string name="dislike_all">Fjern alle frå favorittar</string>
     <string name="import_error_playlist_tracks_unavailable">Klarte ikkje å laste inn songane i spelelista frå %1$s. Eksporter spelelista og lim inn songlista.</string>
@@ -417,7 +417,7 @@
     <string name="onboarding_backup_picker_error">Klarte ikkje å opne veljaren for tryggleikskopiar: %1$s</string>
     <string name="onboarding_backup_restore_failed">Gjenoppretting mislukkast: %1$s</string>
     <string name="new_badge">Ny</string>
-    <string name="start_typing_to_search_music">Byrj å skrive for å søkje på YouTube Music</string>
+    <string name="start_typing_to_search_music">Byrj å skrive for å søkje på Glass Music</string>
     <string name="filter_episodes">Episodar</string>
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s Hz</string>

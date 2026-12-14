@@ -280,7 +280,7 @@
     <string name="discord_listen_to_metrolist">شنیدن مترولیست</string>
     <string name="discord_login_description">اتصال به حساب دیسکورد</string>
     <string name="discord_state">حالت</string>
-    <string name="discord_button1_text_default">گوش دادن در YouTube Music</string>
+    <string name="discord_button1_text_default">گوش دادن در Glass Music</string>
     <string name="discord_button2_text_default">دیدار از مترولیست</string>
     <string name="discord_status_authorizing">درحال تایید اعتبار…</string>
     <string name="discord_status_not_initialized">انجام نشده</string>
@@ -368,14 +368,14 @@
     <string name="playlist_add_progress">%1$d آهنگ از %2$d آهنگ پردازش شد</string>
     <string name="playlist_add_stopped">%1$d آهنگ اضافه شده یا از قبل موجود است؛ اضافه‌شدن %2$d آهنگ هنوز تأیید نشده است. آهنگ‌های اضافه‌شده حفظ شدند.</string>
     <string name="playlist_add_uncertain">ممکن است آخرین درخواست موفق بوده باشد. پیش از تلاش دوباره، فهرست‌پخش را بررسی کنید.</string>
-    <string name="upload_sign_in_required">پیش از بارگذاری آهنگ‌ها، وارد حساب خود در YouTube Music شوید.</string>
+    <string name="upload_sign_in_required">پیش از بارگذاری آهنگ‌ها، وارد حساب خود در Glass Music شوید.</string>
     <string name="upload_unsupported_type">نوع فایل پشتیبانی نمی‌شود. از mp3، m4a، wma، flac یا ogg استفاده کنید.</string>
     <string name="upload_empty_file">فایل انتخاب‌شده خالی است یا اندازهٔ آن در دسترس نیست.</string>
-    <string name="upload_too_large">اندازهٔ فایل‌های بارگذاری‌شده در YouTube Music باید کمتر از 300 MB باشد.</string>
+    <string name="upload_too_large">اندازهٔ فایل‌های بارگذاری‌شده در Glass Music باید کمتر از 300 MB باشد.</string>
     <string name="upload_http_error">بارگذاری ناموفق بود (%1$d).</string>
-    <string name="upload_already_exists">این آهنگ از قبل در بارگذاری‌های YouTube Music شما وجود دارد.</string>
+    <string name="upload_already_exists">این آهنگ از قبل در بارگذاری‌های Glass Music شما وجود دارد.</string>
     <string name="delete_upload">حذف بارگذاری</string>
-    <string name="delete_upload_question">این بارگذاری از YouTube Music حذف شود؟</string>
+    <string name="delete_upload_question">این بارگذاری از Glass Music حذف شود؟</string>
     <string name="like_all">پسندیدن همه</string>
     <string name="dislike_all">نپسندیدن همه</string>
     <string name="import_error_playlist_tracks_unavailable">بارگیری آهنگ‌های فهرست پخش از %1$s ممکن نشد. از فهرست پخش خروجی بگیرید و فهرست آهنگ‌ها را بچسبانید.</string>
@@ -516,7 +516,7 @@
     <string name="onboarding_backup_picker_error">باز کردن انتخابگر پشتیبان ممکن نشد: %1$s</string>
     <string name="onboarding_backup_restore_failed">بازیابی ناموفق بود: %1$s</string>
     <string name="new_badge">جدید</string>
-    <string name="start_typing_to_search_music">برای جستجو در YouTube Music شروع به تایپ کنید</string>
+    <string name="start_typing_to_search_music">برای جستجو در Glass Music شروع به تایپ کنید</string>
     <string name="filter_episodes">قسمت‌ها</string>
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s هرتز</string>
@@ -549,8 +549,8 @@
     <string name="settings_release_overview">یادداشت‌های انتشار و گزینه‌های نصب</string>
     <string name="settings_notification_access_summary">انتخاب اعلان‌هایی که Android برای Metrolist مجاز می‌داند</string>
     <string name="settings_crash_reports_summary">خواندن و اشتراک‌گذاری گزارش‌های خرابی ذخیره‌شده</string>
-    <string name="settings_content_language_summary">زبان جستجو و پیشنهادهای YouTube Music</string>
-    <string name="settings_content_country_summary">منطقهٔ جدول‌های آهنگ و پیشنهادهای YouTube Music</string>
+    <string name="settings_content_language_summary">زبان جستجو و پیشنهادهای Glass Music</string>
+    <string name="settings_content_country_summary">منطقهٔ جدول‌های آهنگ و پیشنهادهای Glass Music</string>
     <string name="settings_artist_icon_summary">انتخاب تصاویر نمایه از YouTube، Apple Music، Last.fm یا تصاویر سفارشی</string>
     <string name="settings_artist_banner_summary">انتخاب تصاویر بنر از YouTube، Apple Music، Last.fm یا تصاویر سفارشی</string>
     <string name="settings_auto_playlist_summary">نمایش این فهرست پخش خودکار در کتابخانه</string>

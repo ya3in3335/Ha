@@ -275,7 +275,7 @@
     <string name="discord_login_description">Połącz konto Discord</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Stan</string>
-    <string name="discord_button1_text_default">Słuchaj w YouTube Music</string>
+    <string name="discord_button1_text_default">Słuchaj w Glass Music</string>
     <string name="discord_button2_text_default">Odwiedź Metrolist</string>
     <string name="discord_status_authorizing">Autoryzowanie…</string>
     <string name="discord_status_not_initialized">Niezainicjowany</string>
@@ -720,7 +720,7 @@
     <string name="export_format_csv" translatable="false">Format CSV</string>
     <string name="export_format_csv_description">Lista utworów do eksportu w arkuszu kalkulacyjnym</string>
     <string name="export_format_m3u" translatable="false">Format M3U</string>
-    <string name="export_format_m3u_description">Plik playlisty z linkami do YouTube Music</string>
+    <string name="export_format_m3u_description">Plik playlisty z linkami do Glass Music</string>
     <string name="export_saved">Eksport został zapisany</string>
     <string name="full_screen">Pełny ekran</string>
     <string name="enter_pip" tools:ignore="MissingTranslation">Włącz tryb obraz w obrazie</string>
@@ -877,7 +877,7 @@
     <string name="share_song">Udostępnij utwór</string>
     <string name="shuffle_playlist">Odtwórz losowo playlistę</string>
     <string name="sign_in_on_tv">Zaloguj się na telewizorze</string>
-    <string name="sign_in_to_youtube_music">Zaloguj się do YouTube Music</string>
+    <string name="sign_in_to_youtube_music">Zaloguj się do Glass Music</string>
     <string name="choose_youtube_channel">Wybierz kanał YouTube</string>
     <string name="choose_youtube_channel_description">To konto Google ma wiele kanałów. Wybierz ten, którego chcesz używać.</string>
     <string name="switch_youtube_channel">Przełącz kanał YouTube</string>
@@ -896,7 +896,7 @@
     <string name="song_saved_to_library_description">Zapisano w bibliotece</string>
     <string name="song_updated">Zaktualizowano utwór</string>
     <string name="source">Źródło</string>
-    <string name="start_typing_to_search_music">Zacznij pisać, aby wyszukać w YouTube Music</string>
+    <string name="start_typing_to_search_music">Zacznij pisać, aby wyszukać w Glass Music</string>
     <string name="statistics_activity">Aktywność</string>
     <string name="statistics_duration_hours_minutes">%1$dh %2$dm</string>
     <string name="statistics_duration_minutes">%1$dm</string>
@@ -937,7 +937,7 @@
     <string name="unlike">Cofnij polubienie</string>
     <string name="unlock_queue">Odblokuj kolejkę</string>
     <string name="upload">Prześlij</string>
-    <string name="uploaded_song_to_youtube_music">Przesłano utwór do YouTube Music</string>
+    <string name="uploaded_song_to_youtube_music">Przesłano utwór do Glass Music</string>
     <string name="use_search_text">Użyj tekstu wyszukiwania</string>
     <string name="use_suggestion">Użyj propozycji</string>
     <string name="song">Utwór</string>
@@ -1147,7 +1147,7 @@
     <string name="play_next_desc">Dodaj na początek kolejki</string>
     <string name="add_to_queue_desc">Dodaj na koniec swojej kolejki</string>
     <string name="download_desc">Dostępne do odtwarzania offline</string>
-    <string name="refetch_desc">Pobierz najnowsze metadane z YouTube Music</string>
+    <string name="refetch_desc">Pobierz najnowsze metadane z Glass Music</string>
     <string name="cache_size_warning_title">Zmniejszyć limit pamięci podręcznej?</string>
     <string name="cache_size_warning_message">Nowy limit pamięci podręcznej jest mniejszy niż bieżące użycie (%1$s). Aplikacja może usunąć część plików z sekcji %2$s, aby dopasować się do nowego limitu. Kontynuować?</string>
     <string name="lyrics_animation_style">Styl animacji słowo-po-słowie</string>
@@ -1304,8 +1304,8 @@
     <string name="spotify_import_review">Przejrzyj (%1$d)</string>
     <string name="spotify_import_limit_warning">Import ze Spotify jest ograniczony do pierwszych 5000 utworów w każdej playliście.</string>
     <string name="spotify_import_choose_destination">Wybierz miejsce docelowe</string>
-    <string name="spotify_import_destination_description">Utwórz zsynchronizowaną playlistę YouTube Music lub dodaj te utwory do jednej, którą możesz edytować.</string>
-    <string name="spotify_import_create_new_playlist">Utwórz nową playlistę YouTube Music</string>
+    <string name="spotify_import_destination_description">Utwórz zsynchronizowaną playlistę Glass Music lub dodaj te utwory do jednej, którą możesz edytować.</string>
+    <string name="spotify_import_create_new_playlist">Utwórz nową playlistę Glass Music</string>
     <string name="spotify_import_existing_playlists">Istniejące playlisty</string>
     <string name="spotify_import_loading_library">Wczytywanie Twojej biblioteki Spotify…</string>
     <string name="spotify_import_loading_playlists">Wczytywanie playlist Spotify…</string>
@@ -1425,7 +1425,7 @@
     <string name="menu_add_to_queue">Dodaj do kolejki</string>
     <string name="menu_show_artist_in_library">Pokaż wykonawcę w bibliotece</string>
     <string name="menu_show_album_in_library">Pokaż album w bibliotece</string>
-    <string name="menu_show_in_youtube_music">Pokaż w YouTube Music</string>
+    <string name="menu_show_in_youtube_music">Pokaż w Glass Music</string>
     <string name="menu_love_song">Dodaj do polubionych</string>
     <string name="menu_unlove_song">Usuń z polubionych</string>
     <string name="menu_download">Pobierz</string>
@@ -1571,7 +1571,7 @@
     <string name="detail_available">Dostępne</string>
     <string name="detail_in_library">W bibliotece</string>
     <string name="detail_remove_token">Usuń token</string>
-    <string name="dislike_this_song_on_youtube_music">Oznacz jako nielubiany w YouTube Music</string>
+    <string name="dislike_this_song_on_youtube_music">Oznacz jako nielubiany w Glass Music</string>
     <string name="technical_information">Informacje techniczne</string>
     <plurals name="n_song">
         <item quantity="one">%1$d utwór</item>
@@ -1627,9 +1627,9 @@
     <string name="cached_songs_empty">Brak utworów w pamięci podręcznej</string>
     <string name="cached_songs_empty_hint">Tutaj pojawią się utwory zapisane w pamięci podręcznej podczas odtwarzania.</string>
     <string name="uploaded_songs_title">Przesłane utwory</string>
-    <string name="uploaded_songs_subtitle">Utwory przesłane do YouTube Music</string>
+    <string name="uploaded_songs_subtitle">Utwory przesłane do Glass Music</string>
     <string name="uploaded_songs_empty">Brak przesłanych utworów</string>
-    <string name="uploaded_songs_empty_hint">Utwory, które prześlesz do YouTube Music, pojawią się tutaj.</string>
+    <string name="uploaded_songs_empty_hint">Utwory, które prześlesz do Glass Music, pojawią się tutaj.</string>
     <string name="upload_action">Prześlij</string>
     <string name="uploading_action">Przesyłanie</string>
     <string name="menu">Menu</string>
@@ -1651,7 +1651,7 @@
     <string name="tray_quit_metrolist">Wyjdź z Metrolist</string>
     <string name="sign_in_discord">Zaloguj się na konto Discord</string>
     <string name="discord_sign_in_unavailable">Logowanie przez Discorda niedostępne</string>
-    <string name="sign_in_youtube_music">Zaloguj się do YouTube Music</string>
+    <string name="sign_in_youtube_music">Zaloguj się do Glass Music</string>
     <string name="webview_cleanup_failed">Profil logowania WebView nie mógł zostać usunięty.</string>
     <string name="clearing_signin_session">Czyszczenie nieukończonej sesji logowania…</string>
     <string name="signin_cleanup_failed">Czyszczenie sesji logowania nie powiodło się.</string>
@@ -1679,7 +1679,7 @@
     <string name="apple_music_artist_video_quality_description">Wybierz maksymalną rozdzielczość dla animowanych wideo profilu wykonawców</string>
     <string name="playback_error_sabr_attestation">YouTube odrzucił poświadczenie strumienia SABR.</string>
     <string name="playback_error_explicit_signed_in">Nie można odtworzyć tego utworu zawierającego wulgaryzmy w bieżącej sesji YouTube.</string>
-    <string name="playback_error_explicit_sign_in">Zaloguj się do YouTube Music, aby odtworzyć ten utwór posiadający wulgaryzmy.</string>
+    <string name="playback_error_explicit_sign_in">Zaloguj się do Glass Music, aby odtworzyć ten utwór posiadający wulgaryzmy.</string>
     <string name="playback_error_no_playable_stream">Nie znaleziono strumienia audio do odtworzenia.</string>
     <string name="playback_error_track_unavailable">Ten utwór jest niedostępny.</string>
     <string name="playback_error_age_restricted">Ten utwór podlega ograniczeniom wiekowym.</string>
@@ -1701,7 +1701,7 @@
     <string name="playlist_imports_title">Import playlist</string>
     <string name="import_provider_spotify_desc">Połącz konto lub wklej link do Spotify</string>
     <string name="import_provider_apple_music_desc">Połącz konto lub wklej link do Apple Music</string>
-    <string name="import_provider_youtube_desc">Importuj publiczne playlisty z linków YouTube lub YouTube Music</string>
+    <string name="import_provider_youtube_desc">Importuj publiczne playlisty z linków YouTube lub Glass Music</string>
     <string name="import_provider_deezer_desc">Połącz konto lub wklej link do Deezer</string>
     <string name="import_provider_tidal_desc">Połącz konto lub wklej link do Tidal</string>
     <string name="import_provider_amazon_desc">Połącz konto lub wklej link do Amazon Music</string>
@@ -1713,7 +1713,7 @@
     <string name="import_connect_apple_music_account">Zaloguj się na konto Apple Music</string>
     <string name="import_apple_music_account_playlists">Wybierz z biblioteki Apple Music</string>
     <string name="import_paste_apple_music_link">Wklej link do Apple Music</string>
-    <string name="import_paste_youtube_link">Wklej link do YouTube Music</string>
+    <string name="import_paste_youtube_link">Wklej link do Glass Music</string>
     <string name="import_paste_deezer_link">Wklej link do Deezer</string>
     <string name="import_paste_tidal_prompt">Wklej link do Tidal</string>
     <string name="import_paste_amazon_prompt">Wklej link do Amazon Music</string>
@@ -1774,7 +1774,7 @@
     <string name="import_error_no_tracks_to_import">Brak utworów do importowania</string>
     <string name="import_error_no_library_matches">Nie udało się dopasować żadnych utworów do biblioteki muzycznej</string>
     <string name="import_error_generic">Import nie powiódł się</string>
-    <string name="import_source_youtube_music">YouTube Music</string>
+    <string name="import_source_youtube_music">Glass Music</string>
     <string name="startup_error_title">Błąd uruchamiania Metrolist</string>
     <string name="video_viewer">Widok wideo</string>
     <string name="subtitles">Napisy</string>
@@ -2032,20 +2032,20 @@
     <string name="playlist_add_progress">Przetworzono %1$d z %2$d utworów</string>
     <string name="playlist_add_stopped">Utwory dodane lub już obecne: %1$d; utwory, których dodanie pozostaje niepotwierdzone: %2$d. Dodane utwory zostały zachowane.</string>
     <string name="playlist_add_uncertain">Ostatnie żądanie mogło się powieść. Sprawdź playlistę przed ponowną próbą.</string>
-    <string name="upload_sign_in_required">Zaloguj się do YouTube Music przed przesłaniem utworów.</string>
-    <string name="upload_unsupported_type">YouTube Music nie obsługuje tego formatu pliku. Przed przesłaniem przekonwertuj go do formatu MP3, M4A, WMA, FLAC lub OGG. Obsługiwane są również pliki Ogg Opus (.opus).</string>
+    <string name="upload_sign_in_required">Zaloguj się do Glass Music przed przesłaniem utworów.</string>
+    <string name="upload_unsupported_type">Glass Music nie obsługuje tego formatu pliku. Przed przesłaniem przekonwertuj go do formatu MP3, M4A, WMA, FLAC lub OGG. Obsługiwane są również pliki Ogg Opus (.opus).</string>
     <string name="upload_empty_file">Wybrany plik jest pusty lub jego rozmiar jest niedostępny.</string>
-    <string name="upload_too_large">Pliki przesyłane do YouTube Music muszą mieć rozmiar mniejszy niż 300 MB.</string>
+    <string name="upload_too_large">Pliki przesyłane do Glass Music muszą mieć rozmiar mniejszy niż 300 MB.</string>
     <string name="upload_http_error">Przesyłanie nie powiodło się (%1$d).</string>
-    <string name="upload_already_exists">Ten utwór jest już w Twoich przesłanych plikach w YouTube Music.</string>
+    <string name="upload_already_exists">Ten utwór jest już w Twoich przesłanych plikach w Glass Music.</string>
     <string name="delete_upload">Usuń przesłany plik</string>
-    <string name="delete_upload_question">Usunąć ten przesłany plik z YouTube Music?</string>
+    <string name="delete_upload_question">Usunąć ten przesłany plik z Glass Music?</string>
     <string name="like_all">Polub wszystko</string>
     <string name="dislike_all">Cofnij wszystkie polubienia</string>
     <string name="downloads_empty">Brak aktywnych pobierań</string>
     <string name="downloads_empty_hint">Utwory dostępne w trybie offline pojawią się tutaj podczas pobierania.</string>
     <string name="edit_playlist_cover">Edytuj okładkę playlisty</string>
-    <string name="edit_playlist_cover_note">Aby zmienić okładkę playlisty, Twoje konto musi być połączone z numerem telefonu i zweryfikowane w YouTube Music</string>
+    <string name="edit_playlist_cover_note">Aby zmienić okładkę playlisty, Twoje konto musi być połączone z numerem telefonu i zweryfikowane w Glass Music</string>
     <string name="choose_from_library">Wybierz z biblioteki</string>
     <string name="remove_custom_image">Usuń niestandardową okładkę</string>
     <string name="edit_playlist_cover_note_wait">Po wybraniu obrazu odczekaj chwilę, aż nowa okładka pojawi się na playliście</string>
@@ -2387,8 +2387,8 @@
     <string name="device_connect_default_device">Domyślne urządzenie odtwarzające</string>
     <string name="device_connect_default_device_description">Rozpoczynaj odtwarzanie na tym sparowanym urządzeniu, gdy jest połączone. Wybierz „Brak”, aby wyczyścić wybór domyślny.</string>
     <string name="listen_together_suggestion_auto_approved">Propozycja utworu zatwierdzona automatycznie</string>
-    <string name="album_save_to_account">Zapisz w YouTube Music</string>
-    <string name="album_saved_to_account">Album został zapisany na wybranym koncie YouTube Music.</string>
+    <string name="album_save_to_account">Zapisz w Glass Music</string>
+    <string name="album_saved_to_account">Album został zapisany na wybranym koncie Glass Music.</string>
     <string name="statistics_choose_dates">Wybierz daty</string>
     <string name="statistics_custom_dates">Zakres niestandardowy</string>
     <string name="statistics_monday_week">Tydzień (poniedziałek–niedziela)</string>
@@ -2434,8 +2434,8 @@
     <string name="settings_release_overview">Informacje o wydaniu i opcje instalacji</string>
     <string name="settings_notification_access_summary">Wybierz powiadomienia, na które Android zezwala aplikacji Metrolist</string>
     <string name="settings_crash_reports_summary">Czytaj i udostępniaj zapisane raporty awarii</string>
-    <string name="settings_content_language_summary">Język wyszukiwania i rekomendacji w YouTube Music</string>
-    <string name="settings_content_country_summary">Region list przebojów i rekomendacji w YouTube Music</string>
+    <string name="settings_content_language_summary">Język wyszukiwania i rekomendacji w Glass Music</string>
+    <string name="settings_content_country_summary">Region list przebojów i rekomendacji w Glass Music</string>
     <string name="settings_artist_icon_summary">Wybierz zdjęcia profilowe z YouTube, Apple Music, Last.fm lub własne</string>
     <string name="settings_artist_banner_summary">Wybierz banery z YouTube, Apple Music, Last.fm lub własne</string>
     <string name="settings_auto_playlist_summary">Pokaż tę automatyczną playlistę w bibliotece</string>
@@ -2524,7 +2524,7 @@
     <string name="keep_paused_on_song_change">Zachowaj wstrzymanie przy zmianie utworu</string>
     <string name="keep_paused_on_song_change_description">Pozostaje w stanie wstrzymania po pominięciu lub wybraniu innego utworu na tym urządzeniu</string>
     <string name="error_audio_output_unavailable">Wyjście audio jest niedostępne. Sprawdź systemowe ustawienia dźwięku, a następnie spróbuj odtworzyć ponownie.</string>
-    <string name="playlist_removed_from_youtube">Ta playlista nie jest już dostępna w YouTube Music i została usunięta z Twojej biblioteki. Pobrane utwory są nadal dostępne.</string>
+    <string name="playlist_removed_from_youtube">Ta playlista nie jest już dostępna w Glass Music i została usunięta z Twojej biblioteki. Pobrane utwory są nadal dostępne.</string>
     <string name="mini_player_cookie_artwork">Okładka w kształcie ciastka</string>
     <string name="mini_player_shape_motion">Obracaj kształt ciastka podczas odtwarzania</string>
     <string name="mini_player_progress_overlay">Okrągły wskaźnik postępu na okładce</string>

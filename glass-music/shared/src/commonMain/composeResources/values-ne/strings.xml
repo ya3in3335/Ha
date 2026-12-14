@@ -259,7 +259,7 @@
     <string name="discord_login_description">आफ्नो Discord खाता जोड्नुहोस्</string>
     <string name="discord_rich_presence">रिच प्रेजेन्स</string>
     <string name="discord_state">स्थिति</string>
-    <string name="discord_button1_text_default">YouTube Music मा सुन्नुहोस्</string>
+    <string name="discord_button1_text_default">Glass Music मा सुन्नुहोस्</string>
     <string name="discord_button2_text_default">Metrolist हेर्नुहोस्</string>
     <string name="discord_status_authorizing">अनुमति दिँदै…</string>
     <string name="discord_status_not_initialized">प्रारम्भ नभएको</string>
@@ -689,7 +689,7 @@
     <string name="export_album">एल्बम निर्यात गर्नुहोस्</string>
     <string name="export_collection">निर्यात %1$s</string>
     <string name="export_format_csv_description">स्प्रेडशीटका लागि गीतहरूको सूची</string>
-    <string name="export_format_m3u_description">YouTube Music लिङ्कहरू सहितको प्लेलिस्ट फाइल</string>
+    <string name="export_format_m3u_description">Glass Music लिङ्कहरू सहितको प्लेलिस्ट फाइल</string>
     <string name="export_saved">एक्सपोर्ट सुरक्षित गरियो</string>
     <string name="full_screen">पूर्ण स्क्रीन</string>
     <string name="enter_pip" tools:ignore="MissingTranslation">पिक्चर-इन-पिक्चरमा प्रवेश गर्नुहोस्</string>
@@ -978,14 +978,14 @@
     <string name="playlist_add_progress">%2$d मध्ये %1$d गीतहरू प्रशोधन गरियो</string>
     <string name="playlist_add_stopped">%1$d गीतहरू थपिएका छन् वा पहिले नै छन्; %2$d गीतहरू थपिएको पुष्टि हुन बाँकी छ। थपिएका गीतहरू राखिएका छन्।</string>
     <string name="playlist_add_uncertain">पछिल्लो अनुरोध सफल भएको हुन सक्छ। फेरि प्रयास गर्नुअघि प्लेलिस्ट जाँच्नुहोस्।</string>
-    <string name="upload_sign_in_required">गीतहरू अपलोड गर्नुअघि YouTube Music मा लगइन गर्नुहोस्।</string>
+    <string name="upload_sign_in_required">गीतहरू अपलोड गर्नुअघि Glass Music मा लगइन गर्नुहोस्।</string>
     <string name="upload_unsupported_type">यो फाइल प्रकार समर्थित छैन। mp3, m4a, wma, flac वा ogg प्रयोग गर्नुहोस्।</string>
     <string name="upload_empty_file">चयन गरिएको फाइल खाली छ वा यसको आकार उपलब्ध छैन।</string>
-    <string name="upload_too_large">YouTube Music मा अपलोड गरिने फाइलहरूको आकार 300 MB भन्दा सानो हुनुपर्छ।</string>
+    <string name="upload_too_large">Glass Music मा अपलोड गरिने फाइलहरूको आकार 300 MB भन्दा सानो हुनुपर्छ।</string>
     <string name="upload_http_error">अपलोड असफल भयो (%1$d)।</string>
-    <string name="upload_already_exists">यो गीत पहिले नै तपाईंको YouTube Music अपलोडमा छ।</string>
+    <string name="upload_already_exists">यो गीत पहिले नै तपाईंको Glass Music अपलोडमा छ।</string>
     <string name="delete_upload">अपलोड मेटाउनुहोस्</string>
-    <string name="delete_upload_question">यो अपलोड YouTube Music बाट मेटाउने हो?</string>
+    <string name="delete_upload_question">यो अपलोड Glass Music बाट मेटाउने हो?</string>
     <string name="import_error_playlist_tracks_unavailable">%1$s बाट प्लेलिस्टका गीतहरू लोड गर्न सकिएन। प्लेलिस्ट निर्यात गरेर गीतहरूको सूची टाँस्नुहोस्।</string>
     <string name="import_error_album_tracks_unavailable">%1$s बाट एल्बमका गीतहरू लोड गर्न सकिएन। एल्बम निर्यात गरेर गीतहरूको सूची टाँस्नुहोस्।</string>
     <string name="verified_artists">प्रमाणित कलाकारहरू</string>
@@ -1119,7 +1119,7 @@
     <string name="onboarding_backup_picker_error">ब्याकअप छनोट गर्ने विन्डो खोल्न सकिएन: %1$s</string>
     <string name="onboarding_backup_restore_failed">पुनर्स्थापना असफल भयो: %1$s</string>
     <string name="new_badge">नयाँ</string>
-    <string name="start_typing_to_search_music">YouTube Music मा खोज्न टाइप गर्न सुरु गर्नुहोस्</string>
+    <string name="start_typing_to_search_music">Glass Music मा खोज्न टाइप गर्न सुरु गर्नुहोस्</string>
     <string name="filter_episodes">एपिसोडहरू</string>
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s हर्ट्ज</string>
@@ -1136,7 +1136,7 @@
     <string name="downloads_empty">कुनै डाउनलोड भइरहेको छैन</string>
     <string name="downloads_empty_hint">तपाईंले अफलाइन सुन्नका लागि बचत गर्नुभएका गीतहरू डाउनलोड हुँदै गर्दा यहाँ देखिनेछन्।</string>
     <string name="edit_playlist_cover">प्लेलिस्ट कभर सम्पादन गर्नुहोस्</string>
-    <string name="edit_playlist_cover_note">प्लेलिस्ट कभर परिवर्तन गर्न तपाईंको खाता फोन नम्बरसँग लिङ्क गरिएको र YouTube Music मा प्रमाणित भएको हुनुपर्छ</string>
+    <string name="edit_playlist_cover_note">प्लेलिस्ट कभर परिवर्तन गर्न तपाईंको खाता फोन नम्बरसँग लिङ्क गरिएको र Glass Music मा प्रमाणित भएको हुनुपर्छ</string>
     <string name="edit_playlist_cover_note_wait">तस्बिर छनोट गरेपछि, तपाईंको प्लेलिस्टमा नयाँ कभर देखिन केही समय पर्खनुहोस्</string>
     <string name="choose_from_library">लाइब्रेरीबाट छान्नुहोस्</string>
     <string name="remove_custom_image">कस्टम तस्बिर हटाउनुहोस्</string>

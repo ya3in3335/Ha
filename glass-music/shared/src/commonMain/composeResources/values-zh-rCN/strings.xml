@@ -229,7 +229,7 @@
     <string name="devmode_already_active" translatable="true">开发者模式已经激活</string>
     <string name="discord_listen_to_metrolist">收听 Metrolist</string>
     <string name="discord_login_description">连接您的 Discord 账号</string>
-    <string name="discord_button1_text_default">在 YouTube Music 上收听</string>
+    <string name="discord_button1_text_default">在 Glass Music 上收听</string>
     <string name="discord_button2_text_default">访问 Metrolist</string>
     <string name="discord_status_authorizing">正在授权…</string>
     <string name="discord_status_not_initialized">未初始化</string>
@@ -531,14 +531,14 @@
     <string name="playlist_add_progress">已处理 %1$d 首歌曲，共 %2$d 首</string>
     <string name="playlist_add_stopped">%1$d 首歌曲已添加或已存在；%2$d 首歌曲的添加状态仍未确认。已添加的歌曲已保留。</string>
     <string name="playlist_add_uncertain">上次请求可能已成功。重试前请检查播放列表。</string>
-    <string name="upload_sign_in_required">上传歌曲前请先登录 YouTube Music。</string>
+    <string name="upload_sign_in_required">上传歌曲前请先登录 Glass Music。</string>
     <string name="upload_unsupported_type">不支持此文件类型。请使用 mp3、m4a、wma、flac 或 ogg。</string>
     <string name="upload_empty_file">所选文件为空或无法获取其大小。</string>
-    <string name="upload_too_large">上传到 YouTube Music 的文件必须小于 300 MB。</string>
+    <string name="upload_too_large">上传到 Glass Music 的文件必须小于 300 MB。</string>
     <string name="upload_http_error">上传失败（%1$d）。</string>
-    <string name="upload_already_exists">这首歌曲已在您的 YouTube Music 上传内容中。</string>
+    <string name="upload_already_exists">这首歌曲已在您的 Glass Music 上传内容中。</string>
     <string name="delete_upload">删除上传内容</string>
-    <string name="delete_upload_question">要从 YouTube Music 删除此上传内容吗？</string>
+    <string name="delete_upload_question">要从 Glass Music 删除此上传内容吗？</string>
     <string name="like_all">全部点赞</string>
     <string name="dislike_all">全部点踩</string>
     <string name="import_error_playlist_tracks_unavailable">无法从 %1$s 加载播放列表中的歌曲。请导出播放列表并粘贴歌曲列表。</string>
@@ -678,7 +678,7 @@
     <string name="onboarding_backup_picker_error">无法打开备份选择器：%1$s</string>
     <string name="onboarding_backup_restore_failed">恢复失败：%1$s</string>
     <string name="new_badge">新</string>
-    <string name="start_typing_to_search_music">开始输入以搜索 YouTube Music</string>
+    <string name="start_typing_to_search_music">开始输入以搜索 Glass Music</string>
     <string name="filter_episodes">单集</string>
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s Hz</string>
@@ -708,8 +708,8 @@
     <string name="settings_release_overview">版本说明和安装选项</string>
     <string name="settings_notification_access_summary">选择 Android 允许 Metrolist 发送的通知</string>
     <string name="settings_crash_reports_summary">查看并分享已保存的崩溃报告</string>
-    <string name="settings_content_language_summary">YouTube Music 搜索和推荐使用的语言</string>
-    <string name="settings_content_country_summary">YouTube Music 排行榜和推荐使用的地区</string>
+    <string name="settings_content_language_summary">Glass Music 搜索和推荐使用的语言</string>
+    <string name="settings_content_country_summary">Glass Music 排行榜和推荐使用的地区</string>
     <string name="settings_artist_icon_summary">选择 YouTube、Apple Music、Last.fm 或自定义头像</string>
     <string name="settings_artist_banner_summary">选择 YouTube、Apple Music、Last.fm 或自定义横幅图片</string>
     <string name="settings_auto_playlist_summary">在资料库中显示此自动播放列表</string>
@@ -788,7 +788,7 @@
     <string name="credits_collaborators_section">协作者</string>
     <string name="edit_playlist_cover_note_wait">选择图片后，请稍等片刻，新封面将显示在您的播放列表中</string>
     <string name="edit_playlist_cover">编辑播放列表封面</string>
-    <string name="edit_playlist_cover_note">您的账号必须绑定电话号码并在 YouTube Music 上完成验证才能更改播放列表封面</string>
+    <string name="edit_playlist_cover_note">您的账号必须绑定电话号码并在 Glass Music 上完成验证才能更改播放列表封面</string>
     <string name="discord_state">状态</string>
     <string name="settings_reset_to_default">重置为默认设置</string>
     <string name="backup_created">备份已创建</string>
@@ -1104,7 +1104,7 @@
     <string name="device_connect_pair_title">与 %1$s 配对吗？</string>
     <string name="language_macedonian">马其顿语</string>
     <string name="export_collection">导出 %1$s</string>
-    <string name="export_format_m3u_description">包含 YouTube Music 链接的播放列表文件</string>
+    <string name="export_format_m3u_description">包含 Glass Music 链接的播放列表文件</string>
     <string name="add">添加</string>
     <string name="block_artist">屏蔽艺人</string>
     <string name="updates_channel_name">应用更新</string>
@@ -1133,7 +1133,7 @@
     <string name="play_latest">播放最新内容</string>
     <string name="player_canvas_desc">在可用的情况下，在展开的播放器后方播放 Spotify 和 YouTube Canvas 视频。使用更多存储和移动数据。</string>
     <string name="sort_options">排序选项</string>
-    <string name="uploaded_song_to_youtube_music">已将歌曲上传到 YouTube Music</string>
+    <string name="uploaded_song_to_youtube_music">已将歌曲上传到 Glass Music</string>
     <string name="podcast">播客</string>
     <string name="remove">移除</string>
     <string name="suggested_to_host">已向房主建议</string>
@@ -1195,7 +1195,7 @@
     <string name="new_label">新建</string>
     <string name="select_all">全选</string>
     <string name="skip">跳过</string>
-    <string name="sign_in_to_youtube_music">登录 YouTube Music</string>
+    <string name="sign_in_to_youtube_music">登录 Glass Music</string>
     <string name="playback_error_message">播放错误：%1$s</string>
     <string name="statistics_overview">概览</string>
     <string name="share_playlist">分享播放列表</string>
@@ -1253,8 +1253,8 @@
     <string name="search_episodes">搜索分集</string>
     <string name="clipboard_copy_failed">无法复制到剪贴板</string>
     <string name="playlist_cover_local">仅在 Metrolist 中</string>
-    <string name="playlist_cover_local_description">更改此设备上的封面而不更改 YouTube Music。</string>
-    <string name="playlist_cover_youtube">与 YouTube Music 同步</string>
+    <string name="playlist_cover_local_description">更改此设备上的封面而不更改 Glass Music。</string>
+    <string name="playlist_cover_youtube">与 Glass Music 同步</string>
     <string name="external_activity_unavailable">没有可用的应用可以打开此操作，或者访问被拒绝。</string>
     <string name="classic_recommendations_desc">从您自己的收听记录中生成猜你喜欢，然后按顺序播放您专属的 YouTube 接下来播放，就像 Metrolist 13 那样</string>
     <string name="classic_recommendations_desc_desktop">按顺序播放您专属的 YouTube 接下来播放，就像 Metrolist 13 那样</string>
@@ -1371,7 +1371,7 @@
     <string name="menu_reload">重新加载</string>
     <string name="menu_shuffle">随机播放</string>
     <string name="menu_cut">剪切</string>
-    <string name="menu_show_in_youtube_music">在 YouTube Music 中显示</string>
+    <string name="menu_show_in_youtube_music">在 Glass Music 中显示</string>
     <string name="settings_system_window_frame">系统窗口边框</string>
     <string name="settings_content_country">默认内容国家/地区</string>
     <string name="menu_next">下一首</string>
@@ -1651,7 +1651,7 @@
     <string name="uploaded_songs_title">已上传的歌曲</string>
     <string name="remove_from_device_desc">从设备中移除</string>
     <string name="cached_songs_subtitle">流媒体播放时已缓存 %1$s MB</string>
-    <string name="uploaded_songs_subtitle">您上传到 YouTube Music 的歌曲</string>
+    <string name="uploaded_songs_subtitle">您上传到 Glass Music 的歌曲</string>
     <string name="window_title_now_playing">%1$s • %2$s</string>
     <string name="podcast_actions">播客操作</string>
     <string name="tray_show_window">显示窗口</string>
@@ -1672,7 +1672,7 @@
     <string name="cached_songs_title">已缓存的歌曲</string>
     <string name="downloaded_songs_subtitle">离线可用</string>
     <string name="rename_playlist_dialog_title">重命名播放列表</string>
-    <string name="uploaded_songs_empty_hint">您上传到 YouTube Music 的歌曲将显示在此处。</string>
+    <string name="uploaded_songs_empty_hint">您上传到 Glass Music 的歌曲将显示在此处。</string>
     <string name="tray_unknown">未知</string>
     <string name="desktop_show_taskbar_progress">在任务栏上显示播放进度</string>
     <string name="desktop_show_taskbar_progress_desc">在任务栏图标上显示当前曲目进度</string>
@@ -1682,7 +1682,7 @@
     <string name="import_provider_deezer_desc">连接您的账号或粘贴 Deezer 链接</string>
     <string name="login_successful_syncing">已登录。正在同步…</string>
     <string name="import_provider_spotify_desc">连接您的账号或粘贴 Spotify 链接</string>
-    <string name="import_provider_youtube_desc">从 YouTube 或 YouTube Music 链接导入公开播放列表</string>
+    <string name="import_provider_youtube_desc">从 YouTube 或 Glass Music 链接导入公开播放列表</string>
     <string name="ready_to_start_login">准备开始登录。</string>
     <string name="login_window_closed_unfinished">登录窗口关闭但未完成。</string>
     <string name="import_provider_apple_music_desc">连接您的账号或粘贴 Apple Music 链接</string>
@@ -1708,8 +1708,8 @@
     <string name="cached_resolutions">缓存的分辨率：%1$d</string>
     <string name="launching_external_login">正在启动外部登录窗口…</string>
     <string name="discord_browser_open_failed">无法打开浏览器。请尝试再次打开。</string>
-    <string name="sign_in_youtube_music">登录 YouTube Music</string>
-    <string name="channel_switch_browse_hint">在 YouTube Music 页面上打开头像菜单并选择您的频道，然后选择 %1$s。</string>
+    <string name="sign_in_youtube_music">登录 Glass Music</string>
+    <string name="channel_switch_browse_hint">在 Glass Music 页面上打开头像菜单并选择您的频道，然后选择 %1$s。</string>
     <string name="account_webview_remove_failed">无法移除 WebView 登录配置文件。</string>
     <string name="channel_switch_recovery_hint">无法加载您的 YouTube 频道。请重新登录以刷新您的会话，然后选择一个频道。</string>
     <string name="logs_exported_to">日志已导出到：%1$s</string>
@@ -1739,7 +1739,7 @@
     <string name="import_connect_amazon_music_account">使用 Amazon Music 账号登录</string>
     <string name="import_connect_deezer_account">使用 Deezer 账号登录</string>
     <string name="import_deezer_picker_description">选择您要导入的播放列表</string>
-    <string name="import_paste_youtube_link">粘贴 YouTube Music 链接</string>
+    <string name="import_paste_youtube_link">粘贴 Glass Music 链接</string>
     <string name="import_deezer_picker_title">从 Deezer 库中选择</string>
     <string name="import_paste_deezer_link">粘贴 Deezer 链接</string>
     <string name="import_tidal_picker_description">选择您要导入的播放列表</string>
@@ -1777,7 +1777,7 @@
     <string name="import_error_unsupported_link">此链接无法识别或不受支持。</string>
     <string name="import_tracks_found">找到 %1$d 首</string>
     <string name="import_error_no_tracks_recognized">无法从提供的文本或链接中识别出任何曲目</string>
-    <string name="import_source_youtube_music">YouTube Music</string>
+    <string name="import_source_youtube_music">Glass Music</string>
     <string name="import_notification_channel_desc">显示播放列表导入的进度和结果</string>
     <string name="import_status_matching_tracks_short">正在匹配 %1$d / %2$d…</string>
     <string name="import_notification_in_progress">正在导入“%1$s”</string>

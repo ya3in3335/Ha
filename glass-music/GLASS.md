@@ -18,6 +18,8 @@ git submodule update --init glass-music/metroproto glass-music/opusDecoder/src/m
 # سحب تحديثات الأصل (شهريًا)
 git subtree pull --prefix=glass-music https://github.com/MetrolistGroup/Metrolist.git main --squash
 # ثم حدّث مؤشري الوحدتين الفرعيتين إلى ما يشير إليه الأصل إن تغيّرا.
+# ثم أعد تطبيق إزالة اسم YouTube Music من النصوص (عند تضارب في strings.xml خذ نسخة الأصل ثم شغّل هذا):
+python3 glass-music/scripts/glass_debrand.py
 ```
 
 ## الخطوط الحمراء (مختصر — التفصيل في BRIEF.md)
@@ -51,6 +53,7 @@ git subtree pull --prefix=glass-music https://github.com/MetrolistGroup/Metrolis
 | `ui/components/PlayerSheetContainer.kt` · `BottomSheet.kt` | المشغّل المصغّر زجاج L2 بلا خلفية معتمة تحته | 2 |
 | `ui/settings/AppearanceSettingsRegistration.kt` | سطر واحد: خيار «شدة الزجاج» | 2 |
 | `composeResources/values{,-ar,-fr}/strings.xml` | مفاتيح `glass_*` في آخر الملف | 2 |
+| `composeResources/values*/strings.xml` (كل اللغات) | إزالة اسم «YouTube Music» من النصوص — يولّدها `scripts/glass_debrand.py` | 2 |
 
 ## البناء
 

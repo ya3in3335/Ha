@@ -261,7 +261,7 @@
     <string name="discord_login_description">Prepojte svoj Discord účet</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Stav</string>
-    <string name="discord_button1_text_default">Počúvajte na YouTube Music</string>
+    <string name="discord_button1_text_default">Počúvajte na Glass Music</string>
     <string name="discord_button2_text_default">Navštívte Metrolist</string>
     <string name="discord_status_authorizing">Prebieha autorizácia…</string>
     <string name="discord_status_not_initialized">Neinicializované</string>
@@ -732,14 +732,14 @@
     <string name="playlist_add_progress">Spracovaných %1$d z %2$d piesní</string>
     <string name="playlist_add_stopped">Pridaných alebo už prítomných: %1$d piesní; pridanie %2$d piesní zostáva nepotvrdené. Úspešne pridané piesne boli zachované.</string>
     <string name="playlist_add_uncertain">Posledná požiadavka mohla byť úspešná. Pred ďalším pokusom skontrolujte playlist.</string>
-    <string name="upload_sign_in_required">Pred nahrávaním piesní sa prihláste do YouTube Music.</string>
+    <string name="upload_sign_in_required">Pred nahrávaním piesní sa prihláste do Glass Music.</string>
     <string name="upload_unsupported_type">Nepodporovaný typ súboru. Použite mp3, m4a, wma, flac alebo ogg.</string>
     <string name="upload_empty_file">Vybraný súbor je prázdny alebo jeho veľkosť nie je dostupná.</string>
-    <string name="upload_too_large">Súbory nahrávané do YouTube Music musia byť menšie ako 300 MB.</string>
+    <string name="upload_too_large">Súbory nahrávané do Glass Music musia byť menšie ako 300 MB.</string>
     <string name="upload_http_error">Nahrávanie zlyhalo (%1$d).</string>
-    <string name="upload_already_exists">Táto skladba už je medzi vašimi nahranými súbormi v YouTube Music.</string>
+    <string name="upload_already_exists">Táto skladba už je medzi vašimi nahranými súbormi v Glass Music.</string>
     <string name="delete_upload">Odstrániť nahraný súbor</string>
-    <string name="delete_upload_question">Odstrániť tento nahraný súbor z YouTube Music?</string>
+    <string name="delete_upload_question">Odstrániť tento nahraný súbor z Glass Music?</string>
     <string name="like_all">Všetko sa mi páči</string>
     <string name="dislike_all">Odstrániť všetky označenia Páči sa mi</string>
     <string name="downloads_empty">Neprebiehajú žiadne sťahovania</string>
@@ -905,7 +905,7 @@
     <string name="onboarding_backup_picker_error">Nepodarilo sa otvoriť výber zálohy: %1$s</string>
     <string name="onboarding_backup_restore_failed">Obnovenie zlyhalo: %1$s</string>
     <string name="new_badge">Nové</string>
-    <string name="start_typing_to_search_music">Začnite písať a vyhľadávajte v YouTube Music</string>
+    <string name="start_typing_to_search_music">Začnite písať a vyhľadávajte v Glass Music</string>
     <string name="filter_episodes">Epizódy</string>
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s Hz</string>
@@ -934,7 +934,7 @@
     <string name="playback_reconnecting">Opätovné pripájanie...</string>
     <string name="token_login_saved">Token overený a uložený.</string>
     <string name="token_login_save_failed">Token sa nepodarilo overiť a uložiť. Skontrolujte svoje pripojenie a token, potom to skúste znova.</string>
-    <string name="playlist_removed_from_youtube">Tento playlist už nie je v službe YouTube Music k dispozícii a bol odstránený z vašej knižnice. Stiahnuté skladby sú naďalej k dispozícii.</string>
+    <string name="playlist_removed_from_youtube">Tento playlist už nie je v službe Glass Music k dispozícii a bol odstránený z vašej knižnice. Stiahnuté skladby sú naďalej k dispozícii.</string>
     <string name="error_audio_output_unavailable">Pri Zvukový výstup nie je k dispozícii. Skontrolujte nastavenia zvuku v systéme a potom skúste prehrávanie znova.zmene skladieb ponechať pozastavené.</string>
     <string name="keep_paused_on_song_change_description">Zostaňte na pauze pri preskakovaní alebo výbere inej skladby na tomto zariadení</string>
     <string name="artist_similar_artists">Podobní interpreti na Last.fm</string>
@@ -971,8 +971,8 @@
     <string name="statistics_calendar_month">Kalendárny mesiac</string>
     <string name="statistics_custom_dates">Vlastný rozsah</string>
     <string name="statistics_choose_dates">Vyberte dátumy</string>
-    <string name="album_saved_to_account">Album bol uložený do vybraného účtu YouTube Music.</string>
-    <string name="album_save_to_account">Uložiť do YouTube Music</string>
+    <string name="album_saved_to_account">Album bol uložený do vybraného účtu Glass Music.</string>
+    <string name="album_save_to_account">Uložiť do Glass Music</string>
     <string name="expressive_style">Expresívny</string>
     <string name="simple_style">Jenoduchý</string>
     <string name="block">Zablokovať</string>
@@ -1111,8 +1111,8 @@
     <string name="settings_release_overview">Poznámky k vydaniu a možnosti inštalácie</string>
     <string name="settings_notification_access_summary">Vyberte, ktoré upozornenia Android povolí aplikácii Metrolist</string>
     <string name="settings_crash_reports_summary">Čítajte a zdieľajte uložené správy o pádoch</string>
-    <string name="settings_content_language_summary">Jazyk vyhľadávania a odporúčaní YouTube Music</string>
-    <string name="settings_content_country_summary">Oblasť rebríčkov a odporúčaní YouTube Music</string>
+    <string name="settings_content_language_summary">Jazyk vyhľadávania a odporúčaní Glass Music</string>
+    <string name="settings_content_country_summary">Oblasť rebríčkov a odporúčaní Glass Music</string>
     <string name="settings_artist_icon_summary">Vyberte profilové obrázky z YouTube, Apple Music, Last.fm alebo vlastné</string>
     <string name="settings_artist_banner_summary">Vyberte obrázky bannerov z YouTube, Apple Music, Last.fm alebo vlastné</string>
     <string name="settings_auto_playlist_summary">Zobraziť tento automatický playlist v knižnici</string>

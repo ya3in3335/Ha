@@ -276,7 +276,7 @@
     <string name="discord_login_description">Připojte svůj Discord účet</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Stav</string>
-    <string name="discord_button1_text_default">Poslouchejte na YouTube Music</string>
+    <string name="discord_button1_text_default">Poslouchejte na Glass Music</string>
     <string name="discord_button2_text_default">Navštivte Metrolist</string>
     <string name="discord_status_authorizing">Probíhá autorizace…</string>
     <string name="discord_status_not_initialized">Neinicializováno</string>
@@ -717,7 +717,7 @@
     <string name="export_collection">Exportovat %1$s</string>
     <string name="export_format_csv" translatable="false">CSV</string>
     <string name="export_format_csv_description">Seznam skladeb pro tabulky</string>
-    <string name="export_format_m3u_description">Playlist soubor s YouTube Music odkazy</string>
+    <string name="export_format_m3u_description">Playlist soubor s Glass Music odkazy</string>
     <string name="export_saved">Export uložen</string>
     <string name="full_screen">Celá obrazovka</string>
     <string name="enter_pip" tools:ignore="MissingTranslation">Spustit obraz v obraze</string>
@@ -872,7 +872,7 @@
     <string name="share_song">Sdílet skladbu</string>
     <string name="shuffle_playlist">Náhodně přehrávat playlist</string>
     <string name="sign_in_on_tv">Přihlásit se na TV</string>
-    <string name="sign_in_to_youtube_music">Přihlásit se do YouTube Music</string>
+    <string name="sign_in_to_youtube_music">Přihlásit se do Glass Music</string>
     <string name="choose_youtube_channel">Vybrat YouTube kanál</string>
     <string name="choose_youtube_channel_description">Tento Google účet má několik kanálů. Vyberte ten, který chcete používat.</string>
     <string name="switch_youtube_channel">Přepnout YouTube kanál</string>
@@ -891,7 +891,7 @@
     <string name="song_saved_to_library_description">Uloženo do vaší knihovny</string>
     <string name="song_updated">Skladba aktualizována</string>
     <string name="source">Zdroj</string>
-    <string name="start_typing_to_search_music">Začněte psát pro vyhledávání v YouTube Music</string>
+    <string name="start_typing_to_search_music">Začněte psát pro vyhledávání v Glass Music</string>
     <string name="statistics_activity">Aktivita</string>
     <string name="statistics_duration_hours_minutes">%1$d h %2$d min</string>
     <string name="statistics_duration_minutes">%1$d min</string>
@@ -932,7 +932,7 @@
     <string name="unlike">Odebrat z oblíbených</string>
     <string name="unlock_queue">Odemknout frontu</string>
     <string name="upload">Nahrát</string>
-    <string name="uploaded_song_to_youtube_music">Skladba nahrána na YouTube Music</string>
+    <string name="uploaded_song_to_youtube_music">Skladba nahrána na Glass Music</string>
     <string name="use_search_text">Použít text vyhledávání</string>
     <string name="use_suggestion">Použít návrh</string>
     <string name="song">Skladba</string>
@@ -1141,7 +1141,7 @@
     <string name="play_next_desc">Přidat jako další ve frontě</string>
     <string name="add_to_queue_desc">Přidat jako poslední ve frontě</string>
     <string name="download_desc">Zpřístupnit pro poslech v offline režimu</string>
-    <string name="refetch_desc">Získat nejnovější metadata z Youtube Music</string>
+    <string name="refetch_desc">Získat nejnovější metadata z Glass Music</string>
     <string name="cache_size_warning_title">Snížit limit mezipaměti?</string>
     <string name="cache_size_warning_message">Vybraný limit je menší, než kolik aplikace aktuálně používá (%1$s). Pokračování může způsobit odstranění některých %2$s v mezipaměti. Chcete přesto pokračovat?</string>
     <string name="lyrics_animation_style">Styl animace slovo po slově</string>
@@ -1298,8 +1298,8 @@
     <string name="spotify_import_review">Kontrola (%1$d)</string>
     <string name="spotify_import_limit_warning">Importování ze Spotify je omezeno na prvních 5 000 položek v každém playlistu.</string>
     <string name="spotify_import_choose_destination">Vyberte cíl</string>
-    <string name="spotify_import_destination_description">Vytvořte synchronizovaný Youtube Music playlist nebo přidejte tyto skladby do některého, který můžete upravovat.</string>
-    <string name="spotify_import_create_new_playlist">Vytvořit nový Youtube Music playlist</string>
+    <string name="spotify_import_destination_description">Vytvořte synchronizovaný Glass Music playlist nebo přidejte tyto skladby do některého, který můžete upravovat.</string>
+    <string name="spotify_import_create_new_playlist">Vytvořit nový Glass Music playlist</string>
     <string name="spotify_import_existing_playlists">Existující playlisty</string>
     <string name="spotify_import_loading_library">Načítaní vašich Spotify knihoven</string>
     <string name="spotify_import_loading_playlists">Načítaní Spotify playlistu</string>
@@ -1419,7 +1419,7 @@
     <string name="menu_add_to_queue">Přidat do fronty</string>
     <string name="menu_show_artist_in_library">Zobrazit umělce v knihovně</string>
     <string name="menu_show_album_in_library">Zobrazit album v knihovně</string>
-    <string name="menu_show_in_youtube_music">Zobrazit v YouTube Music</string>
+    <string name="menu_show_in_youtube_music">Zobrazit v Glass Music</string>
     <string name="menu_love_song">Přidat do oblíbených skladeb</string>
     <string name="menu_unlove_song">Odebrat z oblíbených skladeb</string>
     <string name="menu_download">Stáhnout</string>
@@ -1474,7 +1474,7 @@
     <string name="apple_music_artist_images_description">Používat profilové obrázky Apple Music ve vysokém rozlišení na stránkách umělců</string>
     <string name="playback_error_sabr_attestation">YouTube zamítl potvrzení SABR streamu.</string>
     <string name="playback_error_explicit_signed_in">Tato explicitní skladba není přehratelná v současné YouTube relaci.</string>
-    <string name="playback_error_explicit_sign_in">Přihlašte se do YouTube Music pro přehrátí této explicitní skladby.</string>
+    <string name="playback_error_explicit_sign_in">Přihlašte se do Glass Music pro přehrátí této explicitní skladby.</string>
     <string name="playback_error_no_playable_stream">Nebyl nalezen přehratelný zvukový stream.</string>
     <string name="playback_error_track_unavailable">Tato skladba není dostupná.</string>
     <string name="playback_error_age_restricted">Tato skladba je věkově omezená.</string>
@@ -1487,7 +1487,7 @@
     <string name="import_connect_apple_music_account">Přihlásit se s Apple Music účtem</string>
     <string name="import_apple_music_account_playlists">Vybrat z knihovny Apple Music</string>
     <string name="import_paste_apple_music_link">Vložit Apple Music odkaz</string>
-    <string name="import_paste_youtube_link">Vložit YouTube Music odkaz</string>
+    <string name="import_paste_youtube_link">Vložit Glass Music odkaz</string>
     <string name="import_paste_deezer_link">Vložit Deezer odkaz</string>
     <string name="import_paste_tidal_prompt">Vložit Tidal odkaz</string>
     <string name="import_paste_amazon_prompt">Vložit Amazon Music odkaz</string>
@@ -1510,7 +1510,7 @@
     <string name="import_default_imported_playlist_title">Importovaný playlist</string>
     <string name="import_source_text_file">Text / Soubor</string>
     <string name="import_error_generic">Import selhal</string>
-    <string name="import_source_youtube_music">YouTube Music</string>
+    <string name="import_source_youtube_music">Glass Music</string>
     <string name="subtitles">Titulky</string>
     <string name="open_miniplayer">Otevřít mini přehrávač</string>
     <string name="active">Aktivní</string>
@@ -1666,9 +1666,9 @@
     <string name="downloaded_songs_subtitle">Dostupné offline</string>
     <string name="downloaded_songs_empty">Žádné stažené skladby</string>
     <string name="uploaded_songs_title">Nahrané skladby</string>
-    <string name="uploaded_songs_subtitle">Skladby, které jste nahráli na YouTube Music</string>
+    <string name="uploaded_songs_subtitle">Skladby, které jste nahráli na Glass Music</string>
     <string name="uploaded_songs_empty">Žádné nahrané skladby</string>
-    <string name="uploaded_songs_empty_hint">Skladby, které nahrajete na YouTube Music, se zobrazí zde.</string>
+    <string name="uploaded_songs_empty_hint">Skladby, které nahrajete na Glass Music, se zobrazí zde.</string>
     <string name="upload_action">Nahrát</string>
     <string name="uploading_action">Nahrávání</string>
     <string name="remove_from_device_desc">Odstranit ze zařízení</string>
@@ -1705,7 +1705,7 @@
     <string name="tray_quit_metrolist">Ukončit Metrolist</string>
     <string name="sign_in_discord">Přihlásit se k Discordu</string>
     <string name="discord_sign_in_unavailable">Přihlášení přes Discord není dostupné</string>
-    <string name="sign_in_youtube_music">Přihlásit se k YouTube Music</string>
+    <string name="sign_in_youtube_music">Přihlásit se k Glass Music</string>
     <string name="youtube_signin_unavailable">Přihlášení přes YouTube není dostupné</string>
     <string name="privacy_policy">Přečtěte si naše zásady ochrany osobních údajů</string>
     <string name="log_in">Přihlásit se</string>
@@ -1734,7 +1734,7 @@
     <string name="save_podcast">Uložit podcast</string>
     <string name="show_interval_indicator">Zobrazit indikátor intervalu</string>
     <string name="show_lyrics">Zobrazit text skladby</string>
-    <string name="dislike_this_song_on_youtube_music">Označit tuto skladbu jako nelíbí se mi na Youtube Music</string>
+    <string name="dislike_this_song_on_youtube_music">Označit tuto skladbu jako nelíbí se mi na Glass Music</string>
     <string name="could_not_open_file_picker">Nepodařilo se otevřít výběr souboru: %1$s</string>
     <string name="amazon_music_login_failed">Přihlášení k Amazon Music selhalo</string>
     <string name="import_notifier_title">Importování playlistu</string>
@@ -1831,7 +1831,7 @@
     <string name="playlist_imports_title">Importy playlistů</string>
     <string name="import_provider_spotify_desc">Připojte svůj účet nebo vložte Spotify odkaz</string>
     <string name="import_provider_apple_music_desc">Připojte svůj účet nebo vložte Apple Music odkaz</string>
-    <string name="import_provider_youtube_desc">Importovat veřejné playlisty z YouTube nebo YouTube Music odkazů</string>
+    <string name="import_provider_youtube_desc">Importovat veřejné playlisty z YouTube nebo Glass Music odkazů</string>
     <string name="import_provider_deezer_desc">Připojte svůj účet nebo vložte Deezer odkaz</string>
     <string name="import_provider_tidal_desc">Připojte svůj účet nebo vložte Tidal odkaz</string>
     <string name="import_provider_amazon_desc">Připojte svůj účet nebo vložte Amazon Music odkaz</string>
@@ -2031,14 +2031,14 @@
     <string name="playlist_add_progress">Zpracováno %1$d z %2$d skladeb</string>
     <string name="playlist_add_stopped">Přidáno nebo již přítomno: %1$d skladeb; přidání %2$d skladeb zůstává nepotvrzené. Úspěšně přidané skladby byly zachovány.</string>
     <string name="playlist_add_uncertain">Poslední požadavek mohl být úspěšný. Než to zkusíte znovu, zkontrolujte playlist.</string>
-    <string name="upload_sign_in_required">Před nahráváním skladeb se přihlaste do YouTube Music.</string>
-    <string name="upload_unsupported_type">YouTube Music tento typ souboru nepodporuje. Převeďte jej na mp3, m4a, wma, flac nebo ogg. Ogg opus soubory (.opus) jsou taktéž podporovány.</string>
+    <string name="upload_sign_in_required">Před nahráváním skladeb se přihlaste do Glass Music.</string>
+    <string name="upload_unsupported_type">Glass Music tento typ souboru nepodporuje. Převeďte jej na mp3, m4a, wma, flac nebo ogg. Ogg opus soubory (.opus) jsou taktéž podporovány.</string>
     <string name="upload_empty_file">Vybraný soubor je prázdný nebo jeho velikost není dostupná.</string>
-    <string name="upload_too_large">Soubory nahrávané do YouTube Music musí být menší než 300 MB.</string>
+    <string name="upload_too_large">Soubory nahrávané do Glass Music musí být menší než 300 MB.</string>
     <string name="upload_http_error">Nahrávání selhalo (%1$d).</string>
-    <string name="upload_already_exists">Tato skladba už je mezi vašimi nahranými soubory v YouTube Music.</string>
+    <string name="upload_already_exists">Tato skladba už je mezi vašimi nahranými soubory v Glass Music.</string>
     <string name="delete_upload">Smazat nahraný soubor</string>
-    <string name="delete_upload_question">Smazat tento nahraný soubor z YouTube Music?</string>
+    <string name="delete_upload_question">Smazat tento nahraný soubor z Glass Music?</string>
     <string name="like_all">Vše do oblíbených</string>
     <string name="dislike_all">Nelíbí se u všeho</string>
     <string name="downloads_empty">Právě neprobíhá žádné stahování</string>
@@ -2046,7 +2046,7 @@
     <string name="choose_from_library">Vybrat z knihovny</string>
     <string name="remove_custom_image">Odstranit vlastní obrázek</string>
     <string name="downloads_empty_hint">Skladby, které si uložíte pro offline poslech, se zde zobrazí, zatímco se stahují.</string>
-    <string name="edit_playlist_cover_note">Synchronizace obalu playlistu s YouTube Music vyžaduje účet Google ověřený telefonním číslem.</string>
+    <string name="edit_playlist_cover_note">Synchronizace obalu playlistu s Glass Music vyžaduje účet Google ověřený telefonním číslem.</string>
     <string name="edit_playlist_cover_note_wait">Po výběru obrázku chvíli počkejte, než se nový obal zobrazí ve vašem playlistu</string>
     <string name="playlist_cover_update_failed">Nepodařilo se aktualizovat obal playlistu</string>
     <string name="bottom_sheet_pane_title">Spodní panel</string>
@@ -2235,8 +2235,8 @@
     <string name="settings_release_overview">Poznámky k vydání a možnosti instalace</string>
     <string name="settings_notification_access_summary">Vyberte, která oznámení Android povolí aplikaci Metrolist</string>
     <string name="settings_crash_reports_summary">Zobrazit a sdílet uložená hlášení o pádech</string>
-    <string name="settings_content_language_summary">Jazyk vyhledávání a doporučení YouTube Music</string>
-    <string name="settings_content_country_summary">Oblast žebříčků a doporučení YouTube Music</string>
+    <string name="settings_content_language_summary">Jazyk vyhledávání a doporučení Glass Music</string>
+    <string name="settings_content_country_summary">Oblast žebříčků a doporučení Glass Music</string>
     <string name="settings_artist_icon_summary">Vyberte profilové obrázky z YouTube, Apple Music, Last.fm nebo vlastní</string>
     <string name="settings_artist_banner_summary">Vyberte obrázky bannerů z YouTube, Apple Music, Last.fm nebo vlastní</string>
     <string name="settings_auto_playlist_summary">Zobrazit tento automatický playlist v knihovně</string>
@@ -2507,8 +2507,8 @@
     <string name="device_connect_default_device">Výchozí zařízení pro přehrávání</string>
     <string name="device_connect_default_device_description">Spustit přehrávání na tomto spárovaném zařízení, když je připojené. Výběrem možnosti „Žádné“ toto výchozí nastavení zrušíte.</string>
     <string name="listen_together_suggestion_auto_approved">Návrh skladby byl automaticky schválen</string>
-    <string name="album_save_to_account">Uložit do YouTube Music</string>
-    <string name="album_saved_to_account">Album bylo uloženo do vybraného účtu YouTube Music.</string>
+    <string name="album_save_to_account">Uložit do Glass Music</string>
+    <string name="album_saved_to_account">Album bylo uloženo do vybraného účtu Glass Music.</string>
     <string name="statistics_choose_dates">Vybrat data</string>
     <string name="statistics_custom_dates">Vlastní rozsah</string>
     <string name="statistics_monday_week">Týden (Pondělí–Neděle)</string>
@@ -2554,7 +2554,7 @@
     <string name="keep_paused_on_song_change">Ponechat pozastavené při změně skladby</string>
     <string name="keep_paused_on_song_change_description">Přehrávání zůstane pozastavené při přeskočení nebo výběru jiné skladby v tomto zařízení</string>
     <string name="error_audio_output_unavailable">Zvukový výstup není dostupný. Zkontrolujte systémové nastavení zvuku a poté zkuste přehrávání spustit znovu.</string>
-    <string name="playlist_removed_from_youtube">Tento playlist již není k dispozici na YouTube Music a byl odebrán z vaší knihovny. Stažené skladby zůstávají k dispozici.</string>
+    <string name="playlist_removed_from_youtube">Tento playlist již není k dispozici na Glass Music a byl odebrán z vaší knihovny. Stažené skladby zůstávají k dispozici.</string>
     <string name="mini_player_play_pause_button">Tlačítko Přehrát/Pozastavit</string>
     <string name="statistics_calendar_mode">Kalendář</string>
     <string name="lyrics_provider_user">Uživatel</string>
@@ -2574,7 +2574,7 @@
     <string name="lyrics_editor_save_error">Nepodařilo se uložit váš text skladby. Zkuste to znovu před ukončením editoru.</string>
     <string name="lyrics_editor_limit_error">Tento text skladby překračuje podporovanou velikost. Váš koncept zůstává uložený. Před exportem nebo synchronizací jej zkraťte.</string>
     <string name="settings_library_grid_columns">Sloupce mřížky knihovny</string>
-    <string name="youtube_sync_failed">Synchronizace s YouTube Music nebyla úspěšná. Zkontrolujte své připojení nebo se přihlaste znovu.</string>
+    <string name="youtube_sync_failed">Synchronizace s Glass Music nebyla úspěšná. Zkontrolujte své připojení nebo se přihlaste znovu.</string>
     <string name="ai_setup_description">Vytvořte si OpenRouter účet, přihlaste se a vyberte bezplatný model.</string>
     <string name="ai_setup_step">Krok %1$d z %2$d</string>
     <string name="ai_setup_limits">Bezplatné modely umožňují %1$d požadavků za minutu a %2$d za den, nebo %4$d za den po pořízení alespoň %3$d kreditů.</string>
@@ -2657,7 +2657,7 @@
     <string name="lastfm_session_expired">Přihlásit se do Last.fm znovu</string>
     <string name="lastfm_session_expired_description">Vaše Last.fm přihlášení je již neplatné. Přehrání jsou uložena a budou odeslána po přihlášení.</string>
     <string name="tray_hide_miniplayer">Skrýt mini přehrávač</string>
-    <string name="channel_switch_browse_hint">Na stránce YouTube Music otevřete nabídku profilového obrázku, vyberte svůj kanál a vyberte %1$s.</string>
+    <string name="channel_switch_browse_hint">Na stránce Glass Music otevřete nabídku profilového obrázku, vyberte svůj kanál a vyberte %1$s.</string>
     <string name="settings_cast_title">Odesílání</string>
     <string name="about_play_favorite_song">Chcete přehrát jejich oblíbenou skladbu?</string>
     <string name="audio_boost">Předzesilovač</string>
@@ -2761,7 +2761,7 @@
     <string name="already_in_playlist">Již přidáno</string>
     <string name="no_new_playlist_suggestions">Žádné nové návrhy playlistů</string>
     <string name="song_share_link">Odkazy na skladby</string>
-    <string name="song_share_link_description">song.link otevře stránku se skladbou na dalších hudebních službách. Odkazy s časovou značkou a epizody podcastů vždy používají YouTube Music.</string>
+    <string name="song_share_link_description">song.link otevře stránku se skladbou na dalších hudebních službách. Odkazy s časovou značkou a epizody podcastů vždy používají Glass Music.</string>
     <string name="upload_date">Datum nahrání</string>
     <string name="dislikes">Nelíbí se (odhad pomocí Return YouTube Dislike)</string>
     <string name="resume_on_bluetooth_connect">Obnovit přehrávání po připojení Bluetooth</string>
@@ -2853,8 +2853,8 @@
     <string name="view_artists">Zobrazit umělce</string>
     <string name="clipboard_copy_failed">Nepodařilo se zkopírovat do schránky</string>
     <string name="playlist_cover_local">Pouze v Metrolistu</string>
-    <string name="playlist_cover_local_description">Změnit obal na tomto zařízení bez změny na YouTube Music.</string>
-    <string name="playlist_cover_youtube">Synchronizovat s YouTube Music</string>
+    <string name="playlist_cover_local_description">Změnit obal na tomto zařízení bez změny na Glass Music.</string>
+    <string name="playlist_cover_youtube">Synchronizovat s Glass Music</string>
     <string name="external_activity_unavailable">Tuto akci nemůže otevřít žádná dostupná aplikace, nebo byl odepřen přístup.</string>
     <string name="discord_browsing">Prohlíží si</string>
     <string name="theme_palette_dynamic">Dynamický</string>
@@ -2892,13 +2892,13 @@
     <string name="multiline_song_titles_description">Povolit zalamování dlouhých názvů skladeb v seznamech až na 3 řádky místo jejich zkracování</string>
     <string name="library_albums_liked_empty">Žádná oblíbená alba. Pro zobrazení alb ze skladeb v knihovně klepněte na Knihovna.</string>
     <string name="discord_logout_message">Budete odhlášeni z Discordu a stav Rich Presence se přestane aktualizovat.</string>
-    <string name="account_logout_message">Budete odhlášeni ze svého účtu YouTube Music v tomto zařízení. Stažený a místní obsah zůstane dostupný.</string>
+    <string name="account_logout_message">Budete odhlášeni ze svého účtu Glass Music v tomto zařízení. Stažený a místní obsah zůstane dostupný.</string>
     <string name="go_forward">Vpřed</string>
     <string name="desktop_show_taskbar_progress">Zobrazit průběh přehrávání na hlavním panelu</string>
     <string name="desktop_show_taskbar_progress_desc">Zobrazovat průběh aktuální skladby na ikoně na hlavním panelu</string>
     <string name="history_sort_date_listened">Datum poslechu</string>
-    <string name="youtube_request_failed">Obsah z YouTube Music se nepodařilo načíst. Zkuste to znovu.</string>
-    <string name="youtube_request_failed_http">Chyba při zpracování požadavku YouTube Music (HTTP %1$d). Zkuste to znovu později.</string>
+    <string name="youtube_request_failed">Obsah z Glass Music se nepodařilo načíst. Zkuste to znovu.</string>
+    <string name="youtube_request_failed_http">Chyba při zpracování požadavku Glass Music (HTTP %1$d). Zkuste to znovu později.</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_listening_age_eyebrow">Váš poslechový věk</string>
     <string name="wrapped_listening_age_headline">Posloucháte, jako by vám bylo %1$d</string>

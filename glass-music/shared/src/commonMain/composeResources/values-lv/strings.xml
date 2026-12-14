@@ -103,14 +103,14 @@
     <string name="playlist_add_progress">Apstrādātas %1$d no %2$d dziesmām</string>
     <string name="playlist_add_stopped">Pievienotas vai jau sarakstā esošas dziesmas: %1$d; dziesmas, kuru pievienošana vēl nav apstiprināta: %2$d. Pievienotās dziesmas ir saglabātas.</string>
     <string name="playlist_add_uncertain">Pēdējais pieprasījums, iespējams, bija veiksmīgs. Pirms mēģināt vēlreiz, pārbaudiet atskaņošanas sarakstu.</string>
-    <string name="upload_sign_in_required">Pirms dziesmu augšupielādes pierakstieties pakalpojumā YouTube Music.</string>
+    <string name="upload_sign_in_required">Pirms dziesmu augšupielādes pierakstieties pakalpojumā Glass Music.</string>
     <string name="upload_unsupported_type">Neatbalstīts faila tips. Izmantojiet mp3, m4a, wma, flac vai ogg.</string>
     <string name="upload_empty_file">Atlasītais fails ir tukšs vai tā izmērs nav pieejams.</string>
-    <string name="upload_too_large">Pakalpojumā YouTube Music augšupielādētajiem failiem jābūt mazākiem par 300 MB.</string>
+    <string name="upload_too_large">Pakalpojumā Glass Music augšupielādētajiem failiem jābūt mazākiem par 300 MB.</string>
     <string name="upload_http_error">Augšupielāde neizdevās (%1$d).</string>
-    <string name="upload_already_exists">Šī dziesma jau ir jūsu YouTube Music augšupielādēs.</string>
+    <string name="upload_already_exists">Šī dziesma jau ir jūsu Glass Music augšupielādēs.</string>
     <string name="delete_upload">Dzēst augšupielādi</string>
-    <string name="delete_upload_question">Vai dzēst šo augšupielādi no YouTube Music?</string>
+    <string name="delete_upload_question">Vai dzēst šo augšupielādi no Glass Music?</string>
     <string name="import_error_playlist_tracks_unavailable">Neizdevās ielādēt atskaņošanas saraksta dziesmas no %1$s. Eksportējiet atskaņošanas sarakstu un ielīmējiet dziesmu sarakstu.</string>
     <string name="import_error_album_tracks_unavailable">Neizdevās ielādēt albuma dziesmas no %1$s. Eksportējiet albumu un ielīmējiet dziesmu sarakstu.</string>
     <string name="verified_artists">Apstiprināti izpildītāji</string>
@@ -250,7 +250,7 @@
     <string name="onboarding_backup_picker_error">Neizdevās atvērt dublējuma atlasītāju: %1$s</string>
     <string name="onboarding_backup_restore_failed">Atjaunošana neizdevās: %1$s</string>
     <string name="new_badge">Jauns</string>
-    <string name="start_typing_to_search_music">Sāciet rakstīt, lai meklētu pakalpojumā YouTube Music</string>
+    <string name="start_typing_to_search_music">Sāciet rakstīt, lai meklētu pakalpojumā Glass Music</string>
     <string name="filter_episodes">Sērijas</string>
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s Hz</string>

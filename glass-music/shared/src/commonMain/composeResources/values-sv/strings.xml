@@ -255,7 +255,7 @@
     <string name="discord_login_description">Anslut ditt Discord-konto</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Läge</string>
-    <string name="discord_button1_text_default">Lyssna på YouTube Music</string>
+    <string name="discord_button1_text_default">Lyssna på Glass Music</string>
     <string name="discord_button2_text_default">Besök Metrolist</string>
     <string name="discord_status_authorizing">Auktoriserar…</string>
     <string name="discord_status_not_initialized">Inte initierad</string>
@@ -690,7 +690,7 @@
     <string name="export_format_csv" translatable="false">CSV</string>
     <string name="export_format_csv_description">Låtlista för kalkylblad</string>
     <string name="export_format_m3u" translatable="false">M3U</string>
-    <string name="export_format_m3u_description">Spellistefil med länkar till YouTube Music</string>
+    <string name="export_format_m3u_description">Spellistefil med länkar till Glass Music</string>
     <string name="export_saved">Exporten sparad</string>
     <string name="full_screen">Helskärm</string>
     <string name="enter_pip" tools:ignore="MissingTranslation">Aktivera Bild-i-bild</string>
@@ -846,7 +846,7 @@
     <string name="share_song">Dela låt</string>
     <string name="shuffle_playlist">Blanda spellista</string>
     <string name="sign_in_on_tv">Logga in på TV</string>
-    <string name="sign_in_to_youtube_music">Logga in på YouTube Music</string>
+    <string name="sign_in_to_youtube_music">Logga in på Glass Music</string>
     <string name="choose_youtube_channel">Välj en YouTube-kanal</string>
     <string name="choose_youtube_channel_description">Detta Google-konto har flera kanaler. Välj den du vill använda.</string>
     <string name="switch_youtube_channel">Byt YouTube-kanal</string>
@@ -865,7 +865,7 @@
     <string name="song_saved_to_library_description">Sparad i ditt bibliotek</string>
     <string name="song_updated">Låt uppdaterad</string>
     <string name="source">Källa</string>
-    <string name="start_typing_to_search_music">Börja skriva för att söka på YouTube Music</string>
+    <string name="start_typing_to_search_music">Börja skriva för att söka på Glass Music</string>
     <string name="statistics_activity">Aktivitet</string>
     <string name="statistics_duration_hours_minutes">%1$dtim %2$dmin</string>
     <string name="statistics_duration_minutes">%1$dmin</string>
@@ -906,7 +906,7 @@
     <string name="unlike">Ta bort gillamarkering</string>
     <string name="unlock_queue">Lås upp kö</string>
     <string name="upload">Ladda upp</string>
-    <string name="uploaded_song_to_youtube_music">Laddade upp låten till YouTube Music</string>
+    <string name="uploaded_song_to_youtube_music">Laddade upp låten till Glass Music</string>
     <string name="use_search_text">Använd söktext</string>
     <string name="use_suggestion">Använd förslag</string>
     <string name="song">Låt</string>
@@ -1074,7 +1074,7 @@
     <string name="play_next_desc">Lägg till överst i din kö</string>
     <string name="add_to_queue_desc">Lägg till längst ner i din kö</string>
     <string name="download_desc">Gör tillgänglig för offlinespelning</string>
-    <string name="refetch_desc">Hämta senaste metadata från YouTube Music</string>
+    <string name="refetch_desc">Hämta senaste metadata från Glass Music</string>
     <string name="cache_size_warning_title">Vänta!</string>
     <string name="cache_size_warning_message">Du har valt en cache-storleksgräns som är mindre än vad appen använder för närvarande (%1$s). Om du fortsätter kan appen ta bort viss cachelagrad %2$s för att matcha den nya gränsen. Fortsätt ändå?</string>
     <string name="lyrics_animation_style">Ord-för-ord-animationsstil</string>
@@ -1229,8 +1229,8 @@
     <string name="spotify_import_review">Granska (%1$d)</string>
     <string name="spotify_import_limit_warning">Spotify-importer begränsas till de första 5 000 objekten i varje spellista.</string>
     <string name="spotify_import_choose_destination">Välj destination</string>
-    <string name="spotify_import_destination_description">Skapa en synkroniserad YouTube Music-spellista eller lägg till dessa låtar i en som du kan redigera.</string>
-    <string name="spotify_import_create_new_playlist">Skapa en ny YouTube Music-spellista</string>
+    <string name="spotify_import_destination_description">Skapa en synkroniserad Glass Music-spellista eller lägg till dessa låtar i en som du kan redigera.</string>
+    <string name="spotify_import_create_new_playlist">Skapa en ny Glass Music-spellista</string>
     <string name="spotify_import_existing_playlists">Befintliga spellistor</string>
     <string name="spotify_import_loading_library">Laddar ditt Spotify-bibliotek</string>
     <string name="spotify_import_loading_playlists">Laddar Spotify-spellistor</string>
@@ -1304,7 +1304,7 @@
     <string name="menu_add_to_queue">Lägg till i kö</string>
     <string name="menu_show_artist_in_library">Visa artist i biblioteket</string>
     <string name="menu_show_album_in_library">Visa album i biblioteket</string>
-    <string name="menu_show_in_youtube_music">Visa i YouTube Music</string>
+    <string name="menu_show_in_youtube_music">Visa i Glass Music</string>
     <string name="menu_love_song">Lägg till i gillade låtar</string>
     <string name="menu_unlove_song">Ta bort från gillade låtar</string>
     <string name="menu_download">Ladda ned</string>
@@ -1377,7 +1377,7 @@
     <string name="unsubscribe">Avprenumerera</string>
     <string name="detail_available">Tillgänglig</string>
     <string name="detail_in_library">I biblioteket</string>
-    <string name="dislike_this_song_on_youtube_music">Ogilla denna sång på YouTube Music</string>
+    <string name="dislike_this_song_on_youtube_music">Ogilla denna sång på Glass Music</string>
     <string name="technical_information">Teknisk information</string>
     <plurals name="n_song">
         <item quantity="one">%1$d sång</item>
@@ -1456,14 +1456,14 @@
     <string name="playlist_add_progress">Bearbetat %1$d av %2$d spår</string>
     <string name="playlist_add_stopped">%1$d spår har lagts till eller finns redan; det är ännu inte bekräftat om %2$d spår har lagts till. Tillagda spår har behållits.</string>
     <string name="playlist_add_uncertain">Den senaste begäran kan ha lyckats. Kontrollera spellistan innan du försöker igen.</string>
-    <string name="upload_sign_in_required">Logga in på YouTube Music innan du laddar upp låtar.</string>
+    <string name="upload_sign_in_required">Logga in på Glass Music innan du laddar upp låtar.</string>
     <string name="upload_unsupported_type">Filtypen stöds inte. Använd mp3, m4a, wma, flac eller ogg.</string>
     <string name="upload_empty_file">Den valda filen är tom eller så är storleken inte tillgänglig.</string>
-    <string name="upload_too_large">Filer som laddas upp till YouTube Music måste vara mindre än 300 MB.</string>
+    <string name="upload_too_large">Filer som laddas upp till Glass Music måste vara mindre än 300 MB.</string>
     <string name="upload_http_error">Uppladdningen misslyckades (%1$d).</string>
-    <string name="upload_already_exists">Den här låten finns redan bland dina uppladdningar i YouTube Music.</string>
+    <string name="upload_already_exists">Den här låten finns redan bland dina uppladdningar i Glass Music.</string>
     <string name="delete_upload">Radera uppladdning</string>
-    <string name="delete_upload_question">Vill du radera den här uppladdningen från YouTube Music?</string>
+    <string name="delete_upload_question">Vill du radera den här uppladdningen från Glass Music?</string>
     <string name="import_error_playlist_tracks_unavailable">Kunde inte läsa in spellistans låtar från %1$s. Exportera spellistan och klistra in låtlistan.</string>
     <string name="import_error_album_tracks_unavailable">Kunde inte läsa in albumets låtar från %1$s. Exportera albumet och klistra in låtlistan.</string>
     <string name="verified_artists">Verifierade artister</string>
@@ -1606,8 +1606,8 @@
     <string name="settings_release_overview">Versionsinformation och installationsalternativ</string>
     <string name="settings_notification_access_summary">Välj vilka aviseringar Android tillåter för Metrolist</string>
     <string name="settings_crash_reports_summary">Läs och dela sparade kraschrapporter</string>
-    <string name="settings_content_language_summary">Språk för sökning och rekommendationer i YouTube Music</string>
-    <string name="settings_content_country_summary">Region för topplistor och rekommendationer i YouTube Music</string>
+    <string name="settings_content_language_summary">Språk för sökning och rekommendationer i Glass Music</string>
+    <string name="settings_content_country_summary">Region för topplistor och rekommendationer i Glass Music</string>
     <string name="settings_artist_icon_summary">Välj profilbilder från YouTube, Apple Music, Last.fm eller egna bilder</string>
     <string name="settings_artist_banner_summary">Välj bannerbilder från YouTube, Apple Music, Last.fm eller egna bilder</string>
     <string name="settings_auto_playlist_summary">Visa den här automatiska spellistan i biblioteket</string>

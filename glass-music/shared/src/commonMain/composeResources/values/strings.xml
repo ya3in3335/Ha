@@ -272,10 +272,10 @@
     <!-- Translators: Action label for editing the playlist cover image. -->
     <string name="edit_playlist_cover">Edit playlist cover</string>
     <string name="playlist_cover_local">Only in Metrolist</string>
-    <string name="playlist_cover_local_description">Change the cover on this device without changing YouTube Music.</string>
-    <string name="playlist_cover_youtube">Sync with YouTube Music</string>
+    <string name="playlist_cover_local_description">Change the cover on this device without changing your online playlist.</string>
+    <string name="playlist_cover_youtube">Sync with your account</string>
     <!-- Translators: Notice explaining that a YouTube Music account must be verified to change a synced playlist cover. -->
-    <string name="edit_playlist_cover_note">Syncing a playlist cover with YouTube Music requires a Google account verified with a phone number.</string>
+    <string name="edit_playlist_cover_note">Syncing a playlist cover requires a Google account verified with a phone number.</string>
     <!-- Translators: Notice that the new playlist cover takes a moment to appear after selecting an image. -->
     <string name="edit_playlist_cover_note_wait">After selecting an image, wait a moment for the new cover to appear in your playlist</string>
     <!-- Translators: Action label for choosing a replacement image from the device library. -->
@@ -626,7 +626,7 @@
     <!-- Translators: Quality setting for YouTube music videos used as animated canvas backgrounds. -->
     <string name="youtube_canvas_quality">YouTube canvas quality</string>
     <!-- Translators: Supporting text for YouTube canvas quality. This is independent from normal music video quality. -->
-    <string name="youtube_canvas_quality_desc">Resolution for YouTube music videos used as canvas backgrounds</string>
+    <string name="youtube_canvas_quality_desc">Resolution for music videos used as canvas backgrounds</string>
     <!-- Translators: Option or section label for YouTube canvas playback mode. -->
     <string name="youtube_canvas_mode">YouTube canvas playback</string>
     <!-- Translators: Section heading for YouTube videos used as animated Canvas artwork. -->
@@ -672,7 +672,7 @@
     <string name="clear_search_history">Clear search history</string>
     <!-- Translators: Progress label shown while saved search queries are being cleared. -->
     <string name="clearing_search_history">Clearing search history…</string>
-    <string name="clearing_search_history_progress">Clearing search history… %1$d submitted to YouTube Music for removal</string>
+    <string name="clearing_search_history_progress">Clearing search history… %1$d submitted for removal</string>
     <!-- Translators: Supporting text beneath the clear search history option in the settings. -->
     <string name="settings_clear_search_history_description">Remove saved searches from this device and YouTube</string>
     <!-- Translators: Dialog or notice body text for clear search history confirm in the settings. -->
@@ -810,7 +810,7 @@
     <!-- Translators: Label for state in the Discord integration. -->
     <string name="discord_state">State</string>
     <!-- Translators: Label for button1 text default; retained for translation compatibility but not currently referenced by app code. -->
-    <string name="discord_button1_text_default">Listen on YouTube Music</string>
+    <string name="discord_button1_text_default">Listen to this song</string>
     <!-- Translators: Label for button2 text default; retained for translation compatibility but not currently referenced by app code. -->
     <string name="discord_button2_text_default">Visit Metrolist</string>
     <!-- Translators: Progress or status message for authorizing in the Discord integration. -->
@@ -1698,7 +1698,7 @@
     <!-- Translators: Imperative action label for block AI slop artists in the settings. -->
     <string name="block_ai_slop_artists">Hide AI-generated music</string>
     <!-- Translators: Supporting text beneath the block AI slop artists option in the settings. -->
-    <string name="block_ai_slop_artists_desc">Check visible songs with YouTube Music and hide those labeled as AI-generated. Also hide artists on Override92/AiSList. The CC BY-NC 4.0 list updates daily and works offline.</string>
+    <string name="block_ai_slop_artists_desc">Check visible songs and hide those labeled as AI-generated. Also hide artists on Override92/AiSList. The CC BY-NC 4.0 list updates daily and works offline.</string>
 
     <!-- Settings: Listen Together -->
     <!-- Translators: Imperative action label for create room; retained for translation compatibility but not currently referenced by app code. -->
@@ -2329,7 +2329,7 @@
     <!-- Translators: Label for export format m3u in the collection export dialog. -->
     <string name="export_format_m3u" translatable="false">M3U</string>
     <!-- Translators: Supporting text beneath the export format m3u option in the collection export dialog. -->
-    <string name="export_format_m3u_description">Playlist file with YouTube Music links</string>
+    <string name="export_format_m3u_description">Playlist file with online song links</string>
     <!-- Translators: Option in the collection export dialog. %1$s is the file extension, e.g. csv or m3u. -->
     <string name="export_as_format">Export as \u0022%1$s\u0022</string>
     <!-- Translators: Progress message while a collection is being exported. %1$s is the collection name. -->
@@ -2725,7 +2725,7 @@
     <!-- Translators: Imperative action label for sign in on tv in the sign-in flow. -->
     <string name="sign_in_on_tv">Sign in on TV</string>
     <!-- Translators: Imperative action label for sign in to YouTube music in the sign-in flow. -->
-    <string name="sign_in_to_youtube_music">Sign in to YouTube Music</string>
+    <string name="sign_in_to_youtube_music">Sign in to your account</string>
     <!-- Translators: Imperative action label for choose YouTube channel in the sign-in flow. -->
     <string name="choose_youtube_channel">Choose a YouTube channel</string>
     <!-- Translators: Supporting text beneath the choose YouTube channel option in the sign-in flow. -->
@@ -2774,7 +2774,7 @@
     <!-- Translators: Label for source in the song details. -->
     <string name="source">Source</string>
     <!-- Translators: Empty-state prompt for searching the YouTube Music catalog, not the local library. -->
-    <string name="start_typing_to_search_music">Start typing to search YouTube Music</string>
+    <string name="start_typing_to_search_music">Start typing to search music</string>
     <!-- Translators: Label for activity in the listening statistics. -->
     <string name="statistics_activity">Activity</string>
     <!-- Translators: Label for duration hours minutes in the listening statistics. %1$d is the hour count; %2$d is the minute count. -->
@@ -2863,7 +2863,7 @@
     <!-- Translators: Imperative action label for upload in the playlist screen. -->
     <string name="upload">Upload</string>
     <!-- Translators: Confirmation message about uploaded song to YouTube music in the playlist screen. -->
-    <string name="uploaded_song_to_youtube_music">Uploaded song to YouTube Music</string>
+    <string name="uploaded_song_to_youtube_music">Uploaded song to your account</string>
     <!-- Translators: Imperative action label for use search text in the Home and browse screens. -->
     <string name="use_search_text">Use search text</string>
     <!-- Translators: Imperative action label for use suggestion in the Home and browse screens. -->
@@ -2875,13 +2875,13 @@
     <!-- Translators: Label for ID; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for view all; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for YouTube music in the multiple app screens. -->
-    <string name="youtube_music" translatable="false">YouTube Music</string>
+    <string name="youtube_music" translatable="false">Glass Music</string>
     <!-- Translators: Name of the song.link (Odesli) link service; not translated. -->
     <string name="song_link" translatable="false">song.link</string>
     <!-- Translators: Setting title for which link format is used when sharing or copying a song. -->
     <string name="song_share_link">Song links</string>
     <!-- Translators: Supporting text for the song link format setting. -->
-    <string name="song_share_link_description">song.link opens a page with the song on other music services. Links with a timestamp and podcast episodes always use YouTube Music.</string>
+    <string name="song_share_link_description">song.link opens a page with the song on other music services. Links with a timestamp and podcast episodes always use the direct link.</string>
     <!-- Translators: Label for you in the Android app. -->
     <string name="you">You</string>
 
@@ -3291,7 +3291,7 @@
     <!-- Translators: Supporting text beneath the download option in the downloads. -->
     <string name="download_desc">Make available for offline playback</string>
     <!-- Translators: Supporting text beneath the refetch option in the multiple app screens. -->
-    <string name="refetch_desc">Fetch the latest metadata from YouTube Music</string>
+    <string name="refetch_desc">Fetch the latest metadata online</string>
     <!-- Translators: Heading for size warning in the download and cache management. -->
     <string name="cache_size_warning_title">Reduce cache limit?</string>
     <!-- Translators: Confirmation prompt for size warning in the download and cache management. %1$s is the current cache use; %2$s is the cached media type. -->
@@ -3690,7 +3690,7 @@
     <!-- Translators: Confirmation prompt for logging out in the account menu and integration settings (Discord, Last.fm, and ListenBrainz). -->
     <string name="account_logout_confirm">Log out?</string>
     <!-- Translators: Confirmation message shown when logging out of YouTube Music in the account menu. -->
-    <string name="account_logout_message">You will be signed out of your YouTube Music account on this device. Downloaded and local content will remain available.</string>
+    <string name="account_logout_message">You will be signed out of your account on this device. Downloaded and local content will remain available.</string>
     <!-- Translators: Imperative action label for sign in in the account menu. -->
     <string name="account_sign_in">Sign in</string>
     <string name="account_keyring_required">Metrolist needs access to your system keyring to restore your account. Unlock the keyring. Metrolist will retry automatically.</string>
@@ -3759,9 +3759,9 @@
     <!-- Translators: Imperative action label for choose destination in the Spotify playlist import. -->
     <string name="spotify_import_choose_destination">Choose destination</string>
     <!-- Translators: Supporting text beneath the destination option in the Spotify playlist import. -->
-    <string name="spotify_import_destination_description">Create a synced YouTube Music playlist or add these songs to one you can edit.</string>
+    <string name="spotify_import_destination_description">Create a synced playlist or add these songs to one you can edit.</string>
     <!-- Translators: Imperative action label for create new playlist in the Spotify playlist import. -->
-    <string name="spotify_import_create_new_playlist">Create a new YouTube Music playlist</string>
+    <string name="spotify_import_create_new_playlist">Create a new synced playlist</string>
     <!-- Translators: Import destination option that saves the imported songs in a new playlist stored only in Metrolist. -->
     <string name="spotify_import_create_new_local_playlist">Create a new local playlist</string>
     <!-- Translators: Label for existing playlists in the Spotify playlist import. -->
@@ -4027,7 +4027,7 @@
     <!-- Translators: Imperative action label for show album in library in the desktop application menu. -->
     <string name="menu_show_album_in_library">Show album in library</string>
     <!-- Translators: Imperative action label for show in YouTube music in the desktop application menu. -->
-    <string name="menu_show_in_youtube_music">Show in YouTube Music</string>
+    <string name="menu_show_in_youtube_music">Open in browser</string>
     <!-- Translators: Imperative action label for love song in the desktop application menu. -->
     <string name="menu_love_song">Add to liked songs</string>
     <!-- Translators: Imperative action label for unlove song in the desktop application menu. -->
@@ -4458,7 +4458,7 @@
     <string name="detail_remove_token">Remove token</string>
     <!-- Translators: Label for thumbnail URL in the desktop player. -->
     <!-- Translators: Label for dislike this song on YouTube music in the player menu. -->
-    <string name="dislike_this_song_on_youtube_music">Dislike this song on YouTube Music</string>
+    <string name="dislike_this_song_on_youtube_music">Dislike this song</string>
     <!-- Translators: Label for technical information in the desktop player. -->
     <string name="technical_information">Technical information</string>
 
@@ -4673,11 +4673,11 @@
     <!-- Translators: Heading for uploaded songs in the playlist screen. -->
     <string name="uploaded_songs_title">Uploaded songs</string>
     <!-- Translators: Supporting label for uploaded songs subtitle in the playlist screen. -->
-    <string name="uploaded_songs_subtitle">Songs you\u0027ve uploaded to YouTube Music</string>
+    <string name="uploaded_songs_subtitle">Songs you’ve uploaded to your account</string>
     <!-- Translators: Empty-state message for uploaded songs empty in the playlist screen. -->
     <string name="uploaded_songs_empty">No uploaded songs</string>
     <!-- Translators: Empty-state guidance for uploaded songs in the playlist screen. -->
-    <string name="uploaded_songs_empty_hint">Songs you upload to YouTube Music will appear here.</string>
+    <string name="uploaded_songs_empty_hint">Songs you upload to your account will appear here.</string>
     <!-- Translators: Imperative action label for upload in the song upload. -->
     <string name="upload_action">Upload</string>
     <!-- Translators: Progress or status message for uploading in the playlist screen. -->
@@ -4768,7 +4768,7 @@
 
     <!-- Desktop: YouTube login -->
     <!-- Translators: Imperative action label for sign in YouTube music in the sign-in flow. -->
-    <string name="sign_in_youtube_music">Sign in to YouTube Music</string>
+    <string name="sign_in_youtube_music">Sign in to your account</string>
     <!-- Translators: Error message about WebView cleanup in the sign-in flow. -->
     <string name="webview_cleanup_failed">The WebView login profile could not be removed.</string>
     <!-- Translators: Progress or status message for clearing signin session in the sign-in flow. -->
@@ -4782,7 +4782,7 @@
     <!-- Translators: Windows action that refreshes the session before choosing a YouTube channel. -->
     <string name="channel_switch_sign_in_again">Sign in again</string>
     <!-- Translators: Browser channel-switch instructions. %1$s is the localized Complete sign-in action. -->
-    <string name="channel_switch_browse_hint">Open the profile picture menu on the YouTube Music page and choose your channel, then select %1$s.</string>
+    <string name="channel_switch_browse_hint">Open the profile picture menu on the web page and choose your channel, then select %1$s.</string>
     <!-- Translators: Error message about YouTube signin unavailable in the sign-in flow. -->
     <string name="youtube_signin_unavailable">YouTube sign-in unavailable</string>
     <!-- Translators: Message explaining ready to start login in the sign-in flow. -->
@@ -4848,7 +4848,7 @@
     <!-- Translators: Error message about explicit signed in in the playback. -->
     <string name="playback_error_explicit_signed_in">This explicit track is not playable with the current YouTube session.</string>
     <!-- Translators: Error message about explicit sign in in the playback. -->
-    <string name="playback_error_explicit_sign_in">Sign in to YouTube Music to play this explicit track.</string>
+    <string name="playback_error_explicit_sign_in">Sign in to your account to play this explicit track.</string>
     <!-- Translators: Error message about no playable stream in the playback. -->
     <string name="playback_error_no_playable_stream">No playable audio stream was found.</string>
     <!-- Translators: Error message about track unavailable in the playback. -->
@@ -4905,9 +4905,9 @@
     <!-- Translators: Supporting text beneath the provider apple music option in the playlist import. -->
     <string name="import_provider_apple_music_desc">Connect your account or paste an Apple Music link</string>
     <!-- Translators: Label for provider YouTube in the playlist import. -->
-    <string name="import_provider_youtube" translatable="false">YouTube Music</string>
+    <string name="import_provider_youtube" translatable="false">Online playlists</string>
     <!-- Translators: Supporting text beneath the provider YouTube option in the playlist import. -->
-    <string name="import_provider_youtube_desc">Import public playlists from YouTube or YouTube Music links</string>
+    <string name="import_provider_youtube_desc">Import public playlists from their links</string>
     <!-- Translators: Label for provider deezer in the playlist import. -->
     <string name="import_provider_deezer" translatable="false">Deezer</string>
     <!-- Translators: Supporting text beneath the provider deezer option in the playlist import. -->
@@ -4943,7 +4943,7 @@
     <!-- Translators: Input hint for paste apple music in the playlist import. -->
     <string name="import_paste_apple_music_hint" translatable="false">https://music.apple.com/.../playlist/...</string>
     <!-- Translators: Label for paste YouTube link in the playlist import. -->
-    <string name="import_paste_youtube_link">Paste YouTube Music link</string>
+    <string name="import_paste_youtube_link">Paste playlist link</string>
     <!-- Translators: Input hint for paste YouTube in the playlist import. -->
     <string name="import_paste_youtube_hint" translatable="false">https://music.youtube.com/playlist?list=...</string>
     <!-- Translators: Label for paste deezer link in the playlist import. -->
@@ -5086,7 +5086,7 @@
     <!-- Translators: Error message about generic in the playlist import. -->
     <string name="import_error_generic">Import failed</string>
     <!-- Translators: Label for source YouTube music; retained for translation compatibility but not currently referenced by app code. -->
-    <string name="import_source_youtube_music">YouTube Music</string>
+    <string name="import_source_youtube_music">Online playlists</string>
     <!-- Translators: Heading for startup error; retained for translation compatibility but not currently referenced by app code. -->
     <string name="startup_error_title">Metrolist startup error</string>
     <!-- Translators: Error message about startup error; retained for translation compatibility but not currently referenced by app code. %1$s is the temporary-storage location; %2$s is the initialization error details. -->
@@ -5169,7 +5169,7 @@
     <!-- Translators: Spotify brand name; keep untranslated. -->
     <string name="canvas_source_spotify" translatable="false">Spotify Canvas</string>
     <!-- Translators: Label for YouTube Music video Canvas content. -->
-    <string name="canvas_source_youtube_music_video">YouTube music video</string>
+    <string name="canvas_source_youtube_music_video">Music video</string>
     <!-- Translators: Apple Music brand name; keep untranslated. -->
     <string name="canvas_source_apple_music" translatable="false">Apple Music</string>
     <string name="tempo_and_pitch">Tempo and pitch</string>
@@ -5327,14 +5327,14 @@
     <string name="playlist_add_progress">Processed %1$d of %2$d tracks</string>
     <string name="playlist_add_stopped">%1$d tracks completed or already present; %2$d tracks remain unconfirmed. Completed additions were kept.</string>
     <string name="playlist_add_uncertain">The last request may have succeeded. Check the playlist before retrying.</string>
-    <string name="upload_sign_in_required">Sign in to YouTube Music before uploading songs.</string>
-    <string name="upload_unsupported_type">YouTube Music does not support this file format. Convert it to MP3, M4A, WMA, FLAC, or OGG before uploading. Ogg Opus files (.opus) are also supported.</string>
+    <string name="upload_sign_in_required">Sign in to your account before uploading songs.</string>
+    <string name="upload_unsupported_type">This file format is not supported. Convert it to MP3, M4A, WMA, FLAC, or OGG before uploading. Ogg Opus files (.opus) are also supported.</string>
     <string name="upload_empty_file">The selected file is empty or its size is unavailable.</string>
-    <string name="upload_too_large">YouTube Music uploads must be smaller than 300 MB.</string>
+    <string name="upload_too_large">Uploads must be smaller than 300 MB.</string>
     <string name="upload_http_error">Upload failed (%1$d).</string>
-    <string name="upload_already_exists">This song is already in your YouTube Music uploads.</string>
+    <string name="upload_already_exists">This song is already in your uploads.</string>
     <string name="delete_upload">Delete upload</string>
-    <string name="delete_upload_question">Delete this upload from YouTube Music?</string>
+    <string name="delete_upload_question">Delete this upload from your account?</string>
     <string name="like_all">Like all</string>
     <string name="dislike_all">Dislike all</string>
     <!-- Translators: Review heading. Quantity is the number of selected playlists; %1$s is the provider name. -->
@@ -5505,8 +5505,8 @@
     </plurals>
     <string name="queue_youtube_history_paused_desc">Resume listen history to queue plays while offline</string>
     <string name="search_online_failed">Could not search online. Check your connection and try again.</string>
-    <string name="youtube_request_failed">Could not load content from YouTube Music. Try again.</string>
-    <string name="youtube_request_failed_http">YouTube Music could not complete the request (HTTP %1$d). Try again later.</string>
+    <string name="youtube_request_failed">Could not load content. Try again.</string>
+    <string name="youtube_request_failed_http">The server could not complete the request (HTTP %1$d). Try again later.</string>
     <string name="search_load_more_failed">Could not load more results.</string>
     <string name="discord_error_gateway_configuration">Discord rejected the connection configuration. Update Metrolist before trying again.</string>
     <string name="discord_preview_buttons_adjusted">Discord shortens long button labels and omits buttons whose links are too long. This preview shows the buttons that will be sent.</string>
@@ -5585,8 +5585,8 @@
     <string name="device_connect_default_device">Default playback device</string>
     <string name="device_connect_default_device_description">Start playback on this paired device when it is connected. Choose None to clear the default.</string>
     <string name="listen_together_suggestion_auto_approved">Song suggestion auto-approved</string>
-    <string name="album_save_to_account">Save to YouTube Music</string>
-    <string name="album_saved_to_account">Album saved to the selected YouTube Music account.</string>
+    <string name="album_save_to_account">Save to your account</string>
+    <string name="album_saved_to_account">Album saved to the selected account.</string>
     <string name="statistics_choose_dates">Choose dates</string>
     <string name="statistics_custom_dates">Custom range</string>
     <string name="statistics_monday_week">Week (Monday–Sunday)</string>
@@ -5686,7 +5686,7 @@
     <string name="crash_updates_version" translatable="false">Metrolist version</string>
     <string name="crash_upload" translatable="false">Upload</string>
     <string name="error_audio_output_unavailable">The audio output is unavailable. Check your system audio settings, then try playing again.</string>
-    <string name="playlist_removed_from_youtube">This playlist is no longer available on YouTube Music and was removed from your library. Downloaded songs are still available.</string>
+    <string name="playlist_removed_from_youtube">This playlist is no longer available online and was removed from your library. Downloaded songs are still available.</string>
     <string name="mini_player_cookie_artwork">Cookie-shaped artwork</string>
     <string name="mini_player_shape_motion">Rotate cookie shape while playing</string>
     <string name="mini_player_progress_overlay">Artwork progress circle</string>
@@ -5737,8 +5737,8 @@
     <string name="settings_release_overview">Release notes and installation options</string>
     <string name="settings_notification_access_summary">Choose which notifications Android allows for Metrolist</string>
     <string name="settings_crash_reports_summary">Read and share saved crash reports</string>
-    <string name="settings_content_language_summary">Language used for YouTube Music search and recommendations</string>
-    <string name="settings_content_country_summary">Region used for YouTube Music charts and recommendations</string>
+    <string name="settings_content_language_summary">Language used for search and recommendations</string>
+    <string name="settings_content_country_summary">Region used for charts and recommendations</string>
     <string name="settings_artist_icon_summary">Choose YouTube, Apple Music, Last.fm or custom profile images</string>
     <string name="settings_artist_banner_summary">Choose YouTube, Apple Music, Last.fm or custom banner images</string>
     <string name="settings_auto_playlist_summary">Show this automatic playlist in your library</string>
@@ -5785,7 +5785,7 @@
     <string name="settings_resume_prompt_summary">Applies only if playback was active when the app was closed</string>
     <string name="settings_player_layout_summary">Change the arrangement of artwork and playback controls</string>
     <string name="settings_filter_q_summary">Q controls the width or resonance of the selected filter</string>
-    <string name="youtube_sync_failed">Could not sync with YouTube Music. Check your connection or sign in again.</string>
+    <string name="youtube_sync_failed">Could not sync with your account. Check your connection or sign in again.</string>
     <string name="playlist_picker_library_order">Library order</string>
     <string name="ai_translation_failed">AI translation failed</string>
     <string name="ai_translation_failed_privacy">AI translation blocked by privacy settings</string>

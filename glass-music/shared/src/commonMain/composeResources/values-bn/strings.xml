@@ -323,14 +323,14 @@
     <string name="playlist_add_progress">%2$dটি গানের মধ্যে %1$dটি প্রক্রিয়া করা হয়েছে</string>
     <string name="playlist_add_stopped">%1$dটি গান যোগ করা হয়েছে বা আগে থেকেই আছে; %2$dটি গান যোগ হয়েছে কি না তা এখনও নিশ্চিত নয়। যোগ করা গানগুলো রাখা হয়েছে।</string>
     <string name="playlist_add_uncertain">শেষ অনুরোধটি সফল হয়ে থাকতে পারে। আবার চেষ্টা করার আগে প্লেলিস্টটি দেখে নিন।</string>
-    <string name="upload_sign_in_required">গান আপলোড করার আগে YouTube Music-এ লগ ইন করুন।</string>
+    <string name="upload_sign_in_required">গান আপলোড করার আগে Glass Music-এ লগ ইন করুন।</string>
     <string name="upload_unsupported_type">এই ধরনের ফাইল সমর্থিত নয়। mp3, m4a, wma, flac অথবা ogg ব্যবহার করুন।</string>
     <string name="upload_empty_file">নির্বাচিত ফাইলটি খালি অথবা এর আকার জানা যাচ্ছে না।</string>
-    <string name="upload_too_large">YouTube Music-এ আপলোড করা ফাইলের আকার 300 MB-এর কম হতে হবে।</string>
+    <string name="upload_too_large">Glass Music-এ আপলোড করা ফাইলের আকার 300 MB-এর কম হতে হবে।</string>
     <string name="upload_http_error">আপলোড ব্যর্থ হয়েছে (%1$d)।</string>
-    <string name="upload_already_exists">এই গানটি ইতিমধ্যেই আপনার YouTube Music আপলোডে আছে।</string>
+    <string name="upload_already_exists">এই গানটি ইতিমধ্যেই আপনার Glass Music আপলোডে আছে।</string>
     <string name="delete_upload">আপলোড মুছুন</string>
-    <string name="delete_upload_question">YouTube Music থেকে এই আপলোডটি মুছবেন?</string>
+    <string name="delete_upload_question">Glass Music থেকে এই আপলোডটি মুছবেন?</string>
     <string name="like_all">সবগুলো লাইক করুন</string>
     <string name="dislike_all">সবগুলো ডিজলাইক করুন</string>
     <string name="import_error_playlist_tracks_unavailable">%1$s থেকে প্লেলিস্টের গানগুলো লোড করা যায়নি। প্লেলিস্টটি এক্সপোর্ট করে গানের তালিকা পেস্ট করুন।</string>
@@ -471,7 +471,7 @@
     <string name="onboarding_backup_picker_error">ব্যাকআপ বেছে নেওয়ার উইন্ডো খোলা যায়নি: %1$s</string>
     <string name="onboarding_backup_restore_failed">পুনরুদ্ধার ব্যর্থ হয়েছে: %1$s</string>
     <string name="new_badge">নতুন</string>
-    <string name="start_typing_to_search_music">YouTube Music-এ খুঁজতে টাইপ করা শুরু করুন</string>
+    <string name="start_typing_to_search_music">Glass Music-এ খুঁজতে টাইপ করা শুরু করুন</string>
     <string name="filter_episodes">পর্বগুলি</string>
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s হার্টজ</string>

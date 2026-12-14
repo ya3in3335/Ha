@@ -103,14 +103,14 @@
     <string name="playlist_add_progress">සිංදු %2$d න් %1$d ක් සකසා ඇත</string>
     <string name="playlist_add_stopped">සිංදු %1$d ක් එක් කර ඇත හෝ දැනටමත් තිබේ; සිංදු %2$d ක් එක් වූ බව තවම තහවුරු වී නැත. එක් කළ සිංදු රඳවාගෙන ඇත.</string>
     <string name="playlist_add_uncertain">අවසන් ඉල්ලීම සාර්ථක වී තිබිය හැක. නැවත උත්සාහ කිරීමට පෙර ධාවන ලැයිස්තුව පරීක්ෂා කරන්න.</string>
-    <string name="upload_sign_in_required">සිංදු උඩුගත කිරීමට පෙර YouTube Music වෙත පිවිසෙන්න.</string>
+    <string name="upload_sign_in_required">සිංදු උඩුගත කිරීමට පෙර Glass Music වෙත පිවිසෙන්න.</string>
     <string name="upload_unsupported_type">සහාය නොදක්වන ගොනු වර්ගයකි. mp3, m4a, wma, flac හෝ ogg භාවිත කරන්න.</string>
     <string name="upload_empty_file">තෝරාගත් ගොනුව හිස් ය හෝ එහි ප්‍රමාණය ලබාගත නොහැක.</string>
-    <string name="upload_too_large">YouTube Music වෙත උඩුගත කරන ගොනු මෙබ 300 ට වඩා කුඩා විය යුතුය.</string>
+    <string name="upload_too_large">Glass Music වෙත උඩුගත කරන ගොනු මෙබ 300 ට වඩා කුඩා විය යුතුය.</string>
     <string name="upload_http_error">උඩුගත කිරීම අසාර්ථක විය (%1$d).</string>
-    <string name="upload_already_exists">මෙම ගීතය දැනටමත් ඔබගේ YouTube Music උඩුගත කිරීම්වල ඇත.</string>
+    <string name="upload_already_exists">මෙම ගීතය දැනටමත් ඔබගේ Glass Music උඩුගත කිරීම්වල ඇත.</string>
     <string name="delete_upload">උඩුගත කිරීම මකන්න</string>
-    <string name="delete_upload_question">මෙම උඩුගත කිරීම YouTube Music වෙතින් මකන්නද?</string>
+    <string name="delete_upload_question">මෙම උඩුගත කිරීම Glass Music වෙතින් මකන්නද?</string>
     <string name="import_error_playlist_tracks_unavailable">%1$s වෙතින් ධාවන ලැයිස්තුවේ ගීත පූරණය කළ නොහැකි විය. ධාවන ලැයිස්තුව නිර්යාත කර ගීත ලැයිස්තුව අලවන්න.</string>
     <string name="import_error_album_tracks_unavailable">%1$s වෙතින් ඇල්බමයේ ගීත පූරණය කළ නොහැකි විය. ඇල්බමය නිර්යාත කර ගීත ලැයිස්තුව අලවන්න.</string>
     <string name="verified_artists">තහවුරු කළ කලාකරුවන්</string>
@@ -249,7 +249,7 @@
     <string name="onboarding_backup_picker_error">උපස්ථ තෝරනය විවෘත කළ නොහැකි විය: %1$s</string>
     <string name="onboarding_backup_restore_failed">ප්‍රතිසාධනය අසාර්ථක විය: %1$s</string>
     <string name="new_badge">නව</string>
-    <string name="start_typing_to_search_music">YouTube Music තුළ සෙවීමට ටයිප් කිරීම අරඹන්න</string>
+    <string name="start_typing_to_search_music">Glass Music තුළ සෙවීමට ටයිප් කිරීම අරඹන්න</string>
     <string name="filter_episodes">කථාංග</string>
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s හර්ට්ස්</string>

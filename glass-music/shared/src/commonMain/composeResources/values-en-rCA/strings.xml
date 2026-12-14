@@ -36,7 +36,7 @@
     <string name="apple_music_artist_video_quality_title">Artist profile video quality</string>
     <string name="apple_music_artist_video_quality_description">Choose the maximum resolution for animated artist profile videos</string>
     <string name="youtube_canvas_quality">YouTube canvas quality</string>
-    <string name="youtube_canvas_quality_desc">Resolution for YouTube music videos used as canvas backgrounds</string>
+    <string name="youtube_canvas_quality_desc">Resolution for Glass Music videos used as canvas backgrounds</string>
     <string name="youtube_canvas_mode">YouTube canvas playback</string>
     <string name="youtube_video_canvas">YouTube video canvas</string>
     <string name="play_music_videos">Play music videos</string>
@@ -47,7 +47,7 @@
     <string name="enable_animated_covers_desc">Show animated covers from Spotify and Apple Music when available. Uses more storage and mobile data.</string>
     <string name="canvas_content_order">Canvas content order</string>
     <string name="canvas_content_order_desc">Choose which animated artwork source the app tries first</string>
-    <string name="canvas_source_youtube_music_video">YouTube music video</string>
+    <string name="canvas_source_youtube_music_video">Glass Music video</string>
     <string name="openrouter_auth_instruction">Paste the authorization code shown by OpenRouter in your browser.</string>
     <string name="openrouter_auth_code">Authorization code</string>
     <string name="connected_devices">Connected devices</string>
@@ -95,14 +95,14 @@
     <string name="playlist_add_progress">Processed %1$d of %2$d tracks</string>
     <string name="playlist_add_stopped">%1$d tracks completed or already present; %2$d tracks remain unconfirmed. Completed additions were kept.</string>
     <string name="playlist_add_uncertain">The last request may have succeeded. Check the playlist before retrying.</string>
-    <string name="upload_sign_in_required">Sign in to YouTube Music before uploading songs.</string>
+    <string name="upload_sign_in_required">Sign in to Glass Music before uploading songs.</string>
     <string name="upload_unsupported_type">Unsupported file type. Use mp3, m4a, wma, flac, or ogg.</string>
     <string name="upload_empty_file">The selected file is empty or its size is unavailable.</string>
-    <string name="upload_too_large">YouTube Music uploads must be smaller than 300 MB.</string>
+    <string name="upload_too_large">Glass Music uploads must be smaller than 300 MB.</string>
     <string name="upload_http_error">Upload failed (%1$d).</string>
-    <string name="upload_already_exists">This song is already in your YouTube Music uploads.</string>
+    <string name="upload_already_exists">This song is already in your Glass Music uploads.</string>
     <string name="delete_upload">Delete upload</string>
-    <string name="delete_upload_question">Delete this upload from YouTube Music?</string>
+    <string name="delete_upload_question">Delete this upload from Glass Music?</string>
     <string name="credits_collaborators_section">Collaborators</string>
     <string name="credits_leads_section">Leads</string>
     <string name="credits_creator_section">Creator</string>
@@ -256,7 +256,7 @@
     <string name="onboarding_backup_picker_error">Could not open the backup picker: %1$s</string>
     <string name="onboarding_backup_restore_failed">Restore failed: %1$s</string>
     <string name="new_badge">New</string>
-    <string name="start_typing_to_search_music">Start typing to search YouTube Music</string>
+    <string name="start_typing_to_search_music">Start typing to search Glass Music</string>
     <string name="filter_episodes">Episodes</string>
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s Hz</string>
@@ -287,8 +287,8 @@
     <string name="settings_release_overview">Release notes and installation options</string>
     <string name="settings_notification_access_summary">Choose which notifications Android allows for Metrolist</string>
     <string name="settings_crash_reports_summary">Read and share saved crash reports</string>
-    <string name="settings_content_language_summary">Language used for YouTube Music search and recommendations</string>
-    <string name="settings_content_country_summary">Region used for YouTube Music charts and recommendations</string>
+    <string name="settings_content_language_summary">Language used for Glass Music search and recommendations</string>
+    <string name="settings_content_country_summary">Region used for Glass Music charts and recommendations</string>
     <string name="settings_artist_icon_summary">Choose YouTube, Apple Music, Last.fm or custom profile images</string>
     <string name="settings_artist_banner_summary">Choose YouTube, Apple Music, Last.fm or custom banner images</string>
     <string name="settings_auto_playlist_summary">Show this automatic playlist in your library</string>

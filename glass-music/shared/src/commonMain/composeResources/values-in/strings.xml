@@ -241,7 +241,7 @@
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
     <string name="discord_login_description">Hubungkan akun Discord Anda</string>
     <string name="discord_state">Status</string>
-    <string name="discord_button1_text_default">Dengarkan di YouTube Music</string>
+    <string name="discord_button1_text_default">Dengarkan di Glass Music</string>
     <string name="discord_button2_text_default">Kunjungi Metrolist</string>
     <string name="discord_status_authorizing">Mengotorisasi…</string>
     <string name="discord_status_not_initialized">Tidak terinisialisasi</string>
@@ -717,7 +717,7 @@
     <string name="share_song">Bagikan lagu</string>
     <string name="shuffle_playlist">Acak playlist</string>
     <string name="sign_in_on_tv">Masuk ke TV</string>
-    <string name="sign_in_to_youtube_music">Masuk ke YouTube Music</string>
+    <string name="sign_in_to_youtube_music">Masuk ke Glass Music</string>
     <string name="choose_youtube_channel">Pilih channel YouTube</string>
     <string name="choose_youtube_channel_description">Akun Google ini memiliki beberapa channel. Pilih satu yang ingin Anda gunakan.</string>
     <string name="switch_youtube_channel">Ganti channel YouTube</string>
@@ -731,7 +731,7 @@
     <string name="song_saved_to_library_description">Disimpan di koleksi Anda</string>
     <string name="song_updated">Lagu telah diperbarui</string>
     <string name="source">Sumber</string>
-    <string name="start_typing_to_search_music">Mulai mengetik untuk mencari di YouTube Music</string>
+    <string name="start_typing_to_search_music">Mulai mengetik untuk mencari di Glass Music</string>
     <string name="statistics_activity">Aktivitas</string>
     <string name="statistics_duration_hours_minutes">%1$dj %2$dmnt</string>
     <string name="statistics_duration_minutes">%1$dmnt</string>
@@ -764,7 +764,7 @@
     <string name="unknown_artist">Artis tidak dikenal</string>
     <string name="unlock_queue">Buka kunci antrean</string>
     <string name="upload">Unggah</string>
-    <string name="uploaded_song_to_youtube_music">Mengunggah lagu ke YouTube Music</string>
+    <string name="uploaded_song_to_youtube_music">Mengunggah lagu ke Glass Music</string>
     <string name="song">Lagu</string>
     <string name="video">Video</string>
     <string name="you">Anda</string>
@@ -870,8 +870,8 @@
     <string name="spotify_import_review">Tinjau (%1$d)</string>
     <string name="spotify_import_limit_warning">Impor Spotify dibatasi hingga 5,000 item pertama dalam setiap playlist.</string>
     <string name="spotify_import_choose_destination">Pilih tujuan</string>
-    <string name="spotify_import_destination_description">Buat playlist YouTube Music yang tersinkronisasi atau tambahkan lagu-lagu ini ke playlist yang dapat Anda edit.</string>
-    <string name="spotify_import_create_new_playlist">Buat playlist YouTube Music baru</string>
+    <string name="spotify_import_destination_description">Buat playlist Glass Music yang tersinkronisasi atau tambahkan lagu-lagu ini ke playlist yang dapat Anda edit.</string>
+    <string name="spotify_import_create_new_playlist">Buat playlist Glass Music baru</string>
     <string name="spotify_import_existing_playlists">Daftar putar yang ada</string>
     <string name="spotify_import_loading_library">Memuat koleksi Spotify Anda</string>
     <string name="spotify_import_loading_playlists">Memuat playlist Spotify</string>
@@ -918,7 +918,7 @@
     <string name="import_source_text_file">Teks / file</string>
     <string name="import_error_no_tracks_to_import">Tidak ada lagu untuk diimpor</string>
     <string name="import_error_generic">Impor gagal</string>
-    <string name="import_source_youtube_music">YouTube Music</string>
+    <string name="import_source_youtube_music">Glass Music</string>
     <string name="startup_error_title">Kesalahan saat memulai Metrolist</string>
     <string name="subtitles">Subtitle</string>
     <string name="open_miniplayer">Buka pemutar mini</string>
@@ -1018,7 +1018,7 @@
     <string name="detail_add_token">Tambah token</string>
     <string name="detail_available">Tersedia</string>
     <string name="detail_remove_token">Hapus token</string>
-    <string name="dislike_this_song_on_youtube_music">Tidak sukai lagu ini di YouTube Music</string>
+    <string name="dislike_this_song_on_youtube_music">Tidak sukai lagu ini di Glass Music</string>
     <string name="technical_information">Informasi teknis</string>
     <plurals name="n_song">
         <item quantity="other">%1$d lagu</item>
@@ -1079,7 +1079,7 @@
     <string name="cached_songs_subtitle">%1$s MB di-cache ketika streaming</string>
     <string name="cached_songs_empty">Tidak ada lagu di-cache</string>
     <string name="uploaded_songs_title">Lagu yang diunggah</string>
-    <string name="uploaded_songs_subtitle">Lagu yang Anda unggah ke YouTube Music</string>
+    <string name="uploaded_songs_subtitle">Lagu yang Anda unggah ke Glass Music</string>
     <string name="uploaded_songs_empty">Tidak ada lagu yang diunggah</string>
     <string name="canvas_source_youtube_music_video">Video musik YouTube</string>
     <string name="animated_cover_resolution_desc">Klip resolusi tunggal menggunakan resolusi aslinya</string>
@@ -1232,7 +1232,7 @@
     <string name="menu_add_to_queue">Tambah ke antrean</string>
     <string name="menu_show_artist_in_library">Tampilkan artis di koleksi</string>
     <string name="menu_show_album_in_library">Tampilkan album di koleksi</string>
-    <string name="menu_show_in_youtube_music">Tampilkan di YouTube Music</string>
+    <string name="menu_show_in_youtube_music">Tampilkan di Glass Music</string>
     <string name="menu_love_song">Tambah ke lagu yang disukai</string>
     <string name="menu_unlove_song">Hapus dari lagu yang disukai</string>
     <string name="menu_download">Unduh</string>
@@ -1253,7 +1253,7 @@
     <string name="finish">Selesai</string>
     <string name="onboarding_restore_backup">Pulihkan dari cadangan</string>
     <string name="clear_search">Hapus pencarian</string>
-    <string name="uploaded_songs_empty_hint">Lagu yang Anda unggah ke YouTube Music akan ditampilkan di sini.</string>
+    <string name="uploaded_songs_empty_hint">Lagu yang Anda unggah ke Glass Music akan ditampilkan di sini.</string>
     <string name="upload_action">Unggah</string>
     <string name="cached_songs_title">Lagu yang di-cache</string>
     <string name="cached_songs_empty_hint">Lagu yang disimpan dalam cache saat diputar akan muncul di sini.</string>
@@ -1364,11 +1364,11 @@
     <string name="import_paste_apple_music_link">Tempel tautan Apple Music</string>
     <string name="import_paste_deezer_link">Tempel tautan Deezer</string>
     <string name="import_paste_tidal_prompt">Tempel tautan Tidal</string>
-    <string name="import_paste_youtube_link">Tempel tautan YouTube Music</string>
+    <string name="import_paste_youtube_link">Tempel tautan Glass Music</string>
     <string name="import_provider_apple_music_desc">Hubungkan akun Anda atau tempel tautan Apple Music</string>
     <string name="import_provider_deezer_desc">Hubungkan akun Anda atau tempel tautan Deezer</string>
     <string name="import_provider_spotify_desc">Hubungkan akun Anda atau tempel tautan Spotify</string>
-    <string name="import_provider_youtube_desc">Impor playlist publik dari YouTube atau tautan YouTube Music</string>
+    <string name="import_provider_youtube_desc">Impor playlist publik dari YouTube atau tautan Glass Music</string>
     <string name="import_spotify_account_playlists">Pilih dari koleksi Spotify</string>
     <string name="import_status_completed">Impor berhasil</string>
     <string name="import_tidal_session_sign_in">Masuk dengan akun Tidal Anda melalui jendela di atas untuk melanjutkan.</string>
@@ -1539,14 +1539,14 @@
     <string name="playlist_add_progress">%1$d dari %2$d lagu telah diproses</string>
     <string name="playlist_add_stopped">%1$d lagu telah ditambahkan atau sudah ada; penambahan %2$d lagu belum dikonfirmasi. Lagu yang berhasil ditambahkan tetap disimpan.</string>
     <string name="playlist_add_uncertain">Permintaan terakhir mungkin berhasil. Periksa playlist sebelum mencoba lagi.</string>
-    <string name="upload_sign_in_required">Masuk ke YouTube Music sebelum mengunggah lagu.</string>
-    <string name="upload_unsupported_type">YouTube Music tidak mendukung format ini. Ubah ke MP3, M4A, WMA, FLAC, atau OGG sebelum mengunggah. File Ogg Opus (.opus) juga didukung.</string>
+    <string name="upload_sign_in_required">Masuk ke Glass Music sebelum mengunggah lagu.</string>
+    <string name="upload_unsupported_type">Glass Music tidak mendukung format ini. Ubah ke MP3, M4A, WMA, FLAC, atau OGG sebelum mengunggah. File Ogg Opus (.opus) juga didukung.</string>
     <string name="upload_empty_file">File yang dipilih kosong atau ukurannya tidak tersedia.</string>
-    <string name="upload_too_large">File yang diunggah ke YouTube Music harus berukuran kurang dari 300 MB.</string>
+    <string name="upload_too_large">File yang diunggah ke Glass Music harus berukuran kurang dari 300 MB.</string>
     <string name="upload_http_error">Gagal mengunggah (%1$d).</string>
-    <string name="upload_already_exists">Lagu ini sudah ada di upload YouTube Music Anda.</string>
+    <string name="upload_already_exists">Lagu ini sudah ada di upload Glass Music Anda.</string>
     <string name="delete_upload">Hapus upload</string>
-    <string name="delete_upload_question">Hapus upload ini dari YouTube Music?</string>
+    <string name="delete_upload_question">Hapus upload ini dari Glass Music?</string>
     <string name="like_all">Sukai semua</string>
     <string name="dislike_all">Tidak sukai semua</string>
     <string name="import_error_playlist_tracks_unavailable">Tidak dapat memuat lagu dalam playlist dari %1$s. Ekspor playlist dan tempel daftar lagunya.</string>
@@ -1684,7 +1684,7 @@
     <string name="downloads_empty">Tidak ada unduhan yang sedang berjalan</string>
     <string name="downloads_empty_hint">Lagu yang Anda simpan untuk mendengarkan offline akan muncul di sini saat sedang mengunduh.</string>
     <string name="edit_playlist_cover">Edit sampul playlist</string>
-    <string name="edit_playlist_cover_note">Akun Anda harus tertaut ke nomor telepon dan terverifikasi di YouTube Music untuk mengubah sampul playlist</string>
+    <string name="edit_playlist_cover_note">Akun Anda harus tertaut ke nomor telepon dan terverifikasi di Glass Music untuk mengubah sampul playlist</string>
     <string name="edit_playlist_cover_note_wait">Setelah memilih gambar, tunggu sejenak agar sampul baru muncul di playlist Anda</string>
     <string name="choose_from_library">Pilih dari koleksi</string>
     <string name="remove_custom_image">Hapus gambar kustom</string>
@@ -1865,7 +1865,7 @@
     <plurals name="n_hidden_song">
         <item quantity="other">%1$d tersembunyi</item>
     </plurals>
-    <string name="sign_in_youtube_music">Masuk ke YouTube Music</string>
+    <string name="sign_in_youtube_music">Masuk ke Glass Music</string>
     <string name="lastfm_scrobble_percentage">Persentase: %1$d%2$s</string>
     <string name="lastfm_login_session_invalid">Respons sesi tidak valid</string>
     <string name="listenbrainz_connected_as">Terhubung sebagai %1$s</string>
@@ -1877,7 +1877,7 @@
     <string name="login_window_closed_unfinished">Jendela login ditutup sebelum selesai.</string>
     <string name="login_window_closed_or_failed">Jendela login ditutup atau gagal.</string>
     <string name="playback_error_explicit_signed_in">Lagu eksplisit ini tidak dapat diputar dengan sesi YouTube saat ini.</string>
-    <string name="playback_error_explicit_sign_in">Masuk ke YouTube Music untuk memutar lagu eksplisit ini.</string>
+    <string name="playback_error_explicit_sign_in">Masuk ke Glass Music untuk memutar lagu eksplisit ini.</string>
     <string name="playback_error_no_playable_stream">Tidak ditemukan stream audio yang dapat diputar.</string>
     <string name="playback_error_track_not_found">Lagu yang diminta tidak dapat ditemukan.</string>
     <string name="could_not_download_update_manager">Tidak dapat mengunduh pengelola pembaruan</string>
@@ -1922,7 +1922,7 @@
     <string name="openrouter_sign_in_title">Masuk browser</string>
     <string name="deepl_api_key">Kunci API DeepL</string>
     <string name="episode_actions">Aksi Episode</string>
-    <string name="export_format_m3u_description">File playlist dengan tautan YouTube Music</string>
+    <string name="export_format_m3u_description">File playlist dengan tautan Glass Music</string>
     <string name="export_as_format">Ekspor sebagai "%1$s"</string>
     <string name="exporting_collection">Mengekspor %1$s</string>
     <string name="history_also_delete_from_youtube">Hapus juga dari YouTube</string>
@@ -2005,7 +2005,7 @@
     <string name="lyrics_romanization_syllable_description">Tampilkan romanisasi di bawah setiap kata dalam lirik yang disinkronkan kata-per-kata. (gaya Apple Music)</string>
     <string name="username">Username</string>
     <string name="play_next_desc">Tambahkan ke bagian atas antrean Anda</string>
-    <string name="refetch_desc">Ambil metadata terbaru dari YouTube Music</string>
+    <string name="refetch_desc">Ambil metadata terbaru dari Glass Music</string>
     <string name="cache_size_warning_title">Kurang batas cache?</string>
     <string name="cache_size_warning_message">Limit cache yang baru lebih kecil dari yang sekarang (%1$s). App mungkin menghapus beberapa file dari %2$s untuk menerapkan limit baru. Lanjutkan?</string>
     <string name="lyrics_animation_style">Gaya animasi kata-per-kata</string>
@@ -2064,7 +2064,7 @@
     <string name="no_bio_title">Bio tidak tersedia</string>
     <string name="no_bio_hint">Artis ini belum memiliki bio, Anda dapat mengedit ke profil Last.fm-nya.</string>
     <string name="artist_photo_position">%1$d dari %2$d</string>
-    <string name="playlist_removed_from_youtube">Playlist ini tidak lagi tersedia di YouTube Music dan telah dihapus dari koleksi Anda. Lagu yang terunduh tetap tersedia.</string>
+    <string name="playlist_removed_from_youtube">Playlist ini tidak lagi tersedia di Glass Music dan telah dihapus dari koleksi Anda. Lagu yang terunduh tetap tersedia.</string>
     <string name="mini_player_progress_overlay">Artwork progress lingkaran</string>
     <string name="mini_player_artwork_playback">Tap artwork untuk putar atau jeda</string>
     <string name="tempo_pitch_increase">Naikkan %1$s</string>
@@ -2086,7 +2086,7 @@
     <string name="statistics_share_failed">Tidak dapat membuat atau membagikan gambar statistik. Coba lagi.</string>
     <string name="queue_move">Pindahkan</string>
     <string name="listen_together_suggestion_auto_approved">Saran lagu disetujui otomatis</string>
-    <string name="album_save_to_account">Simpan di YouTube Music</string>
+    <string name="album_save_to_account">Simpan di Glass Music</string>
     <string name="album_saved_to_account">Album disimpan ke akun yang dipilih.</string>
     <string name="statistics_choose_dates">Pilih tanggal</string>
     <string name="statistics_custom_dates">Rentang kustom</string>
@@ -2344,8 +2344,8 @@
     <string name="settings_release_overview">Catatan rilis dan opsi pemasangan</string>
     <string name="settings_notification_access_summary">Pilih notifikasi yang diizinkan Android untuk Metrolist</string>
     <string name="settings_crash_reports_summary">Baca dan bagikan laporan kerusakan yang tersimpan</string>
-    <string name="settings_content_language_summary">Bahasa pencarian dan rekomendasi YouTube Music</string>
-    <string name="settings_content_country_summary">Wilayah digunakan untuk tangga lagu dan rekomendasi YouTube Music</string>
+    <string name="settings_content_language_summary">Bahasa pencarian dan rekomendasi Glass Music</string>
+    <string name="settings_content_country_summary">Wilayah digunakan untuk tangga lagu dan rekomendasi Glass Music</string>
     <string name="settings_artist_icon_summary">Pilih gambar profil dari YouTube, Apple Music, Last.fm, atau gambar khusus</string>
     <string name="settings_artist_banner_summary">Pilih gambar banner dari YouTube, Apple Music, Last.fm, atau gambar khusus</string>
     <string name="settings_auto_playlist_summary">Tampilkan playlist otomatis ini di koleksi</string>
@@ -2422,7 +2422,7 @@
     <string name="appearance_floating_top_bar">Bar atas mengambang</string>
     <string name="appearance_floating_top_bar_description">Tampilkan bar atas sebagai tombol-tombol membulat yang mengambang, bukan bilah yang menempel di bagian atas layar.</string>
     <string name="ai_setup_configure">Pilih model dan bahasa Anda</string>
-    <string name="youtube_sync_failed">Tidak dapat tersikron dengan YouTube Music. Cek koneksi Anda atau login ulang.</string>
+    <string name="youtube_sync_failed">Tidak dapat tersikron dengan Glass Music. Cek koneksi Anda atau login ulang.</string>
     <string name="playlist_picker_library_order">Urutan koleksi</string>
     <string name="ai_translation_failed">Terjemahan AI gagal</string>
     <string name="ai_setup_title">Atur terjemahan lirik AI</string>
@@ -2449,7 +2449,7 @@
     <string name="listen_together_server_maintainer">Maintainer</string>
     <string name="prefer_word_synced_lyrics">Lebih memilih lirik yang disinkronkan per kata</string>
     <string name="prefer_word_synced_lyrics_description">Cari sumber yang mendukung waktu per kata sebelum menggunakan lirik tersinkronisasi per baris atau lirik biasa</string>
-    <string name="channel_switch_browse_hint">Buka menu foto profil di laman YouTube Music dan pilih channel Anda, lalu pilih %1$s.</string>
+    <string name="channel_switch_browse_hint">Buka menu foto profil di laman Glass Music dan pilih channel Anda, lalu pilih %1$s.</string>
     <string name="settings_library_grid_columns">Kolom kisi koleksi</string>
     <string name="ai_setup_model_description">Model ini menerjemahkan lirik Anda secara gratis sesuai dengan batasan OpenRouter. Satu lagu dapat menggunakan lebih dari 1 permintaan. Anda dapat memilih model berbayar dan sumber lain di pengaturan lanjutan.</string>
     <string name="active_lyrics_alignment">Penyelarasan baris lirik yang aktif</string>

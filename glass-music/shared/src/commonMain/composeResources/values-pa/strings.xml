@@ -246,14 +246,14 @@
     <string name="playlist_add_progress">%2$d ਵਿੱਚੋਂ %1$d ਗੀਤਾਂ ਦੀ ਪ੍ਰਕਿਰਿਆ ਪੂਰੀ ਹੋਈ</string>
     <string name="playlist_add_stopped">%1$d ਗੀਤ ਸ਼ਾਮਲ ਕੀਤੇ ਗਏ ਹਨ ਜਾਂ ਪਹਿਲਾਂ ਹੀ ਮੌਜੂਦ ਹਨ; %2$d ਗੀਤਾਂ ਦੇ ਸ਼ਾਮਲ ਹੋਣ ਦੀ ਪੁਸ਼ਟੀ ਅਜੇ ਬਾਕੀ ਹੈ। ਸ਼ਾਮਲ ਕੀਤੇ ਗੀਤ ਰੱਖੇ ਗਏ ਹਨ।</string>
     <string name="playlist_add_uncertain">ਪਿਛਲੀ ਬੇਨਤੀ ਸਫਲ ਹੋਈ ਹੋ ਸਕਦੀ ਹੈ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਪਲੇਲਿਸਟ ਦੀ ਜਾਂਚ ਕਰੋ।</string>
-    <string name="upload_sign_in_required">ਗੀਤ ਅੱਪਲੋਡ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ YouTube Music ਵਿੱਚ ਲਾਗ-ਇਨ ਕਰੋ।</string>
+    <string name="upload_sign_in_required">ਗੀਤ ਅੱਪਲੋਡ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ Glass Music ਵਿੱਚ ਲਾਗ-ਇਨ ਕਰੋ।</string>
     <string name="upload_unsupported_type">ਇਸ ਫ਼ਾਈਲ ਕਿਸਮ ਦਾ ਸਮਰਥਨ ਨਹੀਂ ਹੈ। mp3, m4a, wma, flac ਜਾਂ ogg ਵਰਤੋ।</string>
     <string name="upload_empty_file">ਚੁਣੀ ਗਈ ਫ਼ਾਈਲ ਖਾਲੀ ਹੈ ਜਾਂ ਇਸ ਦਾ ਆਕਾਰ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।</string>
-    <string name="upload_too_large">YouTube Music ਉੱਤੇ ਅੱਪਲੋਡ ਕੀਤੀਆਂ ਜਾਣ ਵਾਲੀਆਂ ਫ਼ਾਈਲਾਂ ਦਾ ਆਕਾਰ 300 MB ਤੋਂ ਘੱਟ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ।</string>
+    <string name="upload_too_large">Glass Music ਉੱਤੇ ਅੱਪਲੋਡ ਕੀਤੀਆਂ ਜਾਣ ਵਾਲੀਆਂ ਫ਼ਾਈਲਾਂ ਦਾ ਆਕਾਰ 300 MB ਤੋਂ ਘੱਟ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ।</string>
     <string name="upload_http_error">ਅੱਪਲੋਡ ਅਸਫਲ ਰਿਹਾ (%1$d)।</string>
-    <string name="upload_already_exists">ਇਹ ਗੀਤ ਪਹਿਲਾਂ ਹੀ ਤੁਹਾਡੇ YouTube Music ਅੱਪਲੋਡਾਂ ਵਿੱਚ ਹੈ।</string>
+    <string name="upload_already_exists">ਇਹ ਗੀਤ ਪਹਿਲਾਂ ਹੀ ਤੁਹਾਡੇ Glass Music ਅੱਪਲੋਡਾਂ ਵਿੱਚ ਹੈ।</string>
     <string name="delete_upload">ਅੱਪਲੋਡ ਮਿਟਾਓ</string>
-    <string name="delete_upload_question">ਕੀ ਇਸ ਅੱਪਲੋਡ ਨੂੰ YouTube Music ਤੋਂ ਮਿਟਾਉਣਾ ਹੈ?</string>
+    <string name="delete_upload_question">ਕੀ ਇਸ ਅੱਪਲੋਡ ਨੂੰ Glass Music ਤੋਂ ਮਿਟਾਉਣਾ ਹੈ?</string>
     <string name="import_error_playlist_tracks_unavailable">%1$s ਤੋਂ ਪਲੇਲਿਸਟ ਦੇ ਗੀਤ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ। ਪਲੇਲਿਸਟ ਐਕਸਪੋਰਟ ਕਰੋ ਅਤੇ ਗੀਤਾਂ ਦੀ ਸੂਚੀ ਪੇਸਟ ਕਰੋ।</string>
     <string name="import_error_album_tracks_unavailable">%1$s ਤੋਂ ਐਲਬਮ ਦੇ ਗੀਤ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ। ਐਲਬਮ ਐਕਸਪੋਰਟ ਕਰੋ ਅਤੇ ਗੀਤਾਂ ਦੀ ਸੂਚੀ ਪੇਸਟ ਕਰੋ।</string>
     <string name="verified_artists">ਤਸਦੀਕ ਕੀਤੇ ਕਲਾਕਾਰ</string>
@@ -392,7 +392,7 @@
     <string name="onboarding_backup_picker_error">ਬੈਕਅੱਪ ਚੁਣਨ ਵਾਲੀ ਵਿੰਡੋ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀ: %1$s</string>
     <string name="onboarding_backup_restore_failed">ਬਹਾਲੀ ਅਸਫਲ ਰਹੀ: %1$s</string>
     <string name="new_badge">ਨਵਾਂ</string>
-    <string name="start_typing_to_search_music">YouTube Music ਉੱਤੇ ਖੋਜਣ ਲਈ ਟਾਈਪ ਕਰਨਾ ਸ਼ੁਰੂ ਕਰੋ</string>
+    <string name="start_typing_to_search_music">Glass Music ਉੱਤੇ ਖੋਜਣ ਲਈ ਟਾਈਪ ਕਰਨਾ ਸ਼ੁਰੂ ਕਰੋ</string>
     <string name="filter_episodes">ਐਪੀਸੋਡ</string>
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s ਹਰਟਜ਼</string>

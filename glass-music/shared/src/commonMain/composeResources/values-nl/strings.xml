@@ -259,7 +259,7 @@
     <string name="discord_login_description">Connecteer je Discord account</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Status</string>
-    <string name="discord_button1_text_default">Luister op Youtube Music</string>
+    <string name="discord_button1_text_default">Luister op Glass Music</string>
     <string name="discord_button2_text_default">Bezoek Metrolist</string>
     <string name="discord_status_authorizing">Goedkeuren…</string>
     <string name="discord_status_not_initialized">Niet geïnitialiseerd</string>
@@ -495,7 +495,7 @@
     <string name="collapsed">Ingeklapt</string>
     <string name="export_album">Album exporteren</string>
     <string name="export_format_csv_description">Nummer lijst voor spreadsheets</string>
-    <string name="export_format_m3u_description">Afspeellijst bestand met Youtube Music links</string>
+    <string name="export_format_m3u_description">Afspeellijst bestand met Glass Music links</string>
     <string name="export_saved">Export opgeslagen</string>
     <string name="full_screen">Volledig scherm</string>
     <string name="enter_fullscreen" tools:ignore="MissingTranslation">Activeer volledig scherm</string>
@@ -635,7 +635,7 @@
     <string name="share_song">Deel nummer</string>
     <string name="shuffle_playlist">Afspeellijst in willekeurige volgorde afspelen</string>
     <string name="sign_in_on_tv">Meld je aan op TV</string>
-    <string name="sign_in_to_youtube_music">Meld je aan op Youtube Music</string>
+    <string name="sign_in_to_youtube_music">Meld je aan op Glass Music</string>
     <string name="choose_youtube_channel">Kies een Youtube kanaal</string>
     <string name="choose_youtube_channel_description">Dit Google account heeft meerdere kanalen. Pak het kanaal dat je wilt gebruiken.</string>
     <string name="switch_youtube_channel">Wissel van Youtube kanaal</string>
@@ -653,7 +653,7 @@
     <string name="song_saved_to_library_description">Opgeslagen in je bibliotheek</string>
     <string name="song_updated">Nummer geüpdate</string>
     <string name="source">Bron</string>
-    <string name="start_typing_to_search_music">Begin te typen om te zoeken op YouTube Music</string>
+    <string name="start_typing_to_search_music">Begin te typen om te zoeken op Glass Music</string>
     <string name="statistics_activity">Activiteit</string>
     <string name="statistics_duration_hours_minutes">%1$du %2$dm</string>
     <string name="statistics_lifetime">Levensduur</string>
@@ -689,7 +689,7 @@
     <string name="unknown_artist">Onbekende artiest</string>
     <string name="unlike">Vind dit niet meer leuk</string>
     <string name="unlock_queue">Ontgrendel wachtrij</string>
-    <string name="uploaded_song_to_youtube_music">Nummer geüpload naar YouTube Music</string>
+    <string name="uploaded_song_to_youtube_music">Nummer geüpload naar Glass Music</string>
     <string name="use_search_text">Gebruik zoektekst</string>
     <string name="use_suggestion">Gebruik suggestie</string>
     <string name="song">Nummer</string>
@@ -850,7 +850,7 @@
     <string name="play_next_desc">Voeg aan het begin van je wachtrij toe</string>
     <string name="add_to_queue_desc">Voeg aan het einde van je wachtrij toe</string>
     <string name="download_desc">Beschikbaar maken voor offline afspelen</string>
-    <string name="refetch_desc">Haal de meest recente metadata op van YouTube Music</string>
+    <string name="refetch_desc">Haal de meest recente metadata op van Glass Music</string>
     <string name="cache_size_warning_title">Wacht even!</string>
     <string name="cache_size_warning_message">Je hebt een limiet voor de cachegrootte gekozen dat kleiner is dan wat de app momenteel gebruikt (%1$s). Als je doorgaat, kan de app een deel van de in de cache opgeslagen %2$s verwijderen om aan de nieuwe limiet te voldoen. Toch doorgaan?</string>
     <string name="lyrics_animation_style">Woord voor woord animatie stijl</string>
@@ -1000,8 +1000,8 @@
     <string name="spotify_import_playlist_label">Spotify afspeellijst</string>
     <string name="spotify_import_limit_warning">Bij het importeren vanuit Spotify worden alleen de eerste 5.000 nummers uit elke afspeellijst meegenomen.</string>
     <string name="spotify_import_choose_destination">Kies een bestemming</string>
-    <string name="spotify_import_destination_description">Maak een gesynchroniseerde YouTube Music afspeellijst aan of voeg deze nummers toe aan een afspeellijst die je kunt bewerken.</string>
-    <string name="spotify_import_create_new_playlist">Maak een nieuwe Youtube Music afspeellijst aan</string>
+    <string name="spotify_import_destination_description">Maak een gesynchroniseerde Glass Music afspeellijst aan of voeg deze nummers toe aan een afspeellijst die je kunt bewerken.</string>
+    <string name="spotify_import_create_new_playlist">Maak een nieuwe Glass Music afspeellijst aan</string>
     <string name="spotify_import_existing_playlists">Bestaande afspeellijsten</string>
     <string name="spotify_import_loading_library">Je Spotify bibliotheek aan het inladen</string>
     <string name="spotify_import_loading_playlists">Spotify-afspeellijsten laden</string>
@@ -1125,14 +1125,14 @@
     <string name="playlist_add_progress">%1$d van %2$d nummers verwerkt</string>
     <string name="playlist_add_stopped">%1$d nummers toegevoegd of al aanwezig; het toevoegen van %2$d nummers is nog niet bevestigd. Toegevoegde nummers zijn behouden.</string>
     <string name="playlist_add_uncertain">Het laatste verzoek is mogelijk geslaagd. Controleer de afspeellijst voordat je het opnieuw probeert.</string>
-    <string name="upload_sign_in_required">Log in bij YouTube Music voordat je nummers uploadt.</string>
+    <string name="upload_sign_in_required">Log in bij Glass Music voordat je nummers uploadt.</string>
     <string name="upload_unsupported_type">Niet-ondersteund bestandstype. Gebruik mp3, m4a, wma, flac of ogg.</string>
     <string name="upload_empty_file">Het geselecteerde bestand is leeg of de grootte is niet beschikbaar.</string>
-    <string name="upload_too_large">Bestanden die je naar YouTube Music uploadt, moeten kleiner zijn dan 300 MB.</string>
+    <string name="upload_too_large">Bestanden die je naar Glass Music uploadt, moeten kleiner zijn dan 300 MB.</string>
     <string name="upload_http_error">Uploaden mislukt (%1$d).</string>
-    <string name="upload_already_exists">Dit nummer staat al in je YouTube Music-uploads.</string>
+    <string name="upload_already_exists">Dit nummer staat al in je Glass Music-uploads.</string>
     <string name="delete_upload">Upload verwijderen</string>
-    <string name="delete_upload_question">Deze upload verwijderen uit YouTube Music?</string>
+    <string name="delete_upload_question">Deze upload verwijderen uit Glass Music?</string>
     <string name="like_all">Alles leuk vinden</string>
     <string name="dislike_all">Alle likes verwijderen</string>
     <string name="import_error_playlist_tracks_unavailable">De nummers van de afspeellijst konden niet worden geladen van %1$s. Exporteer de afspeellijst en plak de lijst met nummers.</string>
@@ -1281,8 +1281,8 @@
     <string name="settings_release_overview">Versieopmerkingen en installatieopties</string>
     <string name="settings_notification_access_summary">Kies welke meldingen Android voor Metrolist toestaat</string>
     <string name="settings_crash_reports_summary">Lees en deel opgeslagen crashrapporten</string>
-    <string name="settings_content_language_summary">Taal voor zoekopdrachten en aanbevelingen van YouTube Music</string>
-    <string name="settings_content_country_summary">Regio voor hitlijsten en aanbevelingen van YouTube Music</string>
+    <string name="settings_content_language_summary">Taal voor zoekopdrachten en aanbevelingen van Glass Music</string>
+    <string name="settings_content_country_summary">Regio voor hitlijsten en aanbevelingen van Glass Music</string>
     <string name="settings_artist_icon_summary">Kies profielafbeeldingen van YouTube, Apple Music, Last.fm of eigen afbeeldingen</string>
     <string name="settings_artist_banner_summary">Kies bannerafbeeldingen van YouTube, Apple Music, Last.fm of eigen afbeeldingen</string>
     <string name="settings_auto_playlist_summary">Toon deze automatische playlist in je bibliotheek</string>

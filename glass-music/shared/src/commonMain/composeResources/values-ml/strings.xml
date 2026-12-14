@@ -268,14 +268,14 @@
     <string name="playlist_add_progress">%2$d പാട്ടുകളിൽ %1$d എണ്ണം പ്രോസസ്സ് ചെയ്തു</string>
     <string name="playlist_add_stopped">%1$d പാട്ടുകൾ ചേർത്തു അല്ലെങ്കിൽ നേരത്തേ തന്നെ ഉണ്ട്; %2$d പാട്ടുകൾ ചേർത്തതായി ഇനിയും സ്ഥിരീകരിച്ചിട്ടില്ല. ചേർത്ത പാട്ടുകൾ നിലനിർത്തിയിട്ടുണ്ട്.</string>
     <string name="playlist_add_uncertain">അവസാന അഭ്യർത്ഥന വിജയിച്ചിട്ടുണ്ടാകാം. വീണ്ടും ശ്രമിക്കുന്നതിന് മുമ്പ് പ്ലേലിസ്റ്റ് പരിശോധിക്കുക.</string>
-    <string name="upload_sign_in_required">പാട്ടുകൾ അപ്‌ലോഡ് ചെയ്യുന്നതിന് മുമ്പ് YouTube Music-ൽ ലോഗിൻ ചെയ്യുക.</string>
+    <string name="upload_sign_in_required">പാട്ടുകൾ അപ്‌ലോഡ് ചെയ്യുന്നതിന് മുമ്പ് Glass Music-ൽ ലോഗിൻ ചെയ്യുക.</string>
     <string name="upload_unsupported_type">ഈ ഫയൽ തരം പിന്തുണയ്ക്കുന്നില്ല. mp3, m4a, wma, flac അല്ലെങ്കിൽ ogg ഉപയോഗിക്കുക.</string>
     <string name="upload_empty_file">തിരഞ്ഞെടുത്ത ഫയൽ ശൂന്യമാണ് അല്ലെങ്കിൽ അതിന്റെ വലുപ്പം ലഭ്യമല്ല.</string>
-    <string name="upload_too_large">YouTube Music-ലേക്ക് അപ്‌ലോഡ് ചെയ്യുന്ന ഫയലുകളുടെ വലുപ്പം 300 MB-യിൽ കുറവായിരിക്കണം.</string>
+    <string name="upload_too_large">Glass Music-ലേക്ക് അപ്‌ലോഡ് ചെയ്യുന്ന ഫയലുകളുടെ വലുപ്പം 300 MB-യിൽ കുറവായിരിക്കണം.</string>
     <string name="upload_http_error">അപ്‌ലോഡ് പരാജയപ്പെട്ടു (%1$d).</string>
-    <string name="upload_already_exists">ഈ ഗാനം ഇതിനകം നിങ്ങളുടെ YouTube Music അപ്‌ലോഡുകളിൽ ഉണ്ട്.</string>
+    <string name="upload_already_exists">ഈ ഗാനം ഇതിനകം നിങ്ങളുടെ Glass Music അപ്‌ലോഡുകളിൽ ഉണ്ട്.</string>
     <string name="delete_upload">അപ്‌ലോഡ് ഇല്ലാതാക്കുക</string>
-    <string name="delete_upload_question">ഈ അപ്‌ലോഡ് YouTube Music-ൽ നിന്ന് ഇല്ലാതാക്കണോ?</string>
+    <string name="delete_upload_question">ഈ അപ്‌ലോഡ് Glass Music-ൽ നിന്ന് ഇല്ലാതാക്കണോ?</string>
     <string name="import_error_playlist_tracks_unavailable">%1$s-ൽ നിന്ന് പ്ലേലിസ്റ്റിലെ പാട്ടുകൾ ലോഡ് ചെയ്യാനായില്ല. പ്ലേലിസ്റ്റ് എക്‌സ്‌പോർട്ട് ചെയ്ത് പാട്ടുകളുടെ പട്ടിക ഒട്ടിക്കുക.</string>
     <string name="import_error_album_tracks_unavailable">%1$s-ൽ നിന്ന് ആൽബത്തിലെ പാട്ടുകൾ ലോഡ് ചെയ്യാനായില്ല. ആൽബം എക്‌സ്‌പോർട്ട് ചെയ്ത് പാട്ടുകളുടെ പട്ടിക ഒട്ടിക്കുക.</string>
     <string name="verified_artists">സ്ഥിരീകരിച്ച കലാകാരന്മാർ</string>
@@ -414,7 +414,7 @@
     <string name="onboarding_backup_picker_error">ബാക്കപ്പ് തിരഞ്ഞെടുക്കാനുള്ള വിൻഡോ തുറക്കാനായില്ല: %1$s</string>
     <string name="onboarding_backup_restore_failed">പുനഃസ്ഥാപിക്കൽ പരാജയപ്പെട്ടു: %1$s</string>
     <string name="new_badge">പുതിയത്</string>
-    <string name="start_typing_to_search_music">YouTube Music-ൽ തിരയാൻ ടൈപ്പ് ചെയ്യാൻ തുടങ്ങുക</string>
+    <string name="start_typing_to_search_music">Glass Music-ൽ തിരയാൻ ടൈപ്പ് ചെയ്യാൻ തുടങ്ങുക</string>
     <string name="filter_episodes">എപ്പിസോഡുകൾ</string>
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s ഹെർട്സ്</string>

@@ -250,7 +250,7 @@
     <string name="discord_login_description">Ikonekta ang iyong Discord account</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Status</string>
-    <string name="discord_button1_text_default">Makinig sa YouTube Music</string>
+    <string name="discord_button1_text_default">Makinig sa Glass Music</string>
     <string name="discord_button2_text_default">Bisitahin ang Metrolist</string>
     <string name="discord_status_authorizing">Nag-a-authorize…</string>
     <string name="discord_status_not_initialized">Hindi pa nasisimulan</string>
@@ -657,7 +657,7 @@
     <string name="export_album">I-export ang album</string>
     <string name="export_collection">I-export ang %1$s</string>
     <string name="export_format_csv_description">Listahan ng kanta para sa spreadsheet</string>
-    <string name="export_format_m3u_description">File ng playlist na may mga link sa YouTube Music</string>
+    <string name="export_format_m3u_description">File ng playlist na may mga link sa Glass Music</string>
     <string name="export_saved">Na-save ang export</string>
     <string name="enter_pip" tools:ignore="MissingTranslation">Pumasok sa Picture-in-Picture</string>
     <string name="enter_fullscreen" tools:ignore="MissingTranslation">Pumasok sa fullscreen</string>
@@ -806,7 +806,7 @@
     <string name="share_song">Ibahagi ang kanta</string>
     <string name="shuffle_playlist">I-shuffle ang playlist</string>
     <string name="sign_in_on_tv">Mag-sign in sa TV</string>
-    <string name="sign_in_to_youtube_music">Mag-sign in sa YouTube Music</string>
+    <string name="sign_in_to_youtube_music">Mag-sign in sa Glass Music</string>
     <string name="choose_youtube_channel">Pumili ng channel sa YouTube</string>
     <string name="choose_youtube_channel_description">Maraming channel ang Google account na ito. Piliin ang gamitin.</string>
     <string name="switch_youtube_channel">Lumipat ng channel sa YouTube</string>
@@ -824,7 +824,7 @@
     <string name="song_saved_to_library_description">Naka-save sa iyong library</string>
     <string name="song_updated">Na-update ang kanta</string>
     <string name="source">Source</string>
-    <string name="start_typing_to_search_music">Magsimulang mag-type para maghanap sa YouTube Music</string>
+    <string name="start_typing_to_search_music">Magsimulang mag-type para maghanap sa Glass Music</string>
     <string name="statistics_activity">Aktibidad</string>
     <string name="statistics_duration_hours_minutes">%1$dh %2$dm</string>
     <string name="statistics_duration_minutes">%1$dm</string>
@@ -864,7 +864,7 @@
     <string name="unlike">I-unlike</string>
     <string name="unlock_queue">I-unlock ang pila</string>
     <string name="upload">I-upload</string>
-    <string name="uploaded_song_to_youtube_music">Na-upload ang kanta sa YouTube Music</string>
+    <string name="uploaded_song_to_youtube_music">Na-upload ang kanta sa Glass Music</string>
     <string name="use_search_text">Gamitin ang text ng paghahanap</string>
     <string name="use_suggestion">Gamitin ang mungkahi</string>
     <string name="song">Kanta</string>
@@ -969,7 +969,7 @@
     <string name="import_error_no_tracks_to_import">Walang track na mai-import</string>
     <string name="import_error_no_library_matches">Walang nahanap na katugmang kanta sa music library</string>
     <string name="import_error_generic">Hindi na-import</string>
-    <string name="import_source_youtube_music">YouTube Music</string>
+    <string name="import_source_youtube_music">Glass Music</string>
     <string name="startup_error_title">Error sa pagsimula ng Metrolist</string>
     <string name="subtitles">Mga subtitle</string>
     <string name="video_type">Video</string>
@@ -1060,7 +1060,7 @@
     <string name="cast_connection_failed">Hindi makakonekta sa casting device.</string>
     <string name="animated_cover_resolution_desc">Ang mga clip na single-resolution ay gumagamit ng orihinal na resolution</string>
     <string name="youtube_canvas_quality">Quality ng YouTube canvas</string>
-    <string name="youtube_canvas_quality_desc">Resolyusyon ng mga YouTube music video na ginagamit bilang canvas background</string>
+    <string name="youtube_canvas_quality_desc">Resolyusyon ng mga Glass Music video na ginagamit bilang canvas background</string>
     <string name="youtube_canvas_mode_short_clips">Maikling clips</string>
     <string name="youtube_canvas_mode_full_video">Buong music video</string>
     <string name="apple_music_artist_images_title">Mga larawan ng Apple Music artist</string>
@@ -1085,7 +1085,7 @@
     <string name="play_next_desc">Idagdag sa unahan ng iyong pila</string>
     <string name="add_to_queue_desc">Idagdag sa ibaba ng iyong pila</string>
     <string name="download_desc">Gawing available para sa offline na playback</string>
-    <string name="refetch_desc">Kunin ang pinakabagong metadata mula sa YouTube Music</string>
+    <string name="refetch_desc">Kunin ang pinakabagong metadata mula sa Glass Music</string>
     <string name="cache_size_warning_title">Babala</string>
     <string name="cache_size_warning_message">Pumili ka ng limitasyon sa laki ng cache na mas maliit kaysa sa kasalukuyang ginagamit ng app (%1$s). Kung magpapatuloy ka, maaaring alisin ng app ang ilang naka-cache na %2$s upang tumugma sa bagong limitasyon. Magpatuloy ka pa rin?</string>
     <string name="none">Wala</string>
@@ -1231,8 +1231,8 @@
     <string name="spotify_import_playlist_label">Spotify playlist</string>
     <string name="spotify_import_limit_warning">Limitado ang pag-import mula sa Spotify sa unang 5,000 item ng bawat playlist.</string>
     <string name="spotify_import_choose_destination">Pumili ng patutunguhan</string>
-    <string name="spotify_import_destination_description">Gumawa ng naka-sync na YouTube Music playlist o idagdag ang mga kantang ito sa playlist na maaari mong i-edit.</string>
-    <string name="spotify_import_create_new_playlist">Gumawa ng bagong YouTube Music playlist</string>
+    <string name="spotify_import_destination_description">Gumawa ng naka-sync na Glass Music playlist o idagdag ang mga kantang ito sa playlist na maaari mong i-edit.</string>
+    <string name="spotify_import_create_new_playlist">Gumawa ng bagong Glass Music playlist</string>
     <string name="spotify_import_existing_playlists">Kasalukuyang playlist</string>
     <string name="spotify_import_loading_library">Nilo-load ang iyong Spotify library</string>
     <string name="spotify_import_loading_playlists">Nilo-load ang mga Spotify playlist</string>
@@ -1349,7 +1349,7 @@
     <string name="menu_add_to_queue">Idagdag sa pila</string>
     <string name="menu_show_artist_in_library">Ipakita ang artist sa Library</string>
     <string name="menu_show_album_in_library">Ipakita ang album sa Library</string>
-    <string name="menu_show_in_youtube_music">Ipakita sa YouTube Music</string>
+    <string name="menu_show_in_youtube_music">Ipakita sa Glass Music</string>
     <string name="menu_love_song">Idagdag sa Liked Songs</string>
     <string name="menu_unlove_song">Tanggalin sa Liked Songs</string>
     <string name="menu_download">I-download</string>
@@ -1490,7 +1490,7 @@
     <string name="detail_available">Available</string>
     <string name="detail_in_library">Nasa Library</string>
     <string name="detail_remove_token">Tanggalin ang token</string>
-    <string name="dislike_this_song_on_youtube_music">I-dislike ang kantang ito sa YouTube Music</string>
+    <string name="dislike_this_song_on_youtube_music">I-dislike ang kantang ito sa Glass Music</string>
     <string name="technical_information">Teknikal na impormasyon</string>
     <plurals name="n_song">
         <item quantity="one">%1$d kanta</item>
@@ -1543,9 +1543,9 @@
     <string name="cached_songs_empty">Walang naka-cache na mga kanta</string>
     <string name="cached_songs_empty_hint">Lalabas dito ang mga kantang na-cache habang pinapatugtog.</string>
     <string name="uploaded_songs_title">Mga na-upload na kanta</string>
-    <string name="uploaded_songs_subtitle">Mga kantang na-upload mo sa YouTube Music</string>
+    <string name="uploaded_songs_subtitle">Mga kantang na-upload mo sa Glass Music</string>
     <string name="uploaded_songs_empty">Walang na-upload na mga kanta</string>
-    <string name="uploaded_songs_empty_hint">Lalabas dito ang mga kantang ia-upload mo sa YouTube Music.</string>
+    <string name="uploaded_songs_empty_hint">Lalabas dito ang mga kantang ia-upload mo sa Glass Music.</string>
     <string name="upload_action">Upload</string>
     <string name="uploading_action">Nag-a-upload</string>
     <string name="menu">Menu</string>
@@ -1574,7 +1574,7 @@
     <string name="tray_quit_metrolist">I-quit ang Metrolist</string>
     <string name="sign_in_discord">Mag-sign in sa Discord</string>
     <string name="discord_sign_in_unavailable">Hindi available ang sign-in sa Discord</string>
-    <string name="sign_in_youtube_music">Mag-sign in sa YouTube Music</string>
+    <string name="sign_in_youtube_music">Mag-sign in sa Glass Music</string>
     <string name="webview_cleanup_failed">Hindi maalis ang login profile sa WebView.</string>
     <string name="clearing_signin_session">Binu-bura ang hindi natapos na sign-in session…</string>
     <string name="signin_cleanup_failed">Nabigo ang pagbura ng sign-in session.</string>
@@ -1596,7 +1596,7 @@
     <string name="downloaded">Na-download</string>
     <string name="playback_error_sabr_attestation">Tinanggihan ng YouTube ang SABR stream attestation.</string>
     <string name="playback_error_explicit_signed_in">Hindi puwedeng i-play ang explicit track na ito sa kasalukuyang YouTube session.</string>
-    <string name="playback_error_explicit_sign_in">Mag-sign in sa YouTube Music para i-play ang explicit track na ito.</string>
+    <string name="playback_error_explicit_sign_in">Mag-sign in sa Glass Music para i-play ang explicit track na ito.</string>
     <string name="playback_error_no_playable_stream">Walang nahanap na audio stream na puwedeng i-play.</string>
     <string name="playback_error_track_unavailable">Hindi available ang kantang ito.</string>
     <string name="playback_error_age_restricted">May age restriction ang kantang ito.</string>
@@ -1617,7 +1617,7 @@
     <string name="playlist_imports_title">Mga na-import na playlist</string>
     <string name="import_provider_spotify_desc">Ikonekta ang iyong account o mag-paste ng Spotify link</string>
     <string name="import_provider_apple_music_desc">Ikonekta ang iyong account o mag-paste ng Apple Music link</string>
-    <string name="import_provider_youtube_desc">Mag-import ng mga pampublikong playlist mula sa YouTube o mga link ng YouTube Music</string>
+    <string name="import_provider_youtube_desc">Mag-import ng mga pampublikong playlist mula sa YouTube o mga link ng Glass Music</string>
     <string name="import_provider_deezer_desc">Ikonekta ang iyong account o i-paste ang link ng Deezer</string>
     <string name="import_provider_tidal_desc">Ikonekta ang iyong account o i-paste ang link ng Tidal</string>
     <string name="import_provider_amazon_desc">Ikonekta ang iyong account o i-paste ang link ng Amazon Music</string>
@@ -1629,7 +1629,7 @@
     <string name="import_connect_apple_music_account">Mag-sign in gamit ang Apple Music account</string>
     <string name="import_apple_music_account_playlists">Pumili mula sa library ng Apple Music</string>
     <string name="import_paste_apple_music_link">I-paste ang link ng Apple Music</string>
-    <string name="import_paste_youtube_link">I-paste ang link ng YouTube Music</string>
+    <string name="import_paste_youtube_link">I-paste ang link ng Glass Music</string>
     <string name="import_paste_deezer_link">I-paste ang link ng Deezer</string>
     <string name="import_paste_tidal_prompt">I-paste ang link ng Tidal</string>
     <string name="import_paste_amazon_prompt">I-paste ang link ng Amazon Music</string>
@@ -1763,20 +1763,20 @@
     <string name="playlist_add_progress">Naproseso na ang %1$d sa %2$d na track</string>
     <string name="playlist_add_stopped">Naidagdag na o naroon na ang %1$d na track; hindi pa kumpirmado ang pagdagdag ng %2$d na track. Napanatili ang mga naidagdag na track.</string>
     <string name="playlist_add_uncertain">Maaaring nagtagumpay ang huling kahilingan. Tingnan ang playlist bago subukang muli.</string>
-    <string name="upload_sign_in_required">Mag-sign in sa YouTube Music bago mag-upload ng mga kanta.</string>
+    <string name="upload_sign_in_required">Mag-sign in sa Glass Music bago mag-upload ng mga kanta.</string>
     <string name="upload_unsupported_type">Hindi suportadong uri ng file. Gumamit ng mp3, m4a, wma, flac, o ogg.</string>
     <string name="upload_empty_file">Walang laman ang napiling file o hindi makuha ang laki nito.</string>
-    <string name="upload_too_large">Dapat mas maliit sa 300 MB ang mga file na ia-upload sa YouTube Music.</string>
+    <string name="upload_too_large">Dapat mas maliit sa 300 MB ang mga file na ia-upload sa Glass Music.</string>
     <string name="upload_http_error">Nabigo ang pag-upload (%1$d).</string>
-    <string name="upload_already_exists">Nasa mga upload mo na sa YouTube Music ang kantang ito.</string>
+    <string name="upload_already_exists">Nasa mga upload mo na sa Glass Music ang kantang ito.</string>
     <string name="delete_upload">I-delete ang upload</string>
-    <string name="delete_upload_question">I-delete ang upload na ito mula sa YouTube Music?</string>
+    <string name="delete_upload_question">I-delete ang upload na ito mula sa Glass Music?</string>
     <string name="like_all">Ilike lahat</string>
     <string name="dislike_all">Idislike lahat</string>
     <string name="downloads_empty">Walang kasalukuyang pag-download</string>
     <string name="downloads_empty_hint">Dito lalabas habang dina-download ang mga kantang pinili mong i-save para mapakinggan offline.</string>
     <string name="edit_playlist_cover">I-edit ang cover ng playlist</string>
-    <string name="edit_playlist_cover_note">Kailangang naka-link sa numero ng telepono at beripikado sa YouTube Music ang account mo para mapalitan ang cover ng playlist</string>
+    <string name="edit_playlist_cover_note">Kailangang naka-link sa numero ng telepono at beripikado sa Glass Music ang account mo para mapalitan ang cover ng playlist</string>
     <string name="edit_playlist_cover_note_wait">Pagkatapos pumili ng larawan, maghintay sandali hanggang lumabas ang bagong cover sa playlist mo</string>
     <string name="choose_from_library">Pumili mula sa gallery</string>
     <string name="remove_custom_image">Alisin ang custom na larawan</string>
@@ -1919,8 +1919,8 @@
     <string name="settings_release_overview">Mga tala ng release at opsyon sa pag-install</string>
     <string name="settings_notification_access_summary">Piliin kung aling mga notification ang pinapayagan ng Android para sa Metrolist</string>
     <string name="settings_crash_reports_summary">Basahin at ibahagi ang mga naka-save na ulat ng pag-crash</string>
-    <string name="settings_content_language_summary">Wika ng paghahanap at mga rekomendasyon sa YouTube Music</string>
-    <string name="settings_content_country_summary">Rehiyon ng mga chart at rekomendasyon sa YouTube Music</string>
+    <string name="settings_content_language_summary">Wika ng paghahanap at mga rekomendasyon sa Glass Music</string>
+    <string name="settings_content_country_summary">Rehiyon ng mga chart at rekomendasyon sa Glass Music</string>
     <string name="settings_artist_icon_summary">Pumili ng larawan sa profile mula sa YouTube, Apple Music, Last.fm, o sariling larawan</string>
     <string name="settings_artist_banner_summary">Pumili ng larawan sa banner mula sa YouTube, Apple Music, Last.fm, o sariling larawan</string>
     <string name="settings_auto_playlist_summary">Ipakita ang awtomatikong playlist na ito sa iyong library</string>

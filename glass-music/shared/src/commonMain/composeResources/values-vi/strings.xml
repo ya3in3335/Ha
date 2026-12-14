@@ -271,14 +271,14 @@
     <string name="playlist_add_progress">Đã xử lý %1$d trên %2$d bài hát</string>
     <string name="playlist_add_stopped">%1$d bài hát đã được thêm hoặc đã có sẵn; việc thêm %2$d bài hát vẫn chưa được xác nhận. Các bài hát đã thêm được giữ lại.</string>
     <string name="playlist_add_uncertain">Yêu cầu cuối cùng có thể đã thành công. Hãy kiểm tra danh sách phát trước khi thử lại.</string>
-    <string name="upload_sign_in_required">Đăng nhập vào YouTube Music trước khi tải bài hát lên.</string>
+    <string name="upload_sign_in_required">Đăng nhập vào Glass Music trước khi tải bài hát lên.</string>
     <string name="upload_unsupported_type">Loại tệp không được hỗ trợ. Hãy dùng mp3, m4a, wma, flac hoặc ogg.</string>
     <string name="upload_empty_file">Tệp đã chọn trống hoặc không thể xác định kích thước.</string>
-    <string name="upload_too_large">Các tệp tải lên YouTube Music phải nhỏ hơn 300 MB.</string>
+    <string name="upload_too_large">Các tệp tải lên Glass Music phải nhỏ hơn 300 MB.</string>
     <string name="upload_http_error">Tải lên không thành công (%1$d).</string>
-    <string name="upload_already_exists">Bài hát này đã có trong nội dung tải lên YouTube Music của bạn.</string>
+    <string name="upload_already_exists">Bài hát này đã có trong nội dung tải lên Glass Music của bạn.</string>
     <string name="delete_upload">Xóa nội dung tải lên</string>
-    <string name="delete_upload_question">Xóa nội dung tải lên này khỏi YouTube Music?</string>
+    <string name="delete_upload_question">Xóa nội dung tải lên này khỏi Glass Music?</string>
     <string name="like_all">Thích tất cả</string>
     <string name="dislike_all">Không thích toàn bộ</string>
     <string name="import_error_playlist_tracks_unavailable">Không thể tải các bài hát trong danh sách phát từ %1$s. Hãy xuất danh sách phát rồi dán danh sách bài hát.</string>
@@ -418,7 +418,7 @@
     <string name="onboarding_backup_picker_error">Không thể mở trình chọn bản sao lưu: %1$s</string>
     <string name="onboarding_backup_restore_failed">Khôi phục thất bại: %1$s</string>
     <string name="new_badge">Mới</string>
-    <string name="start_typing_to_search_music">Bắt đầu nhập để tìm kiếm trên YouTube Music</string>
+    <string name="start_typing_to_search_music">Bắt đầu nhập để tìm kiếm trên Glass Music</string>
     <string name="filter_episodes">Các tập</string>
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s Hz</string>
@@ -450,8 +450,8 @@
     <string name="settings_release_overview">Ghi chú phát hành và tùy chọn cài đặt</string>
     <string name="settings_notification_access_summary">Chọn các thông báo Android cho phép Metrolist gửi</string>
     <string name="settings_crash_reports_summary">Đọc và chia sẻ báo cáo sự cố đã lưu</string>
-    <string name="settings_content_language_summary">Ngôn ngữ dùng để tìm kiếm và đề xuất trên YouTube Music</string>
-    <string name="settings_content_country_summary">Khu vực dùng cho bảng xếp hạng và đề xuất trên YouTube Music</string>
+    <string name="settings_content_language_summary">Ngôn ngữ dùng để tìm kiếm và đề xuất trên Glass Music</string>
+    <string name="settings_content_country_summary">Khu vực dùng cho bảng xếp hạng và đề xuất trên Glass Music</string>
     <string name="settings_artist_icon_summary">Chọn ảnh hồ sơ từ YouTube, Apple Music, Last.fm hoặc ảnh tùy chỉnh</string>
     <string name="settings_artist_banner_summary">Chọn ảnh biểu ngữ từ YouTube, Apple Music, Last.fm hoặc ảnh tùy chỉnh</string>
     <string name="settings_auto_playlist_summary">Hiện danh sách phát tự động này trong thư viện</string>
@@ -539,7 +539,7 @@
     <string name="lyrics_youtube_captions">Phụ đề YouTube</string>
     <string name="select_songs">Chọn bài hát</string>
     <string name="edit_playlist_cover">Sửa ảnh bìa danh sách phát</string>
-    <string name="edit_playlist_cover_note">Tài khoản của bạn phải được liên kết với số điện thoại và xác minh trên YouTube Music để đổi ảnh bìa danh sách phát</string>
+    <string name="edit_playlist_cover_note">Tài khoản của bạn phải được liên kết với số điện thoại và xác minh trên Glass Music để đổi ảnh bìa danh sách phát</string>
     <string name="edit_playlist_cover_note_wait">Sau khi chọn ảnh, hãy đợi một lát để ảnh bìa mới xuất hiện trong danh sách phát của bạn</string>
     <string name="remove_custom_image">Xóa ảnh tùy chỉnh</string>
     <string name="playlist_cover_update_failed">Không thể cập nhật ảnh bìa danh sách phát</string>
@@ -652,7 +652,7 @@
     <string name="discord_login_description">Kết nối tài khoản Discord của bạn</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Trạng thái</string>
-    <string name="discord_button1_text_default">Nghe trên YouTube Music</string>
+    <string name="discord_button1_text_default">Nghe trên Glass Music</string>
     <string name="discord_button2_text_default">Truy cập Metrolist</string>
     <string name="discord_status_authorizing">Đang ủy quyền…</string>
     <string name="discord_status_not_initialized">Chưa khởi tạo</string>
@@ -1176,7 +1176,7 @@
     <string name="export_album">Xuất album</string>
     <string name="export_collection">Xuất %1$s</string>
     <string name="export_format_csv_description">Danh sách bài hát cho bảng tính</string>
-    <string name="export_format_m3u_description">Tệp danh sách phát chứa liên kết YouTube Music</string>
+    <string name="export_format_m3u_description">Tệp danh sách phát chứa liên kết Glass Music</string>
     <string name="export_as_format">Xuất dưới dạng "%1$s"</string>
     <string name="exporting_collection">Đang xuất %1$s</string>
     <string name="export_saved">Đã lưu bản xuất</string>
@@ -1341,7 +1341,7 @@
     <string name="share_song">Chia sẻ bài hát</string>
     <string name="shuffle_playlist">Trộn danh sách phát</string>
     <string name="sign_in_on_tv">Đăng nhập trên TV</string>
-    <string name="sign_in_to_youtube_music">Đăng nhập YouTube Music</string>
+    <string name="sign_in_to_youtube_music">Đăng nhập Glass Music</string>
     <string name="choose_youtube_channel">Chọn kênh YouTube</string>
     <string name="choose_youtube_channel_description">Tài khoản Google này có nhiều kênh. Hãy chọn kênh bạn muốn dùng.</string>
     <string name="switch_youtube_channel">Chuyển kênh YouTube</string>
@@ -1400,7 +1400,7 @@
     <string name="unlike">Bỏ thích</string>
     <string name="unlock_queue">Mở khóa hàng đợi</string>
     <string name="upload">Tải lên</string>
-    <string name="uploaded_song_to_youtube_music">Đã tải bài hát lên YouTube Music</string>
+    <string name="uploaded_song_to_youtube_music">Đã tải bài hát lên Glass Music</string>
     <string name="use_search_text">Dùng văn bản tìm kiếm</string>
     <string name="use_suggestion">Dùng gợi ý</string>
     <string name="song">Bài hát</string>
@@ -1557,7 +1557,7 @@
     <string name="play_next_desc">Thêm vào đầu hàng đợi</string>
     <string name="add_to_queue_desc">Thêm vào cuối hàng đợi</string>
     <string name="download_desc">Cho phép phát ngoại tuyến</string>
-    <string name="refetch_desc">Lấy siêu dữ liệu mới nhất từ YouTube Music</string>
+    <string name="refetch_desc">Lấy siêu dữ liệu mới nhất từ Glass Music</string>
     <string name="cache_size_warning_title">Giảm giới hạn bộ nhớ đệm?</string>
     <string name="cache_size_warning_message">Giới hạn bộ nhớ đệm mới nhỏ hơn mức đang dùng (%1$s). Ứng dụng có thể xóa một số tệp khỏi %2$s để đạt giới hạn mới. Tiếp tục?</string>
     <string name="lyrics_animation_style">Kiểu hiệu ứng theo từng từ</string>
@@ -1694,8 +1694,8 @@
     <string name="spotify_import_review">Xem lại (%1$d)</string>
     <string name="spotify_import_limit_warning">Spotify chỉ cho nhập tối đa 5.000 mục đầu tiên của mỗi danh sách phát.</string>
     <string name="spotify_import_choose_destination">Chọn đích đến</string>
-    <string name="spotify_import_destination_description">Tạo danh sách phát YouTube Music đồng bộ hoặc thêm các bài hát này vào danh sách phát bạn có thể chỉnh sửa.</string>
-    <string name="spotify_import_create_new_playlist">Tạo danh sách phát YouTube Music mới</string>
+    <string name="spotify_import_destination_description">Tạo danh sách phát Glass Music đồng bộ hoặc thêm các bài hát này vào danh sách phát bạn có thể chỉnh sửa.</string>
+    <string name="spotify_import_create_new_playlist">Tạo danh sách phát Glass Music mới</string>
     <string name="spotify_import_existing_playlists">Danh sách phát có sẵn</string>
     <string name="spotify_import_loading_library">Đang tải thư viện Spotify của bạn</string>
     <string name="spotify_import_loading_playlists">Đang tải danh sách phát Spotify</string>
@@ -1813,7 +1813,7 @@
     <string name="menu_add_to_queue">Thêm vào hàng đợi</string>
     <string name="menu_show_artist_in_library">Hiện nghệ sĩ trong thư viện</string>
     <string name="menu_show_album_in_library">Hiện album trong thư viện</string>
-    <string name="menu_show_in_youtube_music">Hiện trong YouTube Music</string>
+    <string name="menu_show_in_youtube_music">Hiện trong Glass Music</string>
     <string name="menu_love_song">Thêm vào bài hát đã thích</string>
     <string name="menu_unlove_song">Xóa khỏi bài hát đã thích</string>
     <string name="menu_download">Tải xuống</string>
@@ -1955,7 +1955,7 @@
     <string name="detail_available">Khả dụng</string>
     <string name="detail_in_library">Trong thư viện</string>
     <string name="detail_remove_token">Xóa mã thông báo</string>
-    <string name="dislike_this_song_on_youtube_music">Không thích bài hát này trên YouTube Music</string>
+    <string name="dislike_this_song_on_youtube_music">Không thích bài hát này trên Glass Music</string>
     <string name="technical_information">Thông tin kỹ thuật</string>
     <string name="song_count_with_hidden">%1$s, %2$s</string>
     <plurals name="n_hidden_song">
@@ -2011,9 +2011,9 @@
     <string name="cached_songs_empty">Chưa có bài hát nào được lưu đệm</string>
     <string name="cached_songs_empty_hint">Các bài hát được lưu đệm trong khi phát sẽ xuất hiện tại đây.</string>
     <string name="uploaded_songs_title">Bài hát đã tải lên</string>
-    <string name="uploaded_songs_subtitle">Các bài hát bạn đã tải lên YouTube Music</string>
+    <string name="uploaded_songs_subtitle">Các bài hát bạn đã tải lên Glass Music</string>
     <string name="uploaded_songs_empty">Chưa có bài hát nào được tải lên</string>
-    <string name="uploaded_songs_empty_hint">Các bài hát bạn tải lên YouTube Music sẽ xuất hiện tại đây.</string>
+    <string name="uploaded_songs_empty_hint">Các bài hát bạn tải lên Glass Music sẽ xuất hiện tại đây.</string>
     <string name="upload_action">Tải lên</string>
     <string name="uploading_action">Đang tải lên</string>
     <string name="menu">Menu</string>
@@ -2050,14 +2050,14 @@
     <string name="discord_open_browser_again">Mở lại</string>
     <string name="discord_browser_open_failed">Không thể mở trình duyệt. Hãy thử mở lại.</string>
     <string name="discord_sign_in_unavailable">Đăng nhập Discord không khả dụng</string>
-    <string name="sign_in_youtube_music">Đăng nhập YouTube Music</string>
+    <string name="sign_in_youtube_music">Đăng nhập Glass Music</string>
     <string name="webview_cleanup_failed">Không thể xóa hồ sơ đăng nhập WebView.</string>
     <string name="clearing_signin_session">Đang xóa phiên đăng nhập chưa hoàn tất…</string>
     <string name="signin_cleanup_failed">Dọn dẹp phiên đăng nhập thất bại.</string>
     <string name="channel_switch_unavailable">Không thể chuyển kênh</string>
     <string name="channel_switch_recovery_hint">Không thể tải các kênh YouTube của bạn. Hãy đăng nhập lại để làm mới phiên, rồi chọn một kênh.</string>
     <string name="channel_switch_sign_in_again">Đăng nhập lại</string>
-    <string name="channel_switch_browse_hint">Mở menu ảnh hồ sơ trên trang YouTube Music và chọn kênh của bạn, sau đó chọn %1$s.</string>
+    <string name="channel_switch_browse_hint">Mở menu ảnh hồ sơ trên trang Glass Music và chọn kênh của bạn, sau đó chọn %1$s.</string>
     <string name="youtube_signin_unavailable">Đăng nhập YouTube không khả dụng</string>
     <string name="ready_to_start_login">Sẵn sàng bắt đầu đăng nhập.</string>
     <string name="launching_external_login">Đang mở cửa sổ đăng nhập bên ngoài…</string>
@@ -2075,7 +2075,7 @@
     <string name="downloaded">Đã tải xuống</string>
     <string name="playback_error_sabr_attestation">YouTube đã từ chối chứng thực luồng SABR.</string>
     <string name="playback_error_explicit_signed_in">Không thể phát bài hát có nội dung nhạy cảm này với phiên YouTube hiện tại.</string>
-    <string name="playback_error_explicit_sign_in">Đăng nhập YouTube Music để phát bài hát có nội dung nhạy cảm này.</string>
+    <string name="playback_error_explicit_sign_in">Đăng nhập Glass Music để phát bài hát có nội dung nhạy cảm này.</string>
     <string name="playback_error_no_playable_stream">Không tìm thấy luồng âm thanh có thể phát.</string>
     <string name="playback_error_track_unavailable">Bài hát này không khả dụng.</string>
     <string name="playback_error_age_restricted">Bài hát này bị giới hạn độ tuổi.</string>
@@ -2096,7 +2096,7 @@
     <string name="playlist_imports_title">Nhập danh sách phát</string>
     <string name="import_provider_spotify_desc">Kết nối tài khoản hoặc dán liên kết Spotify</string>
     <string name="import_provider_apple_music_desc">Kết nối tài khoản hoặc dán liên kết Apple Music</string>
-    <string name="import_provider_youtube_desc">Nhập danh sách phát công khai từ liên kết YouTube hoặc YouTube Music</string>
+    <string name="import_provider_youtube_desc">Nhập danh sách phát công khai từ liên kết YouTube hoặc Glass Music</string>
     <string name="import_provider_deezer_desc">Kết nối tài khoản hoặc dán liên kết Deezer</string>
     <string name="import_provider_tidal_desc">Kết nối tài khoản hoặc dán liên kết Tidal</string>
     <string name="import_provider_amazon_desc">Kết nối tài khoản hoặc dán liên kết Amazon Music</string>
@@ -2108,7 +2108,7 @@
     <string name="import_connect_apple_music_account">Đăng nhập bằng tài khoản Apple Music</string>
     <string name="import_apple_music_account_playlists">Chọn từ thư viện Apple Music</string>
     <string name="import_paste_apple_music_link">Dán liên kết Apple Music</string>
-    <string name="import_paste_youtube_link">Dán liên kết YouTube Music</string>
+    <string name="import_paste_youtube_link">Dán liên kết Glass Music</string>
     <string name="import_paste_deezer_link">Dán liên kết Deezer</string>
     <string name="import_paste_tidal_prompt">Dán liên kết Tidal</string>
     <string name="import_paste_amazon_prompt">Dán liên kết Amazon Music</string>
@@ -2169,7 +2169,7 @@
     <string name="import_error_no_tracks_to_import">Không có bài hát để nhập</string>
     <string name="import_error_no_library_matches">Không thể khớp bài hát nào với thư viện nhạc</string>
     <string name="import_error_generic">Nhập thất bại</string>
-    <string name="import_source_youtube_music">YouTube Music</string>
+    <string name="import_source_youtube_music">Glass Music</string>
     <string name="video_viewer">Trình xem video</string>
     <string name="subtitles">Phụ đề</string>
     <string name="open_miniplayer">Mở trình phát thu nhỏ</string>
@@ -2390,8 +2390,8 @@
     <string name="device_connect_default_device">Thiết bị phát mặc định</string>
     <string name="device_connect_default_device_description">Bắt đầu phát trên thiết bị đã ghép nối này khi được kết nối. Chọn Không để xóa mặc định.</string>
     <string name="listen_together_suggestion_auto_approved">Đã tự động chấp thuận đề xuất bài hát</string>
-    <string name="album_save_to_account">Lưu vào YouTube Music</string>
-    <string name="album_saved_to_account">Đã lưu album vào tài khoản YouTube Music đã chọn.</string>
+    <string name="album_save_to_account">Lưu vào Glass Music</string>
+    <string name="album_saved_to_account">Đã lưu album vào tài khoản Glass Music đã chọn.</string>
     <string name="statistics_choose_dates">Chọn ngày</string>
     <string name="statistics_custom_dates">Khoảng tùy chỉnh</string>
     <string name="statistics_monday_week">Tuần (Thứ Hai–Chủ Nhật)</string>
@@ -2438,7 +2438,7 @@
     <string name="keep_paused_on_song_change">Giữ tạm dừng khi đổi bài</string>
     <string name="keep_paused_on_song_change_description">Giữ trạng thái tạm dừng khi bỏ qua hoặc chọn bài khác trên thiết bị này</string>
     <string name="error_audio_output_unavailable">Đầu ra âm thanh không khả dụng. Hãy kiểm tra cài đặt âm thanh hệ thống rồi thử phát lại.</string>
-    <string name="playlist_removed_from_youtube">Danh sách phát này không còn trên YouTube Music và đã bị xóa khỏi thư viện của bạn. Các bài hát đã tải xuống vẫn dùng được.</string>
+    <string name="playlist_removed_from_youtube">Danh sách phát này không còn trên Glass Music và đã bị xóa khỏi thư viện của bạn. Các bài hát đã tải xuống vẫn dùng được.</string>
     <string name="mini_player_cookie_artwork">Ảnh bìa hình bánh quy</string>
     <string name="mini_player_shape_motion">Xoay hình bánh quy khi đang phát</string>
     <string name="mini_player_progress_overlay">Vòng tiến trình trên ảnh bìa</string>
@@ -2467,7 +2467,7 @@
     <string name="lyrics_editor_save_error">Không thể lưu lời của bạn. Hãy thử lại trước khi rời khỏi trình chỉnh sửa.</string>
     <string name="lyrics_editor_limit_error">Lời bài hát này vượt quá kích thước được hỗ trợ. Bản nháp của bạn được giữ lại. Hãy rút gọn trước khi xuất hoặc đồng bộ.</string>
     <string name="settings_library_grid_columns">Số cột lưới thư viện</string>
-    <string name="youtube_sync_failed">Không thể đồng bộ với YouTube Music. Hãy kiểm tra kết nối hoặc đăng nhập lại.</string>
+    <string name="youtube_sync_failed">Không thể đồng bộ với Glass Music. Hãy kiểm tra kết nối hoặc đăng nhập lại.</string>
     <string name="playlist_picker_library_order">Thứ tự thư viện</string>
     <string name="ai_translation_failed">Dịch bằng AI thất bại</string>
     <string name="ai_translation_failed_privacy">Dịch bằng AI bị chặn bởi cài đặt quyền riêng tư</string>

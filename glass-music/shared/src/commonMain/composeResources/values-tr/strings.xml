@@ -263,7 +263,7 @@
     <string name="discord_login_description">Discord hesabınızı bağlayın</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Durum</string>
-    <string name="discord_button1_text_default">YouTube Music’te dinle</string>
+    <string name="discord_button1_text_default">Glass Music’te dinle</string>
     <string name="discord_button2_text_default">Metrolist’i ziyaret et</string>
     <string name="discord_status_authorizing">Yetkilendiriliyor…</string>
     <string name="discord_status_not_initialized">Başlatılmadı</string>
@@ -698,7 +698,7 @@
     <string name="export_format_csv" translatable="false">CSV</string>
     <string name="export_format_csv_description">Elektronik tablolar için şarkı listesi</string>
     <string name="export_format_m3u" translatable="false">M3U</string>
-    <string name="export_format_m3u_description">YouTube Music bağlantılı çalma listesi dosyası</string>
+    <string name="export_format_m3u_description">Glass Music bağlantılı çalma listesi dosyası</string>
     <string name="export_saved">Dışa aktarma kaydedildi</string>
     <string name="full_screen">Tam ekran</string>
     <string name="enter_pip">Resim içinde Resim moduna geç</string>
@@ -854,7 +854,7 @@
     <string name="share_song">Şarkıyı paylaş</string>
     <string name="shuffle_playlist">Çalma listesini karıştır</string>
     <string name="sign_in_on_tv">TV’de oturum aç</string>
-    <string name="sign_in_to_youtube_music">YouTube Music ile oturum aç</string>
+    <string name="sign_in_to_youtube_music">Glass Music ile oturum aç</string>
     <string name="choose_youtube_channel">Bir YouTube kanalı seçin</string>
     <string name="choose_youtube_channel_description">Bu Google hesabında birden fazla kanal var. Kullanmak istediğinizi seçin.</string>
     <string name="switch_youtube_channel">YouTube kanalını değiştir</string>
@@ -873,7 +873,7 @@
     <string name="song_saved_to_library_description">Kütüphanenize kaydedildi</string>
     <string name="song_updated">Şarkı güncellendi</string>
     <string name="source">Kaynak</string>
-    <string name="start_typing_to_search_music">YouTube Music'te aramak için yazmaya başlayın</string>
+    <string name="start_typing_to_search_music">Glass Music'te aramak için yazmaya başlayın</string>
     <string name="statistics_activity">Etkinlik</string>
     <string name="statistics_duration_hours_minutes">%1$d sa %2$d dk</string>
     <string name="statistics_duration_minutes">%1$d dk</string>
@@ -914,7 +914,7 @@
     <string name="unlike">Beğenmekten vazgeç</string>
     <string name="unlock_queue">Sıra kilidini aç</string>
     <string name="upload">Yükle</string>
-    <string name="uploaded_song_to_youtube_music">Şarkı YouTube Music’e yüklendi</string>
+    <string name="uploaded_song_to_youtube_music">Şarkı Glass Music’e yüklendi</string>
     <string name="use_search_text">Arama metnini kullan</string>
     <string name="use_suggestion">Öneriyi kullan</string>
     <string name="song">Şarkı</string>
@@ -1083,7 +1083,7 @@
     <string name="play_next_desc">Sıranızın en üstüne ekleyin</string>
     <string name="add_to_queue_desc">Sıranızın en sonuna ekleyin</string>
     <string name="download_desc">Çevrimdışı oynatma için kullanılabilir yapın</string>
-    <string name="refetch_desc">YouTube Music’ten en son meta verileri alın</string>
+    <string name="refetch_desc">Glass Music’ten en son meta verileri alın</string>
     <string name="cache_size_warning_title">Önbellek sınırı küçültülsün mü?</string>
     <string name="cache_size_warning_message">Uygulamanın şu anda kullandığından (%1$s) daha küçük bir önbellek boyutu sınırı seçtiniz. Devam ederseniz uygulama yeni sınıra uymak için bazı önbelleğe alınmış %2$s ögelerini kaldırabilir. Yine de devam edilsin mi?</string>
     <string name="lyrics_animation_style">Kelime kelime animasyon stili</string>
@@ -1238,8 +1238,8 @@
     <string name="spotify_import_review">İncele (%1$d)</string>
     <string name="spotify_import_limit_warning">Spotify içe aktarmaları her çalma listesindeki ilk 5.000 ögeyle sınırlıdır.</string>
     <string name="spotify_import_choose_destination">Hedef seçin</string>
-    <string name="spotify_import_destination_description">Eşitlenen bir YouTube Music çalma listesi oluşturun veya bu şarkıları düzenleyebileceğiniz bir listeye ekleyin.</string>
-    <string name="spotify_import_create_new_playlist">Yeni bir YouTube Music çalma listesi oluştur</string>
+    <string name="spotify_import_destination_description">Eşitlenen bir Glass Music çalma listesi oluşturun veya bu şarkıları düzenleyebileceğiniz bir listeye ekleyin.</string>
+    <string name="spotify_import_create_new_playlist">Yeni bir Glass Music çalma listesi oluştur</string>
     <string name="spotify_import_existing_playlists">Mevcut çalma listeleri</string>
     <string name="spotify_import_loading_library">Spotify kütüphaneniz yükleniyor</string>
     <string name="spotify_import_loading_playlists">Spotify çalma listeleri yükleniyor</string>
@@ -1357,7 +1357,7 @@
     <string name="menu_add_to_queue">Sıraya ekle</string>
     <string name="menu_show_artist_in_library">Sanatçıyı kütüphanede göster</string>
     <string name="menu_show_album_in_library">Albümü kütüphanede göster</string>
-    <string name="menu_show_in_youtube_music">YouTube Music’te göster</string>
+    <string name="menu_show_in_youtube_music">Glass Music’te göster</string>
     <string name="menu_love_song">Beğenilen şarkılara ekle</string>
     <string name="menu_unlove_song">Beğenilen şarkılardan kaldır</string>
     <string name="menu_download">İndir</string>
@@ -1502,7 +1502,7 @@
     <string name="detail_available">Kullanılabilir</string>
     <string name="detail_in_library">Kütüphanede</string>
     <string name="detail_remove_token">Belirteci kaldır</string>
-    <string name="dislike_this_song_on_youtube_music">Bu şarkıyı YouTube Music’te beğenme</string>
+    <string name="dislike_this_song_on_youtube_music">Bu şarkıyı Glass Music’te beğenme</string>
     <string name="technical_information">Teknik bilgiler</string>
     <plurals name="n_song">
         <item quantity="one">%1$d şarkı</item>
@@ -1557,9 +1557,9 @@
     <string name="cached_songs_empty">Önbelleğe alınan şarkı yok</string>
     <string name="cached_songs_empty_hint">Dinlerken önbelleğe alınan şarkılar burada görünür.</string>
     <string name="uploaded_songs_title">Yüklenen şarkılar</string>
-    <string name="uploaded_songs_subtitle">YouTube Music\u0027e yüklediğiniz şarkılar</string>
+    <string name="uploaded_songs_subtitle">Glass Music\u0027e yüklediğiniz şarkılar</string>
     <string name="uploaded_songs_empty">Yüklenen şarkı yok</string>
-    <string name="uploaded_songs_empty_hint">YouTube Music’e yüklediğiniz şarkılar burada görünür.</string>
+    <string name="uploaded_songs_empty_hint">Glass Music’e yüklediğiniz şarkılar burada görünür.</string>
     <string name="upload_action">Yükle</string>
     <string name="uploading_action">Yükleniyor</string>
     <string name="menu">Menü</string>
@@ -1581,7 +1581,7 @@
     <string name="tray_quit_metrolist">Metrolist’ten çık</string>
     <string name="sign_in_discord">Discord ile giriş yap</string>
     <string name="discord_sign_in_unavailable">Discord girişi kullanılamıyor</string>
-    <string name="sign_in_youtube_music">YouTube Music ile giriş yap</string>
+    <string name="sign_in_youtube_music">Glass Music ile giriş yap</string>
     <string name="webview_cleanup_failed">WebView giriş profili kaldırılamadı.</string>
     <string name="clearing_signin_session">Tamamlanmamış giriş oturumu temizleniyor…</string>
     <string name="signin_cleanup_failed">Giriş oturumu temizliği başarısız oldu.</string>
@@ -1609,7 +1609,7 @@
     <string name="apple_music_artist_video_quality_description">Hareketli sanatçı profil videoları için maksimum çözünürlüğü seçin</string>
     <string name="playback_error_sabr_attestation">YouTube SABR akış doğrulamasını reddetti.</string>
     <string name="playback_error_explicit_signed_in">Bu uygunsuz içerikli parça geçerli YouTube oturumuyla oynatılamıyor.</string>
-    <string name="playback_error_explicit_sign_in">Bu uygunsuz içerikli parçayı oynatmak için YouTube Music’te oturum açın.</string>
+    <string name="playback_error_explicit_sign_in">Bu uygunsuz içerikli parçayı oynatmak için Glass Music’te oturum açın.</string>
     <string name="playback_error_no_playable_stream">Oynatılabilir ses akışı bulunamadı.</string>
     <string name="playback_error_track_unavailable">Bu parça kullanılamıyor.</string>
     <string name="playback_error_age_restricted">Bu parça yaş kısıtlamalıdır.</string>
@@ -1633,8 +1633,8 @@
     <string name="import_provider_spotify_desc">Hesabınızı bağlayın veya bir Spotify bağlantısı yapıştırın</string>
     <string name="import_provider_apple_music" translatable="false">Apple Music</string>
     <string name="import_provider_apple_music_desc">Hesabınızı bağlayın veya bir Apple Music bağlantısı yapıştırın</string>
-    <string name="import_provider_youtube" translatable="false">YouTube Music</string>
-    <string name="import_provider_youtube_desc">YouTube veya YouTube Music bağlantılarından genel çalma listelerini içe aktar</string>
+    <string name="import_provider_youtube" translatable="false">Glass Music</string>
+    <string name="import_provider_youtube_desc">YouTube veya Glass Music bağlantılarından genel çalma listelerini içe aktar</string>
     <string name="import_provider_deezer" translatable="false">Deezer</string>
     <string name="import_provider_deezer_desc">Hesabınızı bağlayın veya bir Deezer bağlantısı yapıştırın</string>
     <string name="import_provider_tidal" translatable="false">Tidal</string>
@@ -1651,7 +1651,7 @@
     <string name="import_apple_music_account_playlists">Apple Music kütüphanesinden seçim yapın</string>
     <string name="import_paste_apple_music_link">Apple Music bağlantısını yapıştır</string>
     <string name="import_paste_apple_music_hint" translatable="false">https://music.apple.com/.../playlist/...</string>
-    <string name="import_paste_youtube_link">YouTube Music bağlantısını yapıştır</string>
+    <string name="import_paste_youtube_link">Glass Music bağlantısını yapıştır</string>
     <string name="import_paste_youtube_hint" translatable="false">https://music.youtube.com/playlist?list=...</string>
     <string name="import_paste_deezer_link">Deezer bağlantısını yapıştır</string>
     <string name="import_paste_deezer_hint" translatable="false">https://www.deezer.com/playlist/...</string>
@@ -1716,7 +1716,7 @@
     <string name="import_error_no_tracks_to_import">İçe aktarılacak parça yok</string>
     <string name="import_error_no_library_matches">Müzik kitaplığıyla eşleşen parça bulunamadı</string>
     <string name="import_error_generic">İçe aktarma başarısız oldu</string>
-    <string name="import_source_youtube_music">YouTube Music</string>
+    <string name="import_source_youtube_music">Glass Music</string>
     <string name="startup_error_title">Metrolist başlatma hatası</string>
     <string name="video_viewer">Video görüntüleyici</string>
     <string name="subtitles">Altyazılar</string>
@@ -1815,14 +1815,14 @@
     <string name="playlist_add_progress">%2$d parçadan %1$d tanesi işlendi</string>
     <string name="playlist_add_stopped">%1$d parça eklendi veya zaten mevcut; %2$d parçanın eklendiği henüz doğrulanmadı. Eklenen parçalar korundu.</string>
     <string name="playlist_add_uncertain">Son istek başarılı olmuş olabilir. Yeniden denemeden önce çalma listesini kontrol edin.</string>
-    <string name="upload_sign_in_required">Şarkı yüklemeden önce YouTube Music'te oturum açın.</string>
-    <string name="upload_unsupported_type">YouTube Music bu dosya biçimini desteklemiyor. Yüklemeden önce MP3, M4A, WMA, FLAC veya OGG biçimine dönüştürün. Ogg Opus dosyaları (.opus) da desteklenmektedir.</string>
+    <string name="upload_sign_in_required">Şarkı yüklemeden önce Glass Music'te oturum açın.</string>
+    <string name="upload_unsupported_type">Glass Music bu dosya biçimini desteklemiyor. Yüklemeden önce MP3, M4A, WMA, FLAC veya OGG biçimine dönüştürün. Ogg Opus dosyaları (.opus) da desteklenmektedir.</string>
     <string name="upload_empty_file">Seçilen dosya boş veya boyutu alınamıyor.</string>
-    <string name="upload_too_large">YouTube Music'e yüklenen dosyalar 300 MB'tan küçük olmalıdır.</string>
+    <string name="upload_too_large">Glass Music'e yüklenen dosyalar 300 MB'tan küçük olmalıdır.</string>
     <string name="upload_http_error">Yükleme başarısız oldu (%1$d).</string>
-    <string name="upload_already_exists">Bu şarkı zaten YouTube Music yüklemelerinizde var.</string>
+    <string name="upload_already_exists">Bu şarkı zaten Glass Music yüklemelerinizde var.</string>
     <string name="delete_upload">Yüklemeyi sil</string>
-    <string name="delete_upload_question">Bu yükleme YouTube Music'ten silinsin mi?</string>
+    <string name="delete_upload_question">Bu yükleme Glass Music'ten silinsin mi?</string>
     <string name="like_all">Tümünü beğen</string>
     <string name="dislike_all">Tümünü beğenme</string>
     <string name="import_error_playlist_tracks_unavailable">%1$s üzerindeki çalma listesinin parçaları yüklenemedi. Çalma listesini dışa aktarın ve parça listesini yapıştırın.</string>
@@ -1964,8 +1964,8 @@
     <string name="settings_release_overview">Sürüm notları ve kurulum seçenekleri</string>
     <string name="settings_notification_access_summary">Android'in Metrolist için hangi bildirimlere izin vereceğini seçin</string>
     <string name="settings_crash_reports_summary">Kaydedilmiş çökme raporlarını okuyun ve paylaşın</string>
-    <string name="settings_content_language_summary">YouTube Music arama ve önerilerinin dili</string>
-    <string name="settings_content_country_summary">YouTube Music listeleri ve önerileri için bölge</string>
+    <string name="settings_content_language_summary">Glass Music arama ve önerilerinin dili</string>
+    <string name="settings_content_country_summary">Glass Music listeleri ve önerileri için bölge</string>
     <string name="settings_artist_icon_summary">YouTube, Apple Music, Last.fm veya özel profil görsellerini seçin</string>
     <string name="settings_artist_banner_summary">YouTube, Apple Music, Last.fm veya özel banner görsellerini seçin</string>
     <string name="settings_auto_playlist_summary">Bu otomatik çalma listesini kütüphanenizde gösterin</string>
@@ -2030,7 +2030,7 @@
     <string name="lyrics_capability_unsynced">Senkronize edilmemiş</string>
     <string name="lyrics_youtube_captions">YouTube Altyazıları</string>
     <string name="edit_playlist_cover">Çalma listesi kapağını düzenle</string>
-    <string name="edit_playlist_cover_note">Çalma listesi kapağını değiştirmek için hesabınızın bir telefon numarasına bağlı ve YouTube Music'te doğrulanmış olması gerekir</string>
+    <string name="edit_playlist_cover_note">Çalma listesi kapağını değiştirmek için hesabınızın bir telefon numarasına bağlı ve Glass Music'te doğrulanmış olması gerekir</string>
     <string name="edit_playlist_cover_note_wait">Bir görsel seçtikten sonra, yeni kapağın çalma listenizde görünmesi için bir süre bekleyin</string>
     <string name="choose_from_library">Kitaplıktan seç</string>
     <string name="remove_custom_image">Özel görseli kaldır</string>
@@ -2392,8 +2392,8 @@
     <string name="device_connect_default_device">Varsayılan oynatma cihazı</string>
     <string name="device_connect_default_device_description">Bağlandığında oynatmayı bu eşleştirilmiş cihazda başlatın. Varsayılanı temizlemek için Yok seçeneğini belirleyin.</string>
     <string name="listen_together_suggestion_auto_approved">Şarkı önerisi otomatik olarak onaylandı</string>
-    <string name="album_save_to_account">YouTube Music'e kaydet</string>
-    <string name="album_saved_to_account">Albüm seçilen YouTube Music hesabına kaydedildi.</string>
+    <string name="album_save_to_account">Glass Music'e kaydet</string>
+    <string name="album_saved_to_account">Albüm seçilen Glass Music hesabına kaydedildi.</string>
     <string name="statistics_choose_dates">Tarihleri seçin</string>
     <string name="statistics_custom_dates">Özel aralık</string>
     <string name="statistics_monday_week">Hafta (Pazartesi–Pazar)</string>
@@ -2440,7 +2440,7 @@
     <string name="keep_paused_on_song_change">Şarkı değiştirirken duraklatılmış olarak tut</string>
     <string name="keep_paused_on_song_change_description">Bu cihazda atlama yaparken veya başka bir şarkı seçerken duraklatılmış durumda kal</string>
     <string name="error_audio_output_unavailable">Ses çıkışı kullanılamıyor. Sistem ses ayarlarınızı kontrol edip tekrar oynatmayı deneyin.</string>
-    <string name="playlist_removed_from_youtube">Bu çalma listesi artık YouTube Music'te mevcut değil ve kitaplığınızdan kaldırıldı. İndirilen şarkılar hâlâ kullanılabilir.</string>
+    <string name="playlist_removed_from_youtube">Bu çalma listesi artık Glass Music'te mevcut değil ve kitaplığınızdan kaldırıldı. İndirilen şarkılar hâlâ kullanılabilir.</string>
     <string name="mini_player_cookie_artwork">Kurabiye şeklinde kapak görseli</string>
     <string name="mini_player_shape_motion">Oynatılırken kurabiye şeklini döndür</string>
     <string name="mini_player_progress_overlay">Kapak görseli ilerleme halkası</string>
@@ -2525,14 +2525,14 @@
     <string name="discord_browser_open_failed">Tarayıcı açılamadı. Tekrar açmayı deneyin.</string>
     <string name="channel_switch_recovery_hint">YouTube kanallarınız yüklenemedi. Oturumunuzu yenilemek için yeniden giriş yapın, ardından bir kanal seçin.</string>
     <string name="channel_switch_sign_in_again">Tekrar giriş yap</string>
-    <string name="channel_switch_browse_hint">YouTube Music sayfasında profil fotoğrafı menüsünü açıp kanalınızı seçin, ardından %1$s seçeneğine tıklayın.</string>
+    <string name="channel_switch_browse_hint">Glass Music sayfasında profil fotoğrafı menüsünü açıp kanalınızı seçin, ardından %1$s seçeneğine tıklayın.</string>
     <string name="density_massive">Kocaman (%200)</string>
     <string name="density_huge">Devasa (175%)</string>
     <string name="density_extra_large">Çok Büyük (150%)</string>
     <string name="desktop_omarchy_unsupported">Metrolist, Omarchy üzerinde çalışmaz. Başka bir Linux dağıtımı, Windows 10 veya üzeri ya da macOS kullanın.</string>
     <string name="learn_more">Daha fazla bilgi edin</string>
     <string name="settings_library_grid_columns">Kütüphane ızgarası sütunları</string>
-    <string name="youtube_sync_failed">YouTube Music ile senkronizasyon sağlanamadı. Bağlantınızı kontrol edin veya yeniden oturum açın.</string>
+    <string name="youtube_sync_failed">Glass Music ile senkronizasyon sağlanamadı. Bağlantınızı kontrol edin veya yeniden oturum açın.</string>
     <string name="playlist_picker_library_order">Kütüphane sırası</string>
     <string name="ai_translation_failed">Yapay zekâ çevirisi başarısız oldu</string>
     <string name="ai_translation_failed_privacy">Gizlilik ayarları nedeniyle yapay zekâ çevirisi engellendi</string>

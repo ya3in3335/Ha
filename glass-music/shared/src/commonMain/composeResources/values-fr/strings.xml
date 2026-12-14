@@ -267,7 +267,7 @@
     <string name="discord_login_description">Connectez-vous à Discord</string>
     <string name="discord_rich_presence">Partage d'activité</string>
     <string name="discord_state">État</string>
-    <string name="discord_button1_text_default">Écouter sur YouTube Music</string>
+    <string name="discord_button1_text_default">Écouter ce titre</string>
     <string name="discord_button2_text_default">Accéder à Metrolist</string>
     <string name="discord_status_authorizing">Autorisation en cours…</string>
     <string name="discord_status_not_initialized">Non connecté</string>
@@ -553,7 +553,7 @@
     <string name="minimum_song_duration">Durée minimale des titres</string>
     <string name="minimum_song_duration_desc">Masque les titres de durée inférieure à %1$d s</string>
     <string name="block_ai_slop_artists">Masquer les artistes IA</string>
-    <string name="block_ai_slop_artists_desc">Masque les chaînes listées dans Override92/AiSList (licence CC BY-NC 4.0). La liste est mise à jour quotidiennement et est disponible hors connexion.</string>
+    <string name="block_ai_slop_artists_desc">Vérifie les titres visibles et masque ceux marqués comme générés par IA. Masque aussi les artistes de la liste Override92/AiSList. La liste CC BY-NC 4.0 est mise à jour chaque jour et fonctionne hors ligne.</string>
     <string name="listen_together_entry_subtitle">Écoutez de la musique avec vos ami·e·s en temps réel.</string>
     <string name="listen_together_create_room_title">Créer un salon</string>
     <string name="listen_together_username_required">Un nom d'utilisateur est nécessaire</string>
@@ -715,7 +715,7 @@
     <string name="delete_downloaded_audio">Supprime le fichier audio téléchargé</string>
     <string name="delete_downloaded_episodes">Supprimer les épisodes téléchargés</string>
     <string name="youtube_canvas_quality">Qualité des canvas YouTube</string>
-    <string name="youtube_canvas_quality_desc">Résolution des clips vidéos de YouTube utilisés comme canvas d’arrière-plan pendant la lecture</string>
+    <string name="youtube_canvas_quality_desc">Résolution des clips utilisés comme arrière-plans Canvas</string>
     <string name="youtube_canvas_mode">Lecture des canvas YouTube</string>
     <string name="youtube_video_canvas">Canvas vidéo YouTube</string>
     <string name="play_music_videos">Lire les clips musicaux</string>
@@ -731,7 +731,7 @@
     <string name="apple_music_artist_video_quality_description">Sélectionnez la résolution maximale des images d\u0027artistes animées</string>
     <string name="canvas_content_order">Ordre du contenu Canvas</string>
     <string name="canvas_content_order_desc">Modifiez l'ordre des sources à utiliser en priorité</string>
-    <string name="canvas_source_youtube_music_video">Clip vidéo YouTube</string>
+    <string name="canvas_source_youtube_music_video">Clip vidéo</string>
     <string name="app_language_system">Par défaut</string>
     <string name="settings_content_language">Langue du contenu</string>
     <string name="settings_content_country">Région du contenu</string>
@@ -866,7 +866,7 @@
     <string name="playback_error_network">Échec de la récupération des données de streaming auprès de YouTube.</string>
     <string name="playback_error_track_not_found">Le titre demandé n\u0027a pas été trouvé.</string>
     <string name="playback_error_explicit_signed_in">Ce titre contient du contenu explicite et ne peut être lu avec la session YouTube actuelle.</string>
-    <string name="playback_error_explicit_sign_in">Connectez-vous à YouTube Music pour lire ce titre explicite.</string>
+    <string name="playback_error_explicit_sign_in">Connectez-vous à votre compte pour lire ce titre explicite.</string>
     <string name="menu_play">Lire</string>
     <string name="tray_play">Lecture</string>
     <string name="listen_together_guest_choice_message">Ajouter ce titre à la file d'attente Listen Together ou quitter le salon pour l'écouter seul ?</string>
@@ -997,8 +997,8 @@
     <string name="spotify_import_playlist_label">Playlist Spotify</string>
     <string name="spotify_import_limit_warning">Les importations depuis Spotify sont limitées aux 5000 premiers titres de chaque playlist.</string>
     <string name="spotify_import_choose_destination">Choisir la destination</string>
-    <string name="spotify_import_destination_description">Créez une playlist synchronisée avec YouTube Music ou ajoutez ces titres à une playlist que vous pouvez modifier.</string>
-    <string name="spotify_import_create_new_playlist">Créer une nouvelle playlist YouTube Music</string>
+    <string name="spotify_import_destination_description">Créez une playlist synchronisée ou ajoutez ces titres à une playlist modifiable.</string>
+    <string name="spotify_import_create_new_playlist">Créer une nouvelle playlist synchronisée</string>
     <string name="spotify_import_existing_playlists">Playlists existantes</string>
     <string name="spotify_import_loading_library">Chargement de votre bibliothèque Spotify</string>
     <string name="spotify_import_loading_playlists">Chargement des playlists Spotify</string>
@@ -1021,7 +1021,7 @@
     <string name="import_provider_deezer_desc">Connectez-vous à Deezer ou collez un lien</string>
     <string name="import_provider_tidal_desc">Connectez-vous à Tidal ou collez un lien</string>
     <string name="import_provider_amazon_desc">Connectez-vous à Amazon Music ou collez un lien</string>
-    <string name="import_provider_youtube_desc">Collez un lien YouTube Music</string>
+    <string name="import_provider_youtube_desc">Importer des playlists publiques depuis leurs liens</string>
     <string name="import_paste_spotify_link">Collez un lien Spotify</string>
     <string name="import_connect_spotify_account">Se connecter à Spotify</string>
     <string name="import_connect_apple_music_account">Se connecter à Apple Music</string>
@@ -1033,7 +1033,7 @@
     <string name="import_connect_amazon_music_account">Se connecter à Amazon Music</string>
     <string name="import_amazon_music_session_sign_in">Connectez-vous à Amazon dans la fenêtre ci-dessus pour continuer.</string>
     <string name="import_paste_apple_music_link">Collez un lien Apple Music</string>
-    <string name="import_paste_youtube_link">Coller un lien YouTube Music</string>
+    <string name="import_paste_youtube_link">Coller le lien de la playlist</string>
     <string name="import_paste_deezer_link">Collez un lien Deezer</string>
     <string name="import_paste_tidal_prompt">Collez un lien Tidal</string>
     <string name="import_paste_amazon_prompt">Collez un lien Amazon Music</string>
@@ -1056,7 +1056,7 @@
     <string name="export_album">Exporter l'album</string>
     <string name="export_collection">Exporter %1$s</string>
     <string name="export_format_csv_description">Liste des titres dans une feuille de calcul</string>
-    <string name="export_format_m3u_description">Fichier de playlist avec les liens YouTube Music</string>
+    <string name="export_format_m3u_description">Fichier de playlist avec liens des titres</string>
     <string name="export_saved">Exportation terminée</string>
     <string name="enter_pip" tools:ignore="MissingTranslation">Picture-in-Picture</string>
     <string name="enter_fullscreen" tools:ignore="MissingTranslation">Plein écran</string>
@@ -1149,7 +1149,7 @@
     <string name="share_podcast">Partager le podcast</string>
     <string name="share_song">Partager le titre</string>
     <string name="sign_in_on_tv">Se connecter à une TV</string>
-    <string name="sign_in_to_youtube_music">Se connecter à YouTube Music</string>
+    <string name="sign_in_to_youtube_music">Connectez-vous à votre compte</string>
     <string name="choose_youtube_channel">Sélectionnez une chaîne YouTube</string>
     <string name="choose_youtube_channel_description">Ce compte Google possède plusieurs chaînes. Sélectionnez celle que vous souhaitez utiliser.</string>
     <string name="skip">Passer</string>
@@ -1159,14 +1159,14 @@
     <string name="song_already_in_named_playlist">%1$s se trouve déjà dans %2$s.</string>
     <string name="music_video_unavailable">Impossible de lire le clip vidéo.</string>
     <string name="song_liked">Vous avez aimé ce titre</string>
-    <string name="refetch_desc">Actualise avec les dernières métadonnées de YouTube Music</string>
+    <string name="refetch_desc">Récupérer les dernières métadonnées en ligne</string>
     <string name="openrouter_auth_instruction">Collez le code d’autorisation affiché par OpenRouter dans votre navigateur.</string>
     <string name="openrouter_auth_code">Code d’autorisation</string>
     <string name="stored_remove_selected_message">Les fichiers audios sélectionnés vont être supprimés.</string>
     <string name="stored_search_songs">Rechercher dans les téléchargements</string>
     <string name="unlock_queue">Déverrouiller la file d'attente</string>
     <string name="upload">Importer</string>
-    <string name="uploaded_song_to_youtube_music">Titre importé vers YouTube Music</string>
+    <string name="uploaded_song_to_youtube_music">Titre envoyé sur votre compte</string>
     <string name="song">Titre</string>
     <string name="library_sort_updated">Modifié récemment</string>
     <string name="new_playlist">Nouvelle playlist</string>
@@ -1508,7 +1508,7 @@
     <string name="disliked_song">Titre masqué</string>
     <string name="dislike_song">Je n'aime pas</string>
     <string name="remove_dislike">Ne plus ignorer</string>
-    <string name="dislike_this_song_on_youtube_music">Ignorer ce titre sur YouTube Music</string>
+    <string name="dislike_this_song_on_youtube_music">Je n’aime pas ce titre</string>
     <string name="menu_love_song">Ajouter aux favoris</string>
     <string name="menu_unlove_song">Retirer des favoris</string>
     <string name="liked_songs_title">Favoris</string>
@@ -1517,7 +1517,7 @@
     <string name="liked_songs_empty_hint">Les titres ajoutés aux favoris apparaitront ici.\nAppuyez sur l\u0027icône en forme de cœur pour aimer un titre et l\u0027ajouter aux favoris.</string>
     <string name="stop_music_after_set_time">Arrête la lecture après la durée sélectionnée</string>
     <string name="upload_failed">Échec de l'importation</string>
-    <string name="sign_in_youtube_music">Se connecter à YouTube Music</string>
+    <string name="sign_in_youtube_music">Connectez-vous à votre compte</string>
     <string name="settings_theme_color">Couleur du thème</string>
     <string name="settings_theme_color_description">Choisissez la couleur utilisée pour la palette de couleurs de l\u0027application</string>
     <string name="settings_color_hex">Code Hex</string>
@@ -1597,7 +1597,7 @@
     <string name="menu_add_to_queue">Ajouter à la file d'attente</string>
     <string name="menu_show_artist_in_library">Afficher l'artiste dans la bibliothèque</string>
     <string name="menu_show_album_in_library">Afficher l'album dans la bibliothèque</string>
-    <string name="menu_show_in_youtube_music">Voir dans YouTube Music</string>
+    <string name="menu_show_in_youtube_music">Ouvrir dans le navigateur</string>
     <string name="menu_download">Télécharger</string>
     <string name="menu_remove_download">Supprimer le téléchargement</string>
     <string name="menu_history">Historique</string>
@@ -1752,7 +1752,7 @@
     <string name="export_as_format">Exporter au format .%1$s</string>
     <string name="exporting_collection">Exportation de %1$s</string>
     <string name="history_no_search_results">Aucun résultat</string>
-    <string name="start_typing_to_search_music">Saisissez du texte pour rechercher sur YouTube Music</string>
+    <string name="start_typing_to_search_music">Commencez à taper pour chercher de la musique</string>
     <string name="stored_sort_last_used">Activité récente</string>
     <string name="use_suggestion">Utiliser la suggestion</string>
     <string name="use_search_text">Utiliser la recherche textuelle</string>
@@ -1771,7 +1771,7 @@
     <string name="cached_songs_empty">Aucun titre mis en cache</string>
     <string name="cached_songs_empty_hint">Les titres mis en cache pendant la lecture apparaîtront ici.</string>
     <string name="uploaded_songs_title">Titres importés</string>
-    <string name="uploaded_songs_subtitle">Titres importés vers YouTube Music</string>
+    <string name="uploaded_songs_subtitle">Titres envoyés sur votre compte</string>
     <string name="uploaded_songs_empty">Aucun titre importé</string>
     <string name="import_spotify_account_playlists">Choisir depuis ma bibliothèque Spotify</string>
     <string name="import_action_start">Importer</string>
@@ -1805,7 +1805,7 @@
     <string name="update_available">Mise à jour disponible</string>
     <string name="monthly_audience_short">auditeurs et auditrices par mois</string>
     <string name="artist_actions">Actions liées à l\u0027artiste</string>
-    <string name="uploaded_songs_empty_hint">Les titres que vous importez vers YouTube Music apparaîtront ici.</string>
+    <string name="uploaded_songs_empty_hint">Les titres que vous envoyez sur votre compte apparaîtront ici.</string>
     <string name="upload_action">Importer</string>
     <string name="uploading_action">Importation</string>
     <string name="menu">Menu</string>
@@ -1885,7 +1885,7 @@
     <string name="import_source_text_file">Fichier</string>
     <string name="import_error_no_tracks_to_import">Aucun titre à importer</string>
     <string name="import_error_generic">Échec de l'importation</string>
-    <string name="import_source_youtube_music">YouTube Music</string>
+    <string name="import_source_youtube_music">Playlists en ligne</string>
     <string name="video_viewer">Lecteur vidéo</string>
     <string name="subtitles">Sous-titres</string>
     <string name="open_miniplayer">Mini-lecteur</string>
@@ -1978,20 +1978,20 @@
     <string name="playlist_add_progress">%1$d titres traités sur %2$d</string>
     <string name="playlist_add_stopped">%1$d titres ajoutés ou déjà présents ; l'ajout de %2$d titres reste à confirmer. Les titres ajoutés ont été conservés.</string>
     <string name="playlist_add_uncertain">La dernière requête a peut-être abouti. Vérifiez la playlist avant de réessayer.</string>
-    <string name="upload_sign_in_required">Connectez-vous à YouTube Music avant d'importer des titres.</string>
-    <string name="upload_unsupported_type">Type de fichier non pris en charge. Utilisez mp3, m4a, wma, flac ou ogg.</string>
+    <string name="upload_sign_in_required">Connectez-vous à votre compte avant d’envoyer des titres.</string>
+    <string name="upload_unsupported_type">Ce format n’est pas pris en charge. Convertissez-le en MP3, M4A, WMA, FLAC ou OGG avant l’envoi. Les fichiers Ogg Opus (.opus) sont aussi pris en charge.</string>
     <string name="upload_empty_file">Le fichier sélectionné est vide ou sa taille est indisponible.</string>
-    <string name="upload_too_large">Les fichiers importés vers YouTube Music doivent faire moins de 300 Mo.</string>
+    <string name="upload_too_large">Les envois doivent faire moins de 300 Mo.</string>
     <string name="upload_http_error">Échec de l'importation (%1$d).</string>
-    <string name="upload_already_exists">Ce titre figure déjà dans vos importations YouTube Music.</string>
+    <string name="upload_already_exists">Ce titre est déjà dans vos envois.</string>
     <string name="delete_upload">Supprimer l'importation</string>
-    <string name="delete_upload_question">Supprimer cette importation de YouTube Music ?</string>
+    <string name="delete_upload_question">Supprimer cet envoi de votre compte ?</string>
     <string name="like_all">Tout ajouter aux favoris</string>
     <string name="dislike_all">Ne pas aimer tout</string>
     <string name="downloads_empty">Aucun téléchargement en cours</string>
     <string name="downloads_empty_hint">Les titres en cours de téléchargement apparaîtront ici.</string>
     <string name="edit_playlist_cover">Modifier la pochette</string>
-    <string name="edit_playlist_cover_note">Un numéro de téléphone valide doit être associé à votre compte YouTube Music pour modifier la pochette de la playlist</string>
+    <string name="edit_playlist_cover_note">La synchronisation de la couverture nécessite un compte Google vérifié par numéro de téléphone.</string>
     <string name="edit_playlist_cover_note_wait">L'image sélectionnée peut prendre quelques instants avant de s'afficher</string>
     <string name="choose_from_library">Sélectionner une image</string>
     <string name="remove_custom_image">Rétablir l'image par défaut</string>
@@ -2187,8 +2187,8 @@
     <string name="settings_release_overview">Notes de version et options d'installation</string>
     <string name="settings_notification_access_summary">Choisissez les notifications qu'Android autorise pour Metrolist</string>
     <string name="settings_crash_reports_summary">Consultez et partagez les rapports de plantage enregistrés</string>
-    <string name="settings_content_language_summary">Langue des recherches et recommandations de YouTube Music</string>
-    <string name="settings_content_country_summary">Région des classements et recommandations de YouTube Music</string>
+    <string name="settings_content_language_summary">Langue de la recherche et des recommandations</string>
+    <string name="settings_content_country_summary">Région des classements et des recommandations</string>
     <string name="settings_artist_icon_summary">Choisissez des images de profil YouTube, Apple Music, Last.fm ou personnalisées</string>
     <string name="settings_artist_banner_summary">Choisissez des bannières YouTube, Apple Music, Last.fm ou personnalisées</string>
     <string name="settings_auto_playlist_summary">Sélectionnez les playlists automatiques à afficher dans la bibliothèque</string>
@@ -2361,7 +2361,7 @@
     <string name="menu_create_station">Créer une radio</string>
     <string name="channel_switch_recovery_hint">Impossible de charger vos chaînes YouTube. Veuillez vous reconnecter pour actualiser la session et choisir une chaîne.</string>
     <string name="channel_switch_sign_in_again">Se reconnecter</string>
-    <string name="channel_switch_browse_hint">Appuyez sur votre photo de profil et choisissez une chaîne, puis sélectionnez %1$s.</string>
+    <string name="channel_switch_browse_hint">Ouvrez le menu de la photo de profil sur la page web et choisissez votre chaîne, puis sélectionnez %1$s.</string>
     <string name="varispeed">Vari-speed</string>
     <string name="varispeed_description">Associe hauteur et vitesse de lecture pour donner un effet bande magnétique aux accélérés et ralentis</string>
     <string name="audio_track_playback_params">Traitement audio matériel</string>
@@ -2443,8 +2443,8 @@
     <string name="device_connect_default_device">Appareil par défaut pour la lecture</string>
     <string name="device_connect_default_device_description">La lecture démarre automatiquement sur l'appareil sélectionné lorsqu'il est connecté. Choisissez Aucun pour rétablir la valeur par défaut.</string>
     <string name="listen_together_suggestion_auto_approved">Suggestion approuvée automatiquement</string>
-    <string name="album_save_to_account">Sauvegarder sur YouTube Music</string>
-    <string name="album_saved_to_account">Album sauvegardé sur le compte YouTube Music sélectionné.</string>
+    <string name="album_save_to_account">Enregistrer dans votre compte</string>
+    <string name="album_saved_to_account">Album enregistré dans le compte sélectionné.</string>
     <string name="statistics_choose_dates">Choisir une période</string>
     <string name="statistics_custom_dates">Période personnalisée</string>
     <string name="statistics_monday_week">Semaine (Lundi – Dimanche)</string>
@@ -2493,7 +2493,7 @@
     <string name="keep_paused_on_song_change">Laisser en pause lors du changement du titre</string>
     <string name="keep_paused_on_song_change_description">La lecture reste en pause quand vous changez de titre</string>
     <string name="error_audio_output_unavailable">La sortie audio n'est pas disponible. Vérifiez les paramètres de votre appareil puis réessayez.</string>
-    <string name="playlist_removed_from_youtube">Cette playlist n'est plus disponible sur YouTube Music et a été retirée de votre bibliothèque. Les titres téléchargés sont toujours disponibles.</string>
+    <string name="playlist_removed_from_youtube">Cette playlist n’est plus disponible en ligne et a été retirée de votre bibliothèque. Les titres téléchargés restent disponibles.</string>
     <string name="mini_player_cookie_artwork">Pochette en forme de biscuit</string>
     <string name="mini_player_shape_motion">Rotation du biscuit pendant la lecture</string>
     <string name="mini_player_progress_overlay">Barre de progression circulaire</string>
@@ -2520,7 +2520,7 @@
     <string name="lyrics_editor_invalid_timestamp">Horodatage non valide à la ligne %1$d. Utilisez le format [mm:ss.cc]. Le brouillon est sauvegardé en attendant.</string>
     <string name="lyrics_editor_save_error">Impossible de sauvegarder les paroles. Réessayez avant de quitter l'éditeur.</string>
     <string name="lyrics_editor_limit_error">Ces paroles dépassent la taille maximale supportée, veuillez les raccourcir avant de les exporter. Le brouillon est sauvegardé.</string>
-    <string name="youtube_sync_failed">Synchronisation avec YouTube Music impossible. Veuillez vérifier votre connexion ou vous reconnecter.</string>
+    <string name="youtube_sync_failed">Impossible de synchroniser avec votre compte. Vérifiez la connexion ou reconnectez-vous.</string>
     <string name="ai_translation_failed">Échec de la traduction par IA</string>
     <string name="ai_translation_failed_privacy">Traduction par IA bloquée par les paramètres de confidentialité</string>
     <string name="ai_translation_failed_key">Échec de la traduction par IA : clé non valide ou expirée</string>
@@ -2734,4 +2734,12 @@
     <string name="glass_intensity_full">Complet</string>
     <string name="glass_intensity_light">Léger</string>
     <string name="glass_intensity_off">Désactivé</string>
+    <!-- Glass fork: neutral wording, see scripts/glass_debrand.py -->
+    <string name="playlist_cover_local_description">Changer la couverture sur cet appareil sans modifier la playlist en ligne.</string>
+    <string name="playlist_cover_youtube">Synchroniser avec votre compte</string>
+    <string name="clearing_search_history_progress">Effacement de l’historique… %1$d envoyés pour suppression</string>
+    <string name="song_share_link_description">song.link ouvre une page avec le titre sur d’autres services. Les liens horodatés et les épisodes de podcast utilisent toujours le lien direct.</string>
+    <string name="account_logout_message">Vous serez déconnecté de votre compte sur cet appareil. Le contenu téléchargé et local restera disponible.</string>
+    <string name="youtube_request_failed">Impossible de charger le contenu. Réessayez.</string>
+    <string name="youtube_request_failed_http">Le serveur n’a pas pu traiter la demande (HTTP %1$d). Réessayez plus tard.</string>
 </resources>

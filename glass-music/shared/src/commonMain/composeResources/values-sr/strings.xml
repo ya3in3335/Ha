@@ -899,14 +899,14 @@
     <string name="playlist_add_progress">Obrađeno %1$d od %2$d pesama</string>
     <string name="playlist_add_stopped">Dodate ili već prisutne pesme: %1$d; pesme čije dodavanje još nije potvrđeno: %2$d. Uspešno dodate pesme su sačuvane.</string>
     <string name="playlist_add_uncertain">Poslednji zahtev je možda uspeo. Proveri plejlistu pre ponovnog pokušaja.</string>
-    <string name="upload_sign_in_required">Uloguj se na YouTube Music pre otpremanja pesama.</string>
+    <string name="upload_sign_in_required">Uloguj se na Glass Music pre otpremanja pesama.</string>
     <string name="upload_unsupported_type">Nepodržan tip datoteke. Koristi mp3, m4a, wma, flac ili ogg.</string>
     <string name="upload_empty_file">Izabrana datoteka je prazna ili njena veličina nije dostupna.</string>
-    <string name="upload_too_large">Datoteke koje otpremaš na YouTube Music moraju biti manje od 300 MB.</string>
+    <string name="upload_too_large">Datoteke koje otpremaš na Glass Music moraju biti manje od 300 MB.</string>
     <string name="upload_http_error">Otpremanje nije uspelo (%1$d).</string>
-    <string name="upload_already_exists">Ova pesma je već među vašim otpremanjima na YouTube Music.</string>
+    <string name="upload_already_exists">Ova pesma je već među vašim otpremanjima na Glass Music.</string>
     <string name="delete_upload">Izbriši otpremanje</string>
-    <string name="delete_upload_question">Izbrisati ovo otpremanje sa YouTube Music-a?</string>
+    <string name="delete_upload_question">Izbrisati ovo otpremanje sa Glass Music-a?</string>
     <string name="import_error_playlist_tracks_unavailable">Није могуће учитати песме плејлисте са %1$s. Извезите плејлисту и налепите списак песама.</string>
     <string name="import_error_album_tracks_unavailable">Није могуће учитати песме албума са %1$s. Извезите албум и налепите списак песама.</string>
     <string name="verified_artists">Potvrđeni izvođači</string>
@@ -1043,7 +1043,7 @@
     <string name="onboarding_backup_picker_error">Nije moguće otvoriti birač rezervne kopije: %1$s</string>
     <string name="onboarding_backup_restore_failed">Vraćanje nije uspelo: %1$s</string>
     <string name="new_badge">Novo</string>
-    <string name="start_typing_to_search_music">Почни да куцаш за претрагу на YouTube Music-у</string>
+    <string name="start_typing_to_search_music">Почни да куцаш за претрагу на Glass Music-у</string>
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s Hz</string>
     <string name="sponsorblock_podcasts">SponsorBlock (подкасти)</string>
@@ -1073,8 +1073,8 @@
     <string name="settings_release_overview">Beleške o izdanju i opcije instalacije</string>
     <string name="settings_notification_access_summary">Izaberite koja obaveštenja Android dozvoljava za Metrolist</string>
     <string name="settings_crash_reports_summary">Čitajte i delite sačuvane izveštaje o padovima</string>
-    <string name="settings_content_language_summary">Jezik pretrage i preporuka u YouTube Music</string>
-    <string name="settings_content_country_summary">Region top-lista i preporuka u YouTube Music</string>
+    <string name="settings_content_language_summary">Jezik pretrage i preporuka u Glass Music</string>
+    <string name="settings_content_country_summary">Region top-lista i preporuka u Glass Music</string>
     <string name="settings_artist_icon_summary">Izaberite slike profila sa YouTube, Apple Music, Last.fm ili sopstvene</string>
     <string name="settings_artist_banner_summary">Izaberite banere sa YouTube, Apple Music, Last.fm ili sopstvene</string>
     <string name="settings_auto_playlist_summary">Prikaži ovu automatsku plejlistu u biblioteci</string>
@@ -1163,7 +1163,7 @@
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
     <string name="discord_listen_to_metrolist">Slušaj Metrolist</string>
     <string name="discord_login_description">Poveži svoj Discord nalog</string>
-    <string name="discord_button1_text_default">Slušaj na YouTube Music-u</string>
+    <string name="discord_button1_text_default">Slušaj na Glass Music-u</string>
     <string name="discord_error_denied">Discord je odbio autorizaciju.</string>
     <string name="discord_error_connection_failed">Povezivanje sa Discord-om nije uspelo. Metrolist će automatski pokušati ponovo.</string>
     <string name="discord_error_no_browser">Nema dostupne aplikacije za otvaranje Discord autorizacije.</string>
@@ -1171,7 +1171,7 @@
     <string name="discord_error_token_refresh_failed">Osvežavanje tokena nije uspelo. Prijavite se ponovo.</string>
     <string name="discord_error_invalid_scope">Nevažeći opseg. Prijavite se ponovo.</string>
     <string name="liked_songs_empty">Nema lajkovanih pesama</string>
-    <string name="menu_show_in_youtube_music">Prikaži u YouTube Music</string>
+    <string name="menu_show_in_youtube_music">Prikaži u Glass Music</string>
     <string name="lyrics_provider_user">Korisnik</string>
     <string name="restore_stage_restarting_app">Ponovno pokretanje aplikacije</string>
     <string name="lyrics_editor_later">+0.5s</string>
@@ -1189,7 +1189,7 @@
     <string name="ai_setup_busy_hint">Dostupni besplatni modeli su trenutno zauzeti. Molimo pokušajte kasnije.</string>
     <string name="spotify_login_button">Otvori Spotify prijavu</string>
     <string name="recognition_listening_hint">Držite telefon blizu muzike</string>
-    <string name="album_saved_to_account">Album je sačuvan na izabran YouTube Music nalog.</string>
+    <string name="album_saved_to_account">Album je sačuvan na izabran Glass Music nalog.</string>
     <string name="lyrics_share_failed">Nije uspelo pravljenje ili izvoz slike. Pokušajte ponovo.</string>
     <string name="foreign_import_title">Uvezi iz druge aplikacije</string>
     <string name="auto_playlist_top_title">Mojih top 100</string>

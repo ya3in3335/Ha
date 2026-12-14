@@ -253,14 +253,14 @@
     <string name="playlist_add_progress">Апрацавана %1$d з %2$d песень</string>
     <string name="playlist_add_stopped">Дададзена або ўжо прысутнічае %1$d песень; даданне %2$d песень застаецца непацверджаным. Дададзеныя песні захаваны.</string>
     <string name="playlist_add_uncertain">Апошні запыт мог быць выкананы паспяхова. Праверце плэй-ліст перад паўторнай спробай.</string>
-    <string name="upload_sign_in_required">Увайдзіце ў YouTube Music перад запампоўкай песень.</string>
+    <string name="upload_sign_in_required">Увайдзіце ў Glass Music перад запампоўкай песень.</string>
     <string name="upload_unsupported_type">Тып файла не падтрымліваецца. Выкарыстоўвайце mp3, m4a, wma, flac або ogg.</string>
     <string name="upload_empty_file">Выбраны файл пусты або яго памер недаступны.</string>
-    <string name="upload_too_large">Памер файлаў для запампоўкі ў YouTube Music павінен быць меншым за 300 МБ.</string>
+    <string name="upload_too_large">Памер файлаў для запампоўкі ў Glass Music павінен быць меншым за 300 МБ.</string>
     <string name="upload_http_error">Не ўдалося запампаваць файл (%1$d).</string>
-    <string name="upload_already_exists">Гэтая песня ўжо ёсць у вашых запампоўках YouTube Music.</string>
+    <string name="upload_already_exists">Гэтая песня ўжо ёсць у вашых запампоўках Glass Music.</string>
     <string name="delete_upload">Выдаліць запампоўку</string>
-    <string name="delete_upload_question">Выдаліць гэтую запампоўку з YouTube Music?</string>
+    <string name="delete_upload_question">Выдаліць гэтую запампоўку з Glass Music?</string>
     <string name="like_all">Адзначыць ўсе як «Падабаецца»</string>
     <string name="dislike_all">Прыбраць усе адзнакі «Падабаецца»</string>
     <string name="import_error_playlist_tracks_unavailable">Не ўдалося загрузіць трэкі плэйліста з %1$s. Экспартуйце плэйліст і ўстаўце спіс трэкаў.</string>
@@ -403,7 +403,7 @@
     <string name="onboarding_backup_picker_error">Не ўдалося адкрыць выбар рэзервовай копіі: %1$s</string>
     <string name="onboarding_backup_restore_failed">Не ўдалося аднавіць: %1$s</string>
     <string name="new_badge">Новае</string>
-    <string name="start_typing_to_search_music">Пачніце ўводзіць тэкст для пошуку ў YouTube Music</string>
+    <string name="start_typing_to_search_music">Пачніце ўводзіць тэкст для пошуку ў Glass Music</string>
     <string name="filter_episodes">Эпізоды</string>
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s Гц</string>

@@ -246,7 +246,7 @@
     <string name="discord_login_description">Sambungkan akaun Discord anda</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Keadaan</string>
-    <string name="discord_button1_text_default">Dengar di YouTube Music</string>
+    <string name="discord_button1_text_default">Dengar di Glass Music</string>
     <string name="discord_button2_text_default">Lawati Metrolist</string>
     <string name="discord_status_authorizing">Memberi kebenaran…</string>
     <string name="discord_status_not_initialized">Tidak dimulakan</string>
@@ -658,7 +658,7 @@
     <string name="export_format_csv" translatable="false">CSV</string>
     <string name="export_format_csv_description">Senarai lagu untuk hamparan</string>
     <string name="export_format_m3u" translatable="false">M3U</string>
-    <string name="export_format_m3u_description">Fail senarai main dengan pautan YouTube Music</string>
+    <string name="export_format_m3u_description">Fail senarai main dengan pautan Glass Music</string>
     <string name="export_saved">Eksport disimpan</string>
     <string name="full_screen">Skrin penuh</string>
     <string name="enter_pip" tools:ignore="MissingTranslation">Masukkan Gambar-dalam-Gambar</string>
@@ -812,7 +812,7 @@
     <string name="share_song">Kongsi lagu</string>
     <string name="shuffle_playlist">Kocok senarai main</string>
     <string name="sign_in_on_tv">Daftar masuk di TV</string>
-    <string name="sign_in_to_youtube_music">Log masuk ke YouTube Music</string>
+    <string name="sign_in_to_youtube_music">Log masuk ke Glass Music</string>
     <string name="choose_youtube_channel">Pilih saluran YouTube</string>
     <string name="choose_youtube_channel_description">Akaun Google ini mempunyai berbilang saluran. Pilih yang anda ingin gunakan.</string>
     <string name="switch_youtube_channel">Tukar saluran YouTube</string>
@@ -828,7 +828,7 @@
     <string name="unknown_artist">Artis tidak dikenali</string>
     <string name="unlock_queue">Nyahkunci baris gilir</string>
     <string name="upload">Muat naik</string>
-    <string name="uploaded_song_to_youtube_music">Lagu dimuat naik ke YouTube Music</string>
+    <string name="uploaded_song_to_youtube_music">Lagu dimuat naik ke Glass Music</string>
     <string name="use_search_text">Gunakan teks carian</string>
     <string name="use_suggestion">Gunakan cadangan</string>
     <string name="song">Lagu</string>
@@ -949,14 +949,14 @@
     <string name="playlist_add_progress">%1$d daripada %2$d trek telah diproses</string>
     <string name="playlist_add_stopped">%1$d trek telah ditambah atau sudah ada; penambahan %2$d trek masih belum disahkan. Trek yang berjaya ditambah telah dikekalkan.</string>
     <string name="playlist_add_uncertain">Permintaan terakhir mungkin telah berjaya. Semak senarai main sebelum mencuba lagi.</string>
-    <string name="upload_sign_in_required">Log masuk ke YouTube Music sebelum memuat naik lagu.</string>
+    <string name="upload_sign_in_required">Log masuk ke Glass Music sebelum memuat naik lagu.</string>
     <string name="upload_unsupported_type">Jenis fail tidak disokong. Gunakan mp3, m4a, wma, flac atau ogg.</string>
     <string name="upload_empty_file">Fail yang dipilih kosong atau saiznya tidak tersedia.</string>
-    <string name="upload_too_large">Fail yang dimuat naik ke YouTube Music mestilah lebih kecil daripada 300 MB.</string>
+    <string name="upload_too_large">Fail yang dimuat naik ke Glass Music mestilah lebih kecil daripada 300 MB.</string>
     <string name="upload_http_error">Muat naik gagal (%1$d).</string>
-    <string name="upload_already_exists">Lagu ini sudah ada dalam muat naik YouTube Music anda.</string>
+    <string name="upload_already_exists">Lagu ini sudah ada dalam muat naik Glass Music anda.</string>
     <string name="delete_upload">Padam muat naik</string>
-    <string name="delete_upload_question">Padam muat naik ini daripada YouTube Music?</string>
+    <string name="delete_upload_question">Padam muat naik ini daripada Glass Music?</string>
     <string name="like_all">Suka semua</string>
     <string name="dislike_all">Nyahsuka semua</string>
     <string name="import_error_playlist_tracks_unavailable">Tidak dapat memuatkan lagu dalam senarai main daripada %1$s. Eksport senarai main dan tampal senarai lagu.</string>
@@ -1096,7 +1096,7 @@
     <string name="onboarding_backup_picker_error">Tidak dapat membuka pemilih sandaran: %1$s</string>
     <string name="onboarding_backup_restore_failed">Pemulihan gagal: %1$s</string>
     <string name="new_badge">Baharu</string>
-    <string name="start_typing_to_search_music">Mula menaip untuk mencari di YouTube Music</string>
+    <string name="start_typing_to_search_music">Mula menaip untuk mencari di Glass Music</string>
     <string name="filter_episodes">Episod</string>
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s Hz</string>
@@ -1109,7 +1109,7 @@
     <string name="downloads_empty">Tiada muat turun sedang dijalankan</string>
     <string name="downloads_empty_hint">Lagu yang anda simpan untuk didengari di luar talian akan dipaparkan di sini semasa ia dimuat turun.</string>
     <string name="edit_playlist_cover">Edit kulit senarai main</string>
-    <string name="edit_playlist_cover_note">Akaun anda mesti dipautkan ke nombor telefon dan disahkan di YouTube Music untuk menukar kulit senarai main</string>
+    <string name="edit_playlist_cover_note">Akaun anda mesti dipautkan ke nombor telefon dan disahkan di Glass Music untuk menukar kulit senarai main</string>
     <string name="song_cache_location_custom">Folder tersuai</string>
     <string name="song_cache_location_custom_desc">Folder tersuai dipilih melalui Rangka Kerja Akses Storan</string>
     <string name="settings_history_playlists">Senarai main sejarah pendengaran</string>
@@ -1159,8 +1159,8 @@
     <string name="settings_release_overview">Nota keluaran dan pilihan pemasangan</string>
     <string name="settings_notification_access_summary">Pilih pemberitahuan yang dibenarkan Android untuk Metrolist</string>
     <string name="settings_crash_reports_summary">Baca dan kongsi laporan ranap yang disimpan</string>
-    <string name="settings_content_language_summary">Bahasa carian dan cadangan YouTube Music</string>
-    <string name="settings_content_country_summary">Rantau carta dan cadangan YouTube Music</string>
+    <string name="settings_content_language_summary">Bahasa carian dan cadangan Glass Music</string>
+    <string name="settings_content_country_summary">Rantau carta dan cadangan Glass Music</string>
     <string name="settings_artist_icon_summary">Pilih imej profil daripada YouTube, Apple Music, Last.fm atau imej tersuai</string>
     <string name="settings_artist_banner_summary">Pilih imej sepanduk daripada YouTube, Apple Music, Last.fm atau imej tersuai</string>
     <string name="settings_auto_playlist_summary">Paparkan senarai main automatik ini dalam pustaka</string>

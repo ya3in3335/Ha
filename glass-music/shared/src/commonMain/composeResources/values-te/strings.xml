@@ -258,7 +258,7 @@
     <string name="discord_login_description">మీ Discord Account ను చేర్చండి</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">స్థితి</string>
-    <string name="discord_button1_text_default">Youtube Music లో వినండి</string>
+    <string name="discord_button1_text_default">Glass Music లో వినండి</string>
     <string name="discord_button2_text_default">Metrolist కి వెళ్ళండి</string>
     <string name="discord_status_authorizing">అనుమతి ఇస్తున్నాము…</string>
     <string name="discord_status_not_initialized">మొదలు అవ్వలేదు</string>
@@ -484,14 +484,14 @@
     <string name="playlist_add_progress">%2$d పాటల్లో %1$d పాటలు ప్రాసెస్ చేయబడ్డాయి</string>
     <string name="playlist_add_stopped">%1$d పాటలు జోడించబడ్డాయి లేదా ఇప్పటికే ఉన్నాయి; %2$d పాటలు జోడించబడినట్లు ఇంకా నిర్ధారణ కాలేదు. జోడించిన పాటలు అలాగే ఉంచబడ్డాయి.</string>
     <string name="playlist_add_uncertain">చివరి అభ్యర్థన విజయవంతమై ఉండవచ్చు. మళ్లీ ప్రయత్నించే ముందు ప్లేలిస్ట్‌ను తనిఖీ చేయండి.</string>
-    <string name="upload_sign_in_required">పాటలను అప్‌లోడ్ చేసే ముందు YouTube Musicలో లాగిన్ అవ్వండి.</string>
+    <string name="upload_sign_in_required">పాటలను అప్‌లోడ్ చేసే ముందు Glass Musicలో లాగిన్ అవ్వండి.</string>
     <string name="upload_unsupported_type">ఈ ఫైల్ రకానికి మద్దతు లేదు. mp3, m4a, wma, flac లేదా ogg ఉపయోగించండి.</string>
     <string name="upload_empty_file">ఎంచుకున్న ఫైల్ ఖాళీగా ఉంది లేదా దాని పరిమాణం అందుబాటులో లేదు.</string>
-    <string name="upload_too_large">YouTube Musicకు అప్‌లోడ్ చేసే ఫైళ్లు 300 ఎమ్‌బి కంటే చిన్నవిగా ఉండాలి.</string>
+    <string name="upload_too_large">Glass Musicకు అప్‌లోడ్ చేసే ఫైళ్లు 300 ఎమ్‌బి కంటే చిన్నవిగా ఉండాలి.</string>
     <string name="upload_http_error">అప్‌లోడ్ విఫలమైంది (%1$d).</string>
-    <string name="upload_already_exists">ఈ పాట ఇప్పటికే మీ YouTube Music అప్‌లోడ్‌లలో ఉంది.</string>
+    <string name="upload_already_exists">ఈ పాట ఇప్పటికే మీ Glass Music అప్‌లోడ్‌లలో ఉంది.</string>
     <string name="delete_upload">అప్‌లోడ్‌ను తొలగించు</string>
-    <string name="delete_upload_question">ఈ అప్‌లోడ్‌ను YouTube Music నుండి తొలగించాలా?</string>
+    <string name="delete_upload_question">ఈ అప్‌లోడ్‌ను Glass Music నుండి తొలగించాలా?</string>
     <string name="like_all">అన్నింటినీ నచ్చినవిగా గుర్తించు</string>
     <string name="dislike_all">అన్నింటినీ నచ్చనివిగా గుర్తించు</string>
     <string name="import_error_playlist_tracks_unavailable">%1$s నుండి ప్లేలిస్ట్‌లోని పాటలను లోడ్ చేయలేకపోయాము. ప్లేలిస్ట్‌ను ఎగుమతి చేసి పాటల జాబితాను అతికించండి.</string>
@@ -632,7 +632,7 @@
     <string name="onboarding_backup_picker_error">బ్యాకప్ ఎంపిక విండోను తెరవలేకపోయాము: %1$s</string>
     <string name="onboarding_backup_restore_failed">పునరుద్ధరణ విఫలమైంది: %1$s</string>
     <string name="new_badge">కొత్తది</string>
-    <string name="start_typing_to_search_music">YouTube Musicలో వెతకడానికి టైప్ చేయడం ప్రారంభించండి</string>
+    <string name="start_typing_to_search_music">Glass Musicలో వెతకడానికి టైప్ చేయడం ప్రారంభించండి</string>
     <string name="filter_episodes">ఎపిసోడ్‌లు</string>
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s హెర్ట్జ్</string>

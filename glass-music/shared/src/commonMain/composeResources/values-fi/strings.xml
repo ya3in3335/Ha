@@ -259,7 +259,7 @@
     <string name="discord_login_description">Yhdistä Discord-tilisi</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Tila</string>
-    <string name="discord_button1_text_default">Kuuntele Youtube Musicissa</string>
+    <string name="discord_button1_text_default">Kuuntele Glass Musicissa</string>
     <string name="discord_button2_text_default">Vieraile Metrolistin sivuilla</string>
     <string name="discord_status_authorizing">Valtuutetaan…</string>
     <string name="discord_status_not_initialized">Ei aloitettu</string>
@@ -689,7 +689,7 @@
     <string name="export_album">Vie albumi</string>
     <string name="export_collection">Vie %1$s</string>
     <string name="export_format_csv_description">Lista kappaleista laskentataulukkona</string>
-    <string name="export_format_m3u_description">Soittolistatiedosto Youtube Music -linkeillä</string>
+    <string name="export_format_m3u_description">Soittolistatiedosto Glass Music -linkeillä</string>
     <string name="export_saved">Vienti tallennettu</string>
     <string name="full_screen">Koko näyttö</string>
     <string name="enter_pip" tools:ignore="MissingTranslation">Ota kuva kuvassa käyttöön</string>
@@ -843,7 +843,7 @@
     <string name="share_song">Jaa kappale</string>
     <string name="shuffle_playlist">Sekoita soittolista</string>
     <string name="sign_in_on_tv">Kirjaudu sisään TV:ssä</string>
-    <string name="sign_in_to_youtube_music">Kirjaudu sisään Youtube Musiciin</string>
+    <string name="sign_in_to_youtube_music">Kirjaudu sisään Glass Musiciin</string>
     <string name="choose_youtube_channel">Valitse Youtube-kanava</string>
     <string name="choose_youtube_channel_description">Tällä Google-tilillä on useampia kanavia. Valitse mitä niistä haluat käyttää.</string>
     <string name="switch_youtube_channel">Vaihda Youtube-kanavaa</string>
@@ -862,7 +862,7 @@
     <string name="song_saved_to_library_description">Tallennettu kirjastoosi</string>
     <string name="song_updated">Kappale päivitetty</string>
     <string name="source">Lähde</string>
-    <string name="start_typing_to_search_music">Aloita kirjoittaminen hakeaksesi YouTube Musicista</string>
+    <string name="start_typing_to_search_music">Aloita kirjoittaminen hakeaksesi Glass Musicista</string>
     <string name="statistics_activity">Toiminta</string>
     <string name="statistics_duration_hours_minutes">%1$dh %2$dm</string>
     <string name="statistics_duration_minutes">%1$dm</string>
@@ -903,7 +903,7 @@
     <string name="unlike">Poista tykkäys</string>
     <string name="unlock_queue">Avaa jonon lukitus</string>
     <string name="upload">Lähetä</string>
-    <string name="uploaded_song_to_youtube_music">Kappale lähetetty Youtube Musiciin</string>
+    <string name="uploaded_song_to_youtube_music">Kappale lähetetty Glass Musiciin</string>
     <string name="use_search_text">Käytä hakutekstiä</string>
     <string name="use_suggestion">Käytä ehdotusta</string>
     <string name="song">Kappale</string>
@@ -1059,7 +1059,7 @@
     <string name="downloading">Ladataan</string>
     <string name="shortcut_cycle_repeat">Vaihda uudelleentoistotilaa</string>
     <string name="remove_from_playlist">Poista soittolistasta</string>
-    <string name="dislike_this_song_on_youtube_music">Lisää Ei-tykkäys YouTube Musiciin</string>
+    <string name="dislike_this_song_on_youtube_music">Lisää Ei-tykkäys Glass Musiciin</string>
     <string name="radio">Radio</string>
     <string name="imported_playlist">Tuotu soittolista</string>
     <string name="bitrate_value">%1$d kbit/s</string>
@@ -1110,7 +1110,7 @@
     <string name="password">Salasana</string>
     <string name="play_next_desc">Lisää jonon alkuun</string>
     <string name="download_desc">Lataa offline-tilaa varten</string>
-    <string name="refetch_desc">Päivitä Youtube Musicin metadata</string>
+    <string name="refetch_desc">Päivitä Glass Musicin metadata</string>
     <string name="lyrics_text_size">Sanoitusten fonttikoko</string>
     <string name="listen_together_auto_approval_joins">Hyväksy liittymispyynnöt automaattisesti</string>
     <string name="listen_together_auto_approval_suggestions">Hyväksy toistoehdotukset automaattisesti</string>
@@ -1230,7 +1230,7 @@
     <string name="filter_channels">Kanavat</string>
     <string name="app_language">Sovelluksen kieli</string>
     <string name="spotify_import_limit_warning">Spotifyista voidaan tuoda vain jokaisen soittolistan 5 000 ensimmäistä kappaletta.</string>
-    <string name="spotify_import_destination_description">Luo synkronoitu Youtube Music -soittolista tai lisää kappaleet olemassa olevaan.</string>
+    <string name="spotify_import_destination_description">Luo synkronoitu Glass Music -soittolista tai lisää kappaleet olemassa olevaan.</string>
     <string name="spotify_import_error_sign_in_failed">Spotify-kirjautuminen epäonnistui.</string>
     <string name="spotify_import_error_no_matched_songs">Tämän soittolistan kappaleille ei löytynyt vastaavuuksia.</string>
     <string name="spotify_login_open">Kirjautuminen avattuna</string>
@@ -1241,7 +1241,7 @@
     <string name="spotify_import_picker_description">Valitse yksi soittolista lisätäksesi sen nykyiseen sijaintiin tai valitse useampi tuodaksesi ne erillisinä.</string>
     <string name="spotify_import_playlist_label">Spotify-soittolista</string>
     <string name="spotify_import_choose_destination">Valitse kohde</string>
-    <string name="spotify_import_create_new_playlist">Luo uusi Youtube Music-soittolista</string>
+    <string name="spotify_import_create_new_playlist">Luo uusi Glass Music-soittolista</string>
     <string name="spotify_import_existing_playlists">Nykyiset soittolistat</string>
     <string name="spotify_import_loading_library">Ladataan Spotify-kirjastoasi</string>
     <string name="spotify_import_error_no_playlists">Spotify-soittolistoja ei löytynyt.</string>
@@ -1403,7 +1403,7 @@
     <string name="menu_add_to_queue">Lisää jonoon</string>
     <string name="menu_show_artist_in_library">Näytä artisti kirjastossa</string>
     <string name="menu_show_album_in_library">Näytä albumi kirjastossa</string>
-    <string name="menu_show_in_youtube_music">Näytä Youtube Musicissa</string>
+    <string name="menu_show_in_youtube_music">Näytä Glass Musicissa</string>
     <string name="menu_love_song">Lisää tykättyihin kappaleisiin</string>
     <string name="menu_unlove_song">Poista tykätyistä kappaleista</string>
     <string name="menu_download">Lataa</string>
@@ -1598,9 +1598,9 @@
     <string name="cached_songs_empty">Ei kappaleita välimuistissa</string>
     <string name="cached_songs_empty_hint">Kappaleet, jotka tallentuvat välimuistiin niitä toistaessa näkyvät tässä.</string>
     <string name="uploaded_songs_title">Lähetetyt kappaleet</string>
-    <string name="uploaded_songs_subtitle">Youtube Musiciin lataamasi kappaleet</string>
+    <string name="uploaded_songs_subtitle">Glass Musiciin lataamasi kappaleet</string>
     <string name="uploaded_songs_empty">Ei lähetettyjä kappaleita</string>
-    <string name="uploaded_songs_empty_hint">Youtube Musiciin lataamasi kappaleet ilmestyvät tähän.</string>
+    <string name="uploaded_songs_empty_hint">Glass Musiciin lataamasi kappaleet ilmestyvät tähän.</string>
     <string name="upload_action">Lähetä</string>
     <string name="uploading_action">Lähetetään</string>
     <string name="menu">Valikko</string>
@@ -1622,7 +1622,7 @@
     <string name="tray_quit_metrolist">Sulje Metrolist</string>
     <string name="sign_in_discord">Kirjaudu sisään Discordiin</string>
     <string name="discord_sign_in_unavailable">Discord-kirjautuminen ei ole saatavilla</string>
-    <string name="sign_in_youtube_music">Kirjaudu sisään Youtube Musiciin</string>
+    <string name="sign_in_youtube_music">Kirjaudu sisään Glass Musiciin</string>
     <string name="webview_cleanup_failed">WebView-kirjautumisprofiilia ei voitu poistaa.</string>
     <string name="clearing_signin_session">Tyhjennetään keskeytettyä kirjautumisprofiilia…</string>
     <string name="signin_cleanup_failed">Kirjautumissession tyhjentäminen epäonnistui.</string>
@@ -1644,7 +1644,7 @@
     <string name="downloaded">Ladattu</string>
     <string name="playback_error_sabr_attestation">Youtube hylkäsi SABR-striimin vahvistuksen.</string>
     <string name="playback_error_explicit_signed_in">Tätä sopimatonta kappaletta ei voida toistaa nykyisessä Youtube-istunnossa.</string>
-    <string name="playback_error_explicit_sign_in">Kirjaudu sisään Youtube Musiciin toistaaksesi tämän sopimattoman kappaleen.</string>
+    <string name="playback_error_explicit_sign_in">Kirjaudu sisään Glass Musiciin toistaaksesi tämän sopimattoman kappaleen.</string>
     <string name="playback_error_no_playable_stream">Sopivaa audiostriimiä ei löytynyt.</string>
     <string name="playback_error_track_unavailable">Tämä kappale ei ole saatavilla.</string>
     <string name="playback_error_age_restricted">Tämä kappale on ikärajoitettu.</string>
@@ -1665,7 +1665,7 @@
     <string name="playlist_imports_title">Soittolistojen tuonti</string>
     <string name="import_provider_spotify_desc">Yhdistä tilisi tai liitä Spotify-linkki</string>
     <string name="import_provider_apple_music_desc">Yhdistä tilisi tai liitä Apple Music -linkki</string>
-    <string name="import_provider_youtube_desc">Tuo julkisia soittolistoja YouTubesta tai liitä Youtube Music -linkki</string>
+    <string name="import_provider_youtube_desc">Tuo julkisia soittolistoja YouTubesta tai liitä Glass Music -linkki</string>
     <string name="import_provider_deezer_desc">Yhdistä tilisi tai liitä Deezer-linkki</string>
     <string name="import_provider_tidal_desc">Yhdistä tilisi tai liitä Tidal-linkki</string>
     <string name="import_provider_amazon_desc">Yhdistä tilisi tai liitä Amazon Music -linkki</string>
@@ -1677,7 +1677,7 @@
     <string name="import_connect_apple_music_account">Kirjaudu sisään Apple Music -tilillä</string>
     <string name="import_apple_music_account_playlists">Valitse Apple Music -kirjastosta</string>
     <string name="import_paste_apple_music_link">Liitä Apple Music -linkki</string>
-    <string name="import_paste_youtube_link">Liitä Youtube Music -linkki</string>
+    <string name="import_paste_youtube_link">Liitä Glass Music -linkki</string>
     <string name="import_paste_deezer_link">Liitä Deezer-linkki</string>
     <string name="import_paste_tidal_prompt">Liitä Tidal-linkki</string>
     <string name="import_paste_amazon_prompt">Liitä Amazon Music -linkki</string>
@@ -1738,7 +1738,7 @@
     <string name="import_error_no_tracks_to_import">Ei tuotavia kappaleita</string>
     <string name="import_error_no_library_matches">Yhdellekään kappaleelle ei löytynyt vastaavuuksia</string>
     <string name="import_error_generic">Tuonti epäonnistui</string>
-    <string name="import_source_youtube_music">Youtube Music</string>
+    <string name="import_source_youtube_music">Glass Music</string>
     <string name="video_viewer">Videosoitin</string>
     <string name="subtitles">Tekstitykset</string>
     <string name="open_miniplayer">Avaa minisoitin</string>
@@ -1895,14 +1895,14 @@
     <string name="playlist_add_progress">Käsiteltiin %1$d/%2$d kappaletta</string>
     <string name="playlist_add_stopped">%1$d kappaletta lisättiin tai ne olivat jo soittolistalla; %2$d kappaletta ei vahvistettu. Lisätyt kappaleet säilytettiin.</string>
     <string name="playlist_add_uncertain">Viimeisin pyyntö on saattoi onnistua. Tarkista soittolista ennen kuin yrität uudelleen.</string>
-    <string name="upload_sign_in_required">Kirjaudu sisään YouTube Musiciin ennen kappaleiden lähettämistä.</string>
-    <string name="upload_unsupported_type">Youtube Music ei tue tätä tiedostotyyppiä. Muunna se MP3-, M4A-, WMA-, FLAC- tai OGG-muotoon ennen kuin yrität uudelleen. OGG Opus -tiedostot ovat myös tuettuja.</string>
+    <string name="upload_sign_in_required">Kirjaudu sisään Glass Musiciin ennen kappaleiden lähettämistä.</string>
+    <string name="upload_unsupported_type">Glass Music ei tue tätä tiedostotyyppiä. Muunna se MP3-, M4A-, WMA-, FLAC- tai OGG-muotoon ennen kuin yrität uudelleen. OGG Opus -tiedostot ovat myös tuettuja.</string>
     <string name="upload_empty_file">Valittu tiedosto on tyhjä tai sen kokoa ei tiedetä.</string>
-    <string name="upload_too_large">YouTube Musiciin ladattavien tiedostojen on oltava alle 300 Mt.</string>
+    <string name="upload_too_large">Glass Musiciin ladattavien tiedostojen on oltava alle 300 Mt.</string>
     <string name="upload_http_error">Lähettäminen epäonnistui (%1$d).</string>
-    <string name="upload_already_exists">Tämä kappale on jo YouTube Music -latauksissasi.</string>
+    <string name="upload_already_exists">Tämä kappale on jo Glass Music -latauksissasi.</string>
     <string name="delete_upload">Poista lataus</string>
-    <string name="delete_upload_question">Poistetaanko tämä lataus YouTube Musicista?</string>
+    <string name="delete_upload_question">Poistetaanko tämä lataus Glass Musicista?</string>
     <plurals name="download_queue_pending">
         <item quantity="one">%1$d kappale latausjonossa</item>
         <item quantity="other">%1$d kappaletta latausjonossa</item>
@@ -1911,7 +1911,7 @@
     <string name="downloads_empty">Ei keskeneräisiä latauksia</string>
     <string name="downloads_empty_hint">Offline-tilaa varten ladattavat kappaleet ilmestyvät tänne.</string>
     <string name="edit_playlist_cover">Muokkaa soittolistan kuvaa</string>
-    <string name="edit_playlist_cover_note">Tililläsi täytyy olla puhelinnumero ja sen täytyy olla todennettu Youtube Musicissa vaihtaaksesi soittolistan kuvan</string>
+    <string name="edit_playlist_cover_note">Tililläsi täytyy olla puhelinnumero ja sen täytyy olla todennettu Glass Musicissa vaihtaaksesi soittolistan kuvan</string>
     <string name="edit_playlist_cover_note_wait">Odota kuvan valinnan jälkeen hetki ennen kuin se ilmestyy soittolistaasi</string>
     <string name="choose_from_library">Valitse kirjastosta</string>
     <string name="remove_custom_image">Poista lisätty kuva</string>
@@ -2138,8 +2138,8 @@
     <string name="settings_release_overview">Julkaisutiedot ja asennusvaihtoehdot</string>
     <string name="settings_notification_access_summary">Valitse, mitkä ilmoitukset Android sallii Metrolistille</string>
     <string name="settings_crash_reports_summary">Read and share saved crash reports</string>
-    <string name="settings_content_language_summary">YouTube Musicin haun ja suositusten kieli</string>
-    <string name="settings_content_country_summary">YouTube Musicin listojen ja suositusten alue</string>
+    <string name="settings_content_language_summary">Glass Musicin haun ja suositusten kieli</string>
+    <string name="settings_content_country_summary">Glass Musicin listojen ja suositusten alue</string>
     <string name="settings_artist_icon_summary">Valitse profiilikuvat YouTubesta, Apple Musicista, Last.fm:stä tai omista kuvista</string>
     <string name="settings_artist_banner_summary">Valitse bannerikuvat YouTubesta, Apple Musicista, Last.fm:stä tai omista kuvista</string>
     <string name="settings_auto_playlist_summary">Näytä tämä automaattinen soittolista kirjastossa</string>

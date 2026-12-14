@@ -271,14 +271,14 @@
     <string name="playlist_add_progress">%2$d 曲中 %1$d 曲を処理しました</string>
     <string name="playlist_add_stopped">%1$d 曲は追加済み、またはすでに存在します。%2$d 曲は追加を確認できていません。追加済みの曲は保持されています。</string>
     <string name="playlist_add_uncertain">最後のリクエストは成功している可能性があります。再試行する前にプレイリストを確認してください。</string>
-    <string name="upload_sign_in_required">曲をアップロードする前に YouTube Music にログインしてください。</string>
+    <string name="upload_sign_in_required">曲をアップロードする前に Glass Music にログインしてください。</string>
     <string name="upload_unsupported_type">対応していないファイル形式です。mp3、m4a、wma、flac、ogg を使用してください。</string>
     <string name="upload_empty_file">選択したファイルが空か、サイズを取得できません。</string>
-    <string name="upload_too_large">YouTube Music にアップロードするファイルは 300 MB 未満である必要があります。</string>
+    <string name="upload_too_large">Glass Music にアップロードするファイルは 300 MB 未満である必要があります。</string>
     <string name="upload_http_error">アップロードに失敗しました（%1$d）。</string>
-    <string name="upload_already_exists">この曲はすでに YouTube Music のアップロードにあります。</string>
+    <string name="upload_already_exists">この曲はすでに Glass Music のアップロードにあります。</string>
     <string name="delete_upload">アップロードを削除</string>
-    <string name="delete_upload_question">このアップロードを YouTube Music から削除しますか？</string>
+    <string name="delete_upload_question">このアップロードを Glass Music から削除しますか？</string>
     <string name="like_all">すべて高評価</string>
     <string name="dislike_all">すべて低評価</string>
     <string name="import_error_playlist_tracks_unavailable">%1$s からプレイリストの曲を読み込めませんでした。プレイリストをエクスポートし、曲の一覧を貼り付けてください。</string>
@@ -418,7 +418,7 @@
     <string name="onboarding_backup_picker_error">バックアップ選択画面を開けませんでした: %1$s</string>
     <string name="onboarding_backup_restore_failed">復元に失敗しました: %1$s</string>
     <string name="new_badge">新着</string>
-    <string name="start_typing_to_search_music">入力してYouTube Musicを検索</string>
+    <string name="start_typing_to_search_music">入力してGlass Musicを検索</string>
     <string name="filter_episodes">エピソード</string>
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s Hz</string>
@@ -450,8 +450,8 @@
     <string name="settings_release_overview">リリースノートとインストールの選択肢</string>
     <string name="settings_notification_access_summary">Android が Metrolist に許可する通知を選択</string>
     <string name="settings_crash_reports_summary">保存されたクラッシュレポートの閲覧と共有</string>
-    <string name="settings_content_language_summary">YouTube Music の検索とおすすめに使う言語</string>
-    <string name="settings_content_country_summary">YouTube Music のランキングとおすすめに使う地域</string>
+    <string name="settings_content_language_summary">Glass Music の検索とおすすめに使う言語</string>
+    <string name="settings_content_country_summary">Glass Music のランキングとおすすめに使う地域</string>
     <string name="settings_artist_icon_summary">YouTube、Apple Music、Last.fm または独自のプロフィール画像を選択</string>
     <string name="settings_artist_banner_summary">YouTube、Apple Music、Last.fm または独自のバナー画像を選択</string>
     <string name="settings_auto_playlist_summary">この自動プレイリストをライブラリに表示</string>
@@ -538,7 +538,7 @@
     <string name="lyrics_youtube_captions">YouTube 字幕</string>
     <string name="select_songs">曲を選択</string>
     <string name="edit_playlist_cover">プレイリストカバーを編集</string>
-    <string name="edit_playlist_cover_note">プレイリストのカバーを変更するには、アカウントが電話番号にリンクされ、YouTube Musicで認証されている必要があります</string>
+    <string name="edit_playlist_cover_note">プレイリストのカバーを変更するには、アカウントが電話番号にリンクされ、Glass Musicで認証されている必要があります</string>
     <string name="edit_playlist_cover_note_wait">画像を選択したら、新しいカバーがプレイリストに表示されるまでしばらくお待ちください</string>
     <string name="choose_from_library">ライブラリから選択</string>
     <string name="remove_custom_image">カスタム画像を削除</string>
