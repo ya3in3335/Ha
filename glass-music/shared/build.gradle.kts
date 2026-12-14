@@ -399,6 +399,8 @@ kotlin {
                 implementation(libs.multiplatform.settings.datastore)
 
                 implementation(libs.materialKolor)
+                implementation(libs.haze)
+                implementation(libs.haze.glass)
 
                 api(libs.shimmer)
 

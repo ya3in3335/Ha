@@ -5937,4 +5937,11 @@
     <string name="diagnostics_unavailable" translatable="false">unavailable</string>
     <string name="diagnostics_android" translatable="false">Android</string>
     <string name="linux_audio_legacy_fallback">Metrolist uses PipeWire for audio on Linux. PipeWire is unavailable, so playback is using the legacy audio output. PulseAudio users can keep listening or switch to PipeWire.</string>
+    <!-- Glass fork -->
+    <string name="glass_intensity">Glass intensity</string>
+    <string name="glass_intensity_description">How much live blur and refraction the glass surfaces draw. Auto picks what this device handles smoothly.</string>
+    <string name="glass_intensity_auto">Auto</string>
+    <string name="glass_intensity_full">Full</string>
+    <string name="glass_intensity_light">Light</string>
+    <string name="glass_intensity_off">Off</string>
 </resources>

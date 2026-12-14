@@ -646,4 +646,11 @@
     <string name="settings_resume_prompt_summary">اسأل قبل استئناف قائمة الانتظار المحفوظة عند بدء التطبيق</string>
     <string name="settings_player_layout_summary">غيّر ترتيب الأغلفة وعناصر التحكم في التشغيل</string>
     <string name="settings_filter_q_summary">تتحكم Q في عرض المرشح المحدد أو رنينه</string>
+    <!-- Glass fork -->
+    <string name="glass_intensity">شدة الزجاج</string>
+    <string name="glass_intensity_description">مقدار الضبابية والانكسار الحيّ على الأسطح الزجاجية. «تلقائي» يختار ما يتحمّله هذا الجهاز بسلاسة.</string>
+    <string name="glass_intensity_auto">تلقائي</string>
+    <string name="glass_intensity_full">كامل</string>
+    <string name="glass_intensity_light">خفيف</string>
+    <string name="glass_intensity_off">معطّل</string>
 </resources>

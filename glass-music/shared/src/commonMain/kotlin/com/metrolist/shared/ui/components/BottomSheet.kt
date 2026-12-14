@@ -358,7 +358,8 @@ fun BottomSheet(
                             ).createOutline(size, layoutDirection, this)
                         }
                     if (morphCollapsedContainer) {
-                        val color = if (style != null) lerp(style.color.copy(alpha = 1f), expandedColor, progress) else expandedColor
+                        val collapsedColor = if (style?.glass == true) expandedColor.copy(alpha = 0f) else style?.color?.copy(alpha = 1f)
+                        val color = if (collapsedColor != null) lerp(collapsedColor, expandedColor, progress) else expandedColor
                         drawOutline(outline, color)
                     }
                     // The graphicsLayer above already clips to this outline; clipping again doubles the path mask cost.

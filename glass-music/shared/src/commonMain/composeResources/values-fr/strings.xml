@@ -2727,4 +2727,11 @@
     <string name="app_icon_train_white">Métro Blanc</string>
     <string name="resume_on_open_nothing">Ne rien faire</string>
     <string name="theme_palette_dynamic">Dynamique</string>
+    <!-- Glass fork -->
+    <string name="glass_intensity">Intensité du verre</string>
+    <string name="glass_intensity_description">Quantité de flou et de réfraction en direct sur les surfaces en verre. « Auto » choisit ce que cet appareil gère sans saccades.</string>
+    <string name="glass_intensity_auto">Auto</string>
+    <string name="glass_intensity_full">Complet</string>
+    <string name="glass_intensity_light">Léger</string>
+    <string name="glass_intensity_off">Désactivé</string>
 </resources>

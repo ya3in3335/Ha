@@ -30,6 +30,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.design.expressive.theme.ExpressiveMiniPlayerShape
+import com.metrolist.shared.ui.glass.glass
+import com.metrolist.shared.ui.theme.GlassLevel
 import com.metrolist.shared.ui.utils.settled
 
 internal val LocalPlayerSheetContainer = staticCompositionLocalOf<PlayerSheetContainerState?> { null }
@@ -46,6 +48,7 @@ internal data class PlayerSheetContainerStyle(
     val expressive: Boolean,
     val elevation: Dp,
     val border: BorderStroke?,
+    val glass: Boolean = false,
 ) {
     fun shape(progress: Float): Shape {
         val clamped = progress.coerceIn(0f, 1f)
@@ -68,21 +71,26 @@ fun PlayerSheetSurface(
     modifier: Modifier = Modifier,
     color: Color,
     cornerRadius: Dp,
-    elevation: Dp,
-    border: BorderStroke? = null,
+    // Kept for upstream callers; the glass surface draws its own rim and ambient shadow instead.
+    @Suppress("UNUSED_PARAMETER") elevation: Dp,
+    @Suppress("UNUSED_PARAMETER") border: BorderStroke? = null,
     expressive: Boolean = false,
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val container = LocalPlayerSheetContainer.current
+    // Glass fork: the collapsed mini player is a glass surface, so the sheet draws no opaque fill or shadow under it.
     val style =
-        remember(color, cornerRadius, expressive, elevation, border) {
-            PlayerSheetContainerStyle(color, cornerRadius, expressive, elevation, border)
+        remember(color, cornerRadius, expressive) {
+            PlayerSheetContainerStyle(color, cornerRadius, expressive, elevation = 0.dp, border = null, glass = true)
         }
     SideEffect { container?.style = style }
     val shape = remember(style) { style.shape(0f) }
     val surfaceModifier =
-        modifier.then(if (onClick != null) Modifier.focusOutline(shape) else Modifier).then(
+        modifier
+            .glass(GlassLevel.L2, RoundedCornerShape(cornerRadius))
+            .then(if (onClick != null) Modifier.focusOutline(shape) else Modifier)
+            .then(
             if (container == null) {
                 Modifier
             } else {
@@ -97,9 +105,9 @@ fun PlayerSheetSurface(
                 }
             },
         )
-    val surfaceColor = if (container == null) color else Color.Transparent
-    val surfaceElevation = if (container == null) elevation else 0.dp
-    val surfaceBorder = if (container == null) border else null
+    val surfaceColor = Color.Transparent
+    val surfaceElevation = 0.dp
+    val surfaceBorder: BorderStroke? = null
     if (onClick == null) {
         Surface(
             modifier = surfaceModifier,
