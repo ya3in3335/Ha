@@ -11,6 +11,17 @@ import java.util.regex.Pattern;
 public final class UrlUtils {
     private UrlUtils() {}
 
+    /** Joins the non-empty parts with a middle dot, so a missing uploader never leaves a stray separator. */
+    public static String joinMeta(String... parts) {
+        StringBuilder sb = new StringBuilder();
+        for (String p : parts) {
+            if (p == null || p.trim().isEmpty()) continue;
+            if (sb.length() > 0) sb.append(" · ");
+            sb.append(p.trim());
+        }
+        return sb.toString();
+    }
+
     private static final Pattern URL = Pattern.compile("https?://[^\\s<>\"'“”]+", Pattern.CASE_INSENSITIVE);
 
     @Nullable

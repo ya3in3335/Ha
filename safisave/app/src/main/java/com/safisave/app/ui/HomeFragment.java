@@ -186,6 +186,9 @@ public class HomeFragment extends Fragment {
                 subtitle.setText(s.url);
                 badge.setVisibility(View.GONE);
                 thumb.setImageDrawable(null);
+                thumb.setImageTintList(null);
+                thumb.setBackgroundColor(com.google.android.material.color.MaterialColors.getColor(thumb,
+                        com.google.android.material.R.attr.colorSurfaceVariant));
                 setActionsEnabled(false);
                 springTo(1f);
                 return;
@@ -212,7 +215,13 @@ public class HomeFragment extends Fragment {
         boolean firstRender = !TextUtils.equals(lastRenderedUrl, s.url);
         lastRenderedUrl = s.url;
         if (info.thumbnail != null) {
+            thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
             Glide.with(this).load(info.thumbnail).transition(DrawableTransitionOptions.withCrossFade(350)).centerCrop().into(thumb);
+        } else {
+            thumb.setScaleType(ImageView.ScaleType.CENTER);
+            thumb.setBackgroundResource(R.drawable.bg_brand_gradient);
+            thumb.setImageResource(info.isPlaylist ? R.drawable.ic_queue : R.drawable.ic_movie);
+            thumb.setImageTintList(android.content.res.ColorStateList.valueOf(0xCCFFFFFF));
         }
         if (info.isPlaylist) {
             badge.setVisibility(View.VISIBLE);

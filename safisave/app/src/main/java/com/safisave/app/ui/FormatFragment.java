@@ -90,10 +90,16 @@ public class FormatFragment extends Fragment {
 
         // Header
         ImageView thumb = v.findViewById(R.id.thumb);
-        if (info.thumbnail != null) Glide.with(this).load(info.thumbnail).centerCrop().into(thumb);
+        if (info.thumbnail != null) {
+            Glide.with(this).load(info.thumbnail).centerCrop().into(thumb);
+        } else {
+            thumb.setScaleType(ImageView.ScaleType.CENTER);
+            thumb.setBackgroundResource(R.drawable.bg_brand_gradient);
+            thumb.setImageResource(R.drawable.ic_movie);
+            thumb.setImageTintList(android.content.res.ColorStateList.valueOf(0xCCFFFFFF));
+        }
         ((TextView) v.findViewById(R.id.title)).setText(info.title);
-        ((TextView) v.findViewById(R.id.meta)).setText(info.uploader != null ? info.uploader
-                + (info.extractor != null && !info.extractor.isEmpty() ? " · " + info.extractor : "") : info.extractor);
+        ((TextView) v.findViewById(R.id.meta)).setText(UrlUtils.joinMeta(info.uploader, info.extractor));
         TextView duration = v.findViewById(R.id.duration);
         String dur = UrlUtils.formatDuration(info.durationSec);
         duration.setVisibility(dur.isEmpty() ? View.GONE : View.VISIBLE);

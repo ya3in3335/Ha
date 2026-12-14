@@ -19,7 +19,8 @@
     <!-- Floating glass navigation pill. -->
     <FrameLayout
         android:id="@+id/nav_holder"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
+        android:layout_marginHorizontal="20dp"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
         android:layout_marginBottom="16dp"
@@ -30,12 +31,11 @@
 
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/nav"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="64dp"
-            android:minWidth="320dp"
             android:background="@android:color/transparent"
             app:elevation="0dp"
-            app:labelVisibilityMode="selected"
+            app:labelVisibilityMode="unlabeled"
             app:menu="@menu/nav" />
     </FrameLayout>
 

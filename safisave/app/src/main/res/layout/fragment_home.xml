@@ -206,7 +206,10 @@
                     android:layout_width="0dp"
                     android:layout_height="56dp"
                     android:layout_weight="1"
+                    android:maxLines="1"
+                    android:paddingHorizontal="14dp"
                     android:text="@string/choose_quality"
+                    android:textSize="15sp"
                     app:cornerRadius="28dp" />
 
                 <Space
@@ -220,7 +223,9 @@
                     android:layout_height="56dp"
                     android:layout_weight="1"
                     android:minHeight="56dp"
+                    android:paddingHorizontal="14dp"
                     android:text="@string/quick_download"
+                    android:textSize="15sp"
                     android:transitionName="download_fab"
                     app:icon="@drawable/ic_download" />
             </LinearLayout>

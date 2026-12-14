@@ -286,6 +286,7 @@ public class DownloadService extends Service {
             if (stopReason >= 0) { onStopped(); return; }
             parser = new ProgressParser(RequestFactory.expectsTwoStreams(job));
             parser.current().title = job.title;
+            parser.resumeFrom(job.progress);
             ProgressBus.post(job.id, parser.current());
             notifications.progress(job, parser.current());
 

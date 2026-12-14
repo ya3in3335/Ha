@@ -27,6 +27,14 @@ public class ProgressParser {
 
     public Progress current() { return progress; }
 
+    /**
+     * Seeds the bar with progress saved before a pause or a crash. yt-dlp resumes from its
+     * .part files but reports its own percentage from the restart, and the bar must not jump back.
+     */
+    public void resumeFrom(float saved) {
+        if (saved > 0f && saved < 1f) progress.fraction = Math.max(progress.fraction, saved);
+    }
+
     /** Feeds one console line; returns true if the visible state changed. */
     public boolean feed(String line) {
         if (line == null) return false;

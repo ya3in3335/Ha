@@ -78,6 +78,9 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
+        // The pill floats above the system bar (its margin handles the inset), so the
+        // navigation view itself must not add the inset as padding or its items get squashed.
+        ViewCompat.setOnApplyWindowInsetsListener(nav, (v, insets) -> WindowInsetsCompat.CONSUMED);
         nav.setOnItemSelectedListener(item -> {
             if (suppressNavCallback) return true;
             int id = item.getItemId();

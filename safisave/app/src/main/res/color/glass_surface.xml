@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<selector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
-    <item android:alpha="0.72" android:color="?attr/colorSurfaceContainer" app:alpha="0.72" />
+<!-- Card surface. Opaque on purpose: elevation shadows show through translucent surfaces as a dark box. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="?attr/colorSurfaceContainer" />
 </selector>
