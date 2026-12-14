@@ -2756,4 +2756,12 @@
     <string name="glass_minimize_player">Réduire le lecteur</string>
     <string name="glass_downloaded">Téléchargé</string>
     <string name="glass_nothing_playing">Aucune lecture en cours</string>
+    <string name="glass_greeting_morning">Bonjour</string>
+    <string name="glass_greeting_afternoon">Bon après-midi</string>
+    <string name="glass_greeting_evening">Bonsoir</string>
+    <string name="glass_jump_back_in">Reprendre l'écoute</string>
+    <string name="glass_featured">Choisi pour vous</string>
+    <string name="glass_your_library">Votre bibliothèque</string>
+    <string name="glass_browse_all">Tout parcourir</string>
+    <string name="glass_all">Tout</string>
 </resources>

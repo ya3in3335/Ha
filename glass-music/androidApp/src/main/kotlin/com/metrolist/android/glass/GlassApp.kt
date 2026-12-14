@@ -3,25 +3,34 @@ package com.metrolist.android.glass
 import android.content.Intent
 import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +40,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -110,8 +120,6 @@ enum class GlassTab(
     SETTINGS(Res.string.settings, MetrolistIcons.Filled.Settings),
 }
 
-private enum class GlassPage { LOGIN, TOKEN_LOGIN }
-
 /**
  * Glass Music's own interface. It drives the same playback engine, extraction, downloads and library
  * database as before; only what is drawn on screen is new.
@@ -183,11 +191,25 @@ fun GlassApp(
             LaunchedEffect(connection) { connection.refreshPersistedPreview() }
 
             var tab by rememberSaveable { mutableStateOf(GlassTab.HOME) }
-            var libraryTab by rememberSaveable { mutableStateOf(GlassLibraryTab.COLLECTION) }
-            var page by rememberSaveable { mutableStateOf<GlassPage?>(null) }
+            val stack = remember { mutableStateListOf<GlassRoute>() }
             var playerOpen by rememberSaveable { mutableStateOf(false) }
             var pendingSearch by remember { mutableStateOf<String?>(null) }
             var menuSong by remember { mutableStateOf<SongItem?>(null) }
+
+            fun selectTab(target: GlassTab) {
+                stack.clear()
+                tab = target
+            }
+
+            fun push(route: GlassRoute) {
+                playerOpen = false
+                stack.add(route)
+            }
+
+            fun search(query: String) {
+                pendingSearch = query
+                selectTab(GlassTab.SEARCH)
+            }
 
             val actions =
                 remember(connection) {
@@ -196,12 +218,19 @@ fun GlassApp(
                             // One song plays with its radio after it; a list plays as that list.
                             if (songs.size == 1) connection.playSong(songs[index], "") else connection.playQueue(songs, index)
                         },
+                        shuffleSongs = { songs, title -> connection.shuffleQueue(songs, title) },
                         openItem = { item ->
-                            openItem(item, connection) { query ->
-                                pendingSearch = query
-                                tab = GlassTab.SEARCH
+                            when (item) {
+                                is SongItem -> connection.playSong(item, "")
+                                is EpisodeItem -> connection.playSong(item.toSongItem(), "")
+                                is AlbumItem -> push(GlassRoute.Album(item.id))
+                                is PlaylistItem -> push(GlassRoute.Playlist(item.id, item.thumbnail))
+                                is ArtistItem -> push(GlassRoute.Artist(item.id))
+                                else -> search(item.title)
                             }
                         },
+                        openArtist = { id -> push(GlassRoute.Artist(id)) },
+                        search = ::search,
                         showSongMenu = { menuSong = it },
                     )
                 }
@@ -211,22 +240,13 @@ fun GlassApp(
             LaunchedEffect(incomingIntent) {
                 val intent = incomingIntent ?: return@LaunchedEffect
                 when (val destination = intent.toIncomingDestination()) {
-                    IncomingDestination.Home -> tab = GlassTab.HOME
-                    IncomingDestination.Library -> {
-                        libraryTab = GlassLibraryTab.COLLECTION
-                        tab = GlassTab.LIBRARY
-                    }
-                    IncomingDestination.Downloads -> {
-                        libraryTab = GlassLibraryTab.DOWNLOADS
-                        tab = GlassTab.LIBRARY
-                    }
-                    IncomingDestination.Settings -> tab = GlassTab.SETTINGS
-                    IncomingDestination.Login -> page = GlassPage.LOGIN
+                    IncomingDestination.Home -> selectTab(GlassTab.HOME)
+                    IncomingDestination.Library -> selectTab(GlassTab.LIBRARY)
+                    IncomingDestination.Downloads -> push(GlassRoute.Downloads)
+                    IncomingDestination.Settings -> selectTab(GlassTab.SETTINGS)
+                    IncomingDestination.Login -> push(GlassRoute.Login)
                     IncomingDestination.Player -> playerOpen = true
-                    is IncomingDestination.Search -> {
-                        pendingSearch = destination.query
-                        tab = GlassTab.SEARCH
-                    }
+                    is IncomingDestination.Search -> search(destination.query.orEmpty())
                     is IncomingDestination.PlaySearch -> {
                         val songs =
                             withContext(Dispatchers.IO) {
@@ -237,12 +257,7 @@ fun GlassApp(
                                         .filterIsInstance<SongItem>()
                                 }.getOrDefault(emptyList())
                             }
-                        if (songs.isNotEmpty()) {
-                            connection.playQueue(songs, finite = true)
-                        } else {
-                            pendingSearch = destination.query
-                            tab = GlassTab.SEARCH
-                        }
+                        if (songs.isNotEmpty()) connection.playQueue(songs, finite = true) else search(destination.query)
                     }
                     is IncomingDestination.PlayVideo -> {
                         val song =
@@ -254,18 +269,19 @@ fun GlassApp(
                             )
                         connection.playSong(song, "", startPositionMs = destination.startPositionMs)
                     }
-                    is IncomingDestination.Album -> connection.playAlbum(destination.id, "")
-                    is IncomingDestination.Playlist -> connection.playPlaylist(destination.id, "")
+                    is IncomingDestination.Album -> push(GlassRoute.Album(destination.id))
+                    is IncomingDestination.Playlist -> push(GlassRoute.Playlist(destination.id, null))
+                    is IncomingDestination.Artist -> push(GlassRoute.Artist(destination.id))
                     else -> Unit
                 }
                 onIncomingIntentConsumed(intent)
             }
 
-            BackHandler(enabled = playerOpen || page != null || tab != GlassTab.HOME) {
+            BackHandler(enabled = playerOpen || stack.isNotEmpty() || tab != GlassTab.HOME) {
                 when {
                     playerOpen -> playerOpen = false
-                    page != null -> page = null
-                    else -> tab = GlassTab.HOME
+                    stack.isNotEmpty() -> stack.removeAt(stack.lastIndex)
+                    else -> selectTab(GlassTab.HOME)
                 }
             }
 
@@ -278,54 +294,58 @@ fun GlassApp(
                 val density = LocalDensity.current
                 var barsHeight by remember { mutableStateOf(0.dp) }
                 val contentPadding = PaddingValues(bottom = barsHeight + 12.dp)
+                val top = stack.lastOrNull()
+                val showBars = top != GlassRoute.Login && top != GlassRoute.TokenLogin
+                val back: () -> Unit = { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex) }
 
                 Box(Modifier.fillMaxSize()) {
                     // L0 and the screens: everything here is what the glass bars blur and refract.
                     Box(Modifier.fillMaxSize().glassSource()) {
                         GlassBackdrop(currentSong?.thumbnail)
-                        when (page) {
-                            GlassPage.LOGIN -> {
-                                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
-                                    LoginScreen(
-                                        onNavigateBack = { page = null },
-                                        onNavigateToTokenLogin = { page = GlassPage.TOKEN_LOGIN },
+                        AnimatedContent(
+                            targetState = top ?: tab,
+                            transitionSpec = {
+                                (fadeIn(tween(260)) + scaleIn(tween(260), initialScale = 0.96f)) togetherWith fadeOut(tween(160))
+                            },
+                            label = "screen",
+                        ) { screen ->
+                            when (screen) {
+                                GlassTab.HOME -> GlassHomeScreen(contentPadding, onOpenSettings = { selectTab(GlassTab.SETTINGS) })
+                                GlassTab.SEARCH -> GlassSearchScreen(contentPadding, pendingSearch) { pendingSearch = null }
+                                GlassTab.LIBRARY ->
+                                    GlassLibraryScreen(
+                                        contentPadding,
+                                        onOpenLiked = { push(GlassRoute.Liked) },
+                                        onOpenDownloads = { push(GlassRoute.Downloads) },
+                                        onOpenSettings = { selectTab(GlassTab.SETTINGS) },
                                     )
-                                }
-                            }
-
-                            GlassPage.TOKEN_LOGIN -> {
-                                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
-                                    TokenLoginScreen(onNavigateBack = { page = GlassPage.LOGIN })
-                                }
-                            }
-
-                            null -> {
-                                when (tab) {
-                                    GlassTab.HOME -> {
-                                        Box(Modifier.statusBarsPadding()) { GlassHomeScreen(contentPadding) }
+                                GlassTab.SETTINGS -> GlassSettingsScreen(contentPadding, onOpenLogin = { push(GlassRoute.Login) })
+                                is GlassRoute.Album -> GlassAlbumScreen(screen.id, contentPadding, back)
+                                is GlassRoute.Playlist -> GlassPlaylistScreen(screen.id, screen.thumbnail, contentPadding, back)
+                                is GlassRoute.Artist -> GlassArtistScreen(screen.id, contentPadding, back)
+                                GlassRoute.Liked -> GlassLikedScreen(contentPadding, back)
+                                GlassRoute.Downloads -> GlassDownloadsScreen(contentPadding, back)
+                                GlassRoute.Login ->
+                                    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+                                        LoginScreen(onNavigateBack = back, onNavigateToTokenLogin = { push(GlassRoute.TokenLogin) })
                                     }
-
-                                    GlassTab.SEARCH -> {
-                                        GlassSearchScreen(contentPadding, pendingSearch) { pendingSearch = null }
+                                GlassRoute.TokenLogin ->
+                                    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+                                        TokenLoginScreen(onNavigateBack = back)
                                     }
-
-                                    GlassTab.LIBRARY -> {
-                                        GlassLibraryScreen(contentPadding, libraryTab)
-                                    }
-
-                                    GlassTab.SETTINGS -> {
-                                        GlassSettingsScreen(contentPadding, onOpenLogin = { page = GlassPage.LOGIN })
-                                    }
-                                }
                             }
                         }
                     }
 
                     // L2: the mini player and the navigation pill, melting together when close.
-                    if (page == null) {
+                    AnimatedVisibility(
+                        visible = showBars,
+                        enter = slideInVertically { it } + fadeIn(),
+                        exit = slideOutVertically { it } + fadeOut(),
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    ) {
                         Column(
                             Modifier
-                                .align(Alignment.BottomCenter)
                                 .fillMaxWidth()
                                 .onSizeChanged { barsHeight = with(density) { it.height.toDp() } }
                                 .navigationBarsPadding()
@@ -336,17 +356,21 @@ fun GlassApp(
                             currentSong?.let { song ->
                                 GlassMiniPlayer(connection, song, onOpen = { playerOpen = true })
                             }
-                            GlassNavigationBar(selected = tab, onSelect = { tab = it })
+                            GlassNavigationBar(selected = tab, onSelect = ::selectTab)
                         }
                     }
 
                     // L3: the full player slides over everything.
                     AnimatedVisibility(
                         visible = playerOpen && currentSong != null,
-                        enter = slideInVertically(spring(dampingRatio = 0.9f, stiffness = 500f)) { it },
-                        exit = slideOutVertically(spring(dampingRatio = 1f, stiffness = 600f)) { it },
+                        enter = slideInVertically(spring(dampingRatio = 0.85f, stiffness = 380f)) { it },
+                        exit = slideOutVertically(spring(dampingRatio = 1f, stiffness = 500f)) { it },
                     ) {
-                        GlassFullPlayer(connection, onClose = { playerOpen = false })
+                        GlassFullPlayer(
+                            connection,
+                            onClose = { playerOpen = false },
+                            onOpenArtist = { id -> push(GlassRoute.Artist(id)) },
+                        )
                     }
                 }
 
@@ -390,22 +414,7 @@ private fun GlassAccentTheme(content: @Composable () -> Unit) {
     )
 }
 
-private fun openItem(
-    item: YTItem,
-    connection: PlayerConnection,
-    searchFor: (String) -> Unit,
-) {
-    when (item) {
-        is SongItem -> connection.playSong(item, "")
-        is EpisodeItem -> connection.playSong(item.toSongItem(), "")
-        is AlbumItem -> connection.playAlbum(item.id, item.title)
-        is PlaylistItem -> connection.playPlaylist(item.id, item.title)
-        is ArtistItem -> searchFor(item.title)
-        else -> searchFor(item.title)
-    }
-}
-
-/** The floating L2 navigation pill. */
+/** The floating L2 navigation pill. The selected tab widens and shows its name. */
 @Composable
 private fun GlassNavigationBar(
     selected: GlassTab,
@@ -416,37 +425,65 @@ private fun GlassNavigationBar(
             .fillMaxWidth()
             .height(64.dp)
             .glass(GlassLevel.L2, CircleShape)
-            .padding(6.dp),
+            .padding(7.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         GlassTab.entries.forEach { entry ->
             val isSelected = entry == selected
-            Column(
+            val weight by animateFloatAsState(if (isSelected) 1.9f else 1f, spring(dampingRatio = 0.7f, stiffness = 500f), label = "tabWeight")
+            val background by animateColorAsState(
+                if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                label = "tabColor",
+            )
+            val content = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+            Row(
                 Modifier
-                    .weight(1f)
-                    .fillMaxSize()
+                    .weight(weight)
+                    .fillMaxHeight()
+                    .bouncyClick(onClick = { onSelect(entry) })
                     .clip(CircleShape)
-                    .background(if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent, CircleShape)
-                    .clickable { onSelect(entry) },
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
+                    .background(background),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    entry.icon,
-                    contentDescription = null,
-                    tint = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(22.dp),
-                )
-                Text(
-                    stringResource(entry.label),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                    color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Icon(entry.icon, contentDescription = stringResource(entry.label), tint = content, modifier = Modifier.size(22.dp))
+                AnimatedVisibility(visible = isSelected, enter = fadeIn() + expandHorizontally(), exit = fadeOut() + shrinkHorizontally()) {
+                    Text(
+                        stringResource(entry.label),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = content,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(start = 6.dp),
+                    )
+                }
             }
         }
     }
+}
+
+/** Pages opened on top of a tab. */
+private sealed interface GlassRoute {
+    data class Album(
+        val id: String,
+    ) : GlassRoute
+
+    data class Playlist(
+        val id: String,
+        val thumbnail: String?,
+    ) : GlassRoute
+
+    data class Artist(
+        val id: String,
+    ) : GlassRoute
+
+    data object Liked : GlassRoute
+
+    data object Downloads : GlassRoute
+
+    data object Login : GlassRoute
+
+    data object TokenLogin : GlassRoute
 }

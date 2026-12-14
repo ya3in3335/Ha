@@ -5958,4 +5958,12 @@
     <string name="glass_minimize_player">Minimize player</string>
     <string name="glass_downloaded">Downloaded</string>
     <string name="glass_nothing_playing">Nothing is playing</string>
+    <string name="glass_greeting_morning">Good morning</string>
+    <string name="glass_greeting_afternoon">Good afternoon</string>
+    <string name="glass_greeting_evening">Good evening</string>
+    <string name="glass_jump_back_in">Jump back in</string>
+    <string name="glass_featured">Picked for you</string>
+    <string name="glass_your_library">Your library</string>
+    <string name="glass_browse_all">Browse all</string>
+    <string name="glass_all">All</string>
 </resources>

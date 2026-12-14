@@ -697,4 +697,12 @@
     <string name="glass_minimize_player">تصغير المشغّل</string>
     <string name="glass_downloaded">منزّلة</string>
     <string name="glass_nothing_playing">لا شيء قيد التشغيل</string>
+    <string name="glass_greeting_morning">صباح الخير</string>
+    <string name="glass_greeting_afternoon">مساء الخير</string>
+    <string name="glass_greeting_evening">طاب مساؤك</string>
+    <string name="glass_jump_back_in">تابع الاستماع</string>
+    <string name="glass_featured">مختارة لك</string>
+    <string name="glass_your_library">مكتبتك</string>
+    <string name="glass_browse_all">تصفّح الكل</string>
+    <string name="glass_all">الكل</string>
 </resources>

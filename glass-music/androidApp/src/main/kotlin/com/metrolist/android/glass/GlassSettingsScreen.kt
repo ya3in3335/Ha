@@ -2,6 +2,12 @@ package com.metrolist.android.glass
 
 import android.os.Build
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -116,20 +122,28 @@ fun GlassSettingsScreen(
     ) {
         Text(
             text = stringResource(Res.string.settings),
-            style = MaterialTheme.typography.displaySmall,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 4.dp),
+            style = glassDisplayStyle(),
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 4.dp),
         )
 
         GlassSectionTitle(stringResource(Res.string.account))
         GlassSettingsGroup {
             val accountName = settings.accountName
             if (accountName.isNotBlank()) {
-                GlassSettingRow(
-                    icon = MetrolistIcons.Filled.AccountCircle,
-                    title = stringResource(Res.string.glass_signed_in_as, accountName),
-                    value = settings.accountEmail.ifBlank { null },
-                )
+                Row(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    GlassAvatar(settings.accountThumbnail, onClick = {}, size = 56.dp)
+                    Spacer(Modifier.width(16.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            stringResource(Res.string.glass_signed_in_as, accountName),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        settings.accountEmail.ifBlank { null }?.let {
+                            Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
                 GlassSettingRow(
                     icon = MetrolistIcons.AutoMirrored.Filled.Logout,
                     title = stringResource(Res.string.logout),
@@ -222,8 +236,8 @@ private fun GlassSettingsGroup(content: @Composable () -> Unit) {
         Modifier
             .padding(horizontal = 16.dp)
             .fillMaxWidth()
-            .glass(GlassLevel.L1, live = false)
-            .padding(vertical = 4.dp),
+            .glass(GlassLevel.L1, RoundedCornerShape(24.dp), live = false)
+            .padding(vertical = 6.dp),
     ) {
         content()
     }
@@ -240,14 +254,19 @@ private fun GlassSettingRow(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 60.dp)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.bouncyClick(onClick = onClick) else Modifier)
             .padding(horizontal = 18.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.width(18.dp))
+        Box(
+            Modifier.size(42.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+        }
+        Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             value?.let {
                 Text(
                     it,
