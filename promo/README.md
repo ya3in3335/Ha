@@ -26,7 +26,7 @@
 النصوص والبطاقات داخل المنطقة الآمنة لتيك توك (لا شيء مهم تحت ‎y≈1650 ولا في العمود الأيمن).
 
 - الصوت: Ayyoub Mahamdi (eleven_v4) في لقطة واحدة؛ توقيت كل كلمة من محاذاة ElevenLabs (الثابت `WORDS`).
-- الموسيقى والمؤثرات مولّدة بالكود (إيقاع 112 BPM يتصاعد بعد ضربة الشعار، دينغ مع كل إشعار)، المزج ‎-14 LUFS.
+- الموسيقى والمؤثرات مولّدة بالكود (`mix3.py`). النسخة المعتمدة بلا موسيقى: كلام + مؤثرات فقط (`assets/mix3_nomusic.mp3`، `--no-music`)، ‎-14 LUFS.
 - التركيب:
   `AD=ad3.html OUTDIR=out3 node render.mjs frames 30 6`
   `ffmpeg -framerate 30 -i out3/frames/f_%05d.jpg -i out3/mix3.wav -c:v libx264 -crf 17 -preset slow -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a aac -b:a 192k -shortest -movflags +faststart final_advertisement_tiktok.mp4`
