@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>جيب — إعلان 3 (تيك توك): الإشعار يهبط في الحين</title>
+<style>
+@font-face { font-family: Kufi; src: url(fonts/ReemKufi.ttf); font-display: block; }
+@font-face { font-family: Plex; src: url(fonts/plex_arabic_medium.ttf); font-weight: 500; font-display: block; }
+@font-face { font-family: Plex; src: url(fonts/plex_arabic_semibold.ttf); font-weight: 600; font-display: block; }
+@font-face { font-family: Plex; src: url(fonts/plex_arabic_bold.ttf); font-weight: 700; font-display: block; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #030816; }
+#stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: Plex, sans-serif; color: #fff;
+  background: radial-gradient(120% 70% at 50% 40%, #0b1f5e 0%, #050d2b 55%, #02060f 100%); }
+.abs { position: absolute; }
+.blob { position: absolute; border-radius: 50%; filter: blur(100px); opacity: .55; }
+.scene { position: absolute; inset: 0; opacity: 0; }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+/* captions (kept below TikTok's top bar, above its bottom caption area) */
+#cap { position: absolute; left: 50px; right: 50px; top: 250px; text-align: center; z-index: 20; }
+#capTxt { font-size: 86px; font-weight: 700; line-height: 1.35; text-shadow: 0 4px 0 rgba(0,0,0,.35), 0 6px 34px rgba(0,0,0,.7); }
+/* phone with an app screenshot */
+.phone { position: absolute; width: 560px; height: 1100px; border-radius: 70px; padding: 16px;
+  background: linear-gradient(160deg, #2a3350, #0c1122 60%, #1b2440);
+  box-shadow: 0 2px 10px rgba(0,0,0,.5), 0 40px 120px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.25); }
+.phone .screen { width: 100%; height: 100%; border-radius: 56px; overflow: hidden; background: #fff; position: relative; }
+.phone .screen > img { width: 100%; display: block; position: absolute; top: 0; left: 0; }
+.phone .notch { position: absolute; top: 30px; left: 50%; width: 110px; height: 30px; margin-left: -55px; border-radius: 20px; background: #05070d; z-index: 3; }
+/* lock screen */
+.lock { background: radial-gradient(120% 80% at 30% 10%, #4338ca 0%, #1e1b4b 45%, #0b0a1f 100%) !important; }
+.lock .clock { position: absolute; top: 150px; left: 0; right: 0; text-align: center; font-size: 150px; font-weight: 500; letter-spacing: -4px; color: #fff; }
+.lock .date { position: absolute; top: 350px; left: 0; right: 0; text-align: center; font-size: 36px; color: rgba(255,255,255,.85); }
+.lock .padlock { position: absolute; top: 80px; left: 50%; margin-left: -22px; font-size: 40px; }
+.hu { position: absolute; left: 24px; right: 24px; border-radius: 34px; padding: 22px 26px; display: flex; gap: 20px; align-items: flex-start;
+  background: rgba(250,251,255,.96); color: #0b1430; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+.hu .ic { width: 70px; height: 70px; flex: none; }
+.hu .meta { font-size: 25px; color: #5b6685; font-weight: 600; }
+.hu .ttl { font-size: 33px; font-weight: 700; margin-top: 2px; }
+.hu .bd { font-size: 29px; color: #2b3554; margin-top: 2px; }
+.card { position: absolute; border-radius: 34px; padding: 24px 34px; font-weight: 700; font-size: 50px; color: #0b1430;
+  background: linear-gradient(180deg, #ffffff, #eef3ff); box-shadow: 0 2px 10px rgba(0,0,0,.25), 0 28px 70px rgba(2,8,30,.55), inset 0 1px 0 #fff;
+  display: flex; align-items: center; gap: 22px; white-space: nowrap; }
+.pain { position: absolute; left: 110px; right: 110px; height: 200px; border-radius: 44px; display: flex; align-items: center; gap: 34px; padding: 0 50px;
+  font-size: 70px; font-weight: 700; color: #fff; background: linear-gradient(180deg, #2a0d14, #1a070c); border: 4px solid #ff4d5e;
+  box-shadow: 0 0 60px rgba(255,77,94,.35), 0 30px 80px rgba(0,0,0,.5); }
+.pain .x { width: 110px; height: 110px; border-radius: 50%; background: #ff4d5e; display: flex; align-items: center; justify-content: center; font-size: 70px; flex: none; }
+.badge { position: absolute; left: 50%; border-radius: 999px; padding: 18px 50px; font-size: 56px; font-weight: 700; white-space: nowrap;
+  color: #0b1430; background: linear-gradient(180deg, #FDE68A, #F5B83D); box-shadow: 0 20px 60px rgba(245,184,61,.5); }
+.btn { position: absolute; left: 50%; padding: 38px 100px; border-radius: 999px; font-weight: 700; font-size: 70px; color: #0b2a8f;
+  background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.3), 0 30px 80px rgba(37,99,235,.6); overflow: hidden; white-space: nowrap; }
+.btn .sweep { position: absolute; top: 0; bottom: 0; width: 160px; background: linear-gradient(90deg, transparent, rgba(37,99,235,.28), transparent); }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 30; }
+#vignette { position: absolute; inset: 0; pointer-events: none; z-index: 25; background: radial-gradient(85% 60% at 50% 45%, transparent 55%, rgba(0,0,0,.55) 100%); }
+#grain { position: absolute; inset: -40px; background: url(assets/grain.png); mix-blend-mode: overlay; opacity: .45; pointer-events: none; z-index: 26; }
+#bar { position: absolute; left: 0; top: 0; height: 10px; background: linear-gradient(90deg, #F5B83D, #3B82F6); z-index: 27; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient>
+    <symbol id="logo" viewBox="0 0 108 108">
+      <rect x="4" y="4" width="100" height="100" rx="26" fill="url(#lg)"/>
+      <path fill="#fff" d="M32,34 L76,34 L76,62 C76,72 68,80 58,80 L50,80 C40,80 32,72 32,62 Z"/>
+      <path stroke="#E9A23B" stroke-width="3" stroke-linecap="round" d="M32,44 L76,44"/>
+      <path stroke="#1D4ED8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M43,60 L51,68 L66,53"/>
+    </symbol>
+  </defs>
+</svg>
+<div id="stage">
+  <div class="blob" id="b1" style="width:900px;height:900px;background:#1D4ED8;left:-300px;top:-200px"></div>
+  <div class="blob" id="b2" style="width:800px;height:800px;background:#3B9BF6;right:-320px;top:900px"></div>
+  <div class="blob" id="b3" style="width:1000px;height:1000px;background:#c81e3a;left:40px;top:520px;opacity:0"></div>
+
+  <!-- 1 · hook: «حبس!» + the payoff teased at once (a notification drops on a locked phone) -->
+  <div class="scene" id="HOOK">
+    <div class="abs" id="stop" style="left:0;right:0;top:640px;text-align:center;font-family:Kufi;font-size:300px;line-height:1;color:#FCD34D;text-shadow:0 12px 0 #b45309,0 30px 80px rgba(0,0,0,.6)">حبس!</div>
+    <div class="abs" id="hand" style="left:0;right:0;top:420px;text-align:center;font-size:200px">✋</div>
+    <div class="abs" id="shop" style="left:0;right:0;top:1060px;text-align:center;font-size:76px;font-weight:700">🏪 عندك حانوت؟</div>
+    <div class="phone" id="pTease" style="left:260px;top:760px"><div class="notch"></div>
+      <div class="screen lock"><div class="padlock">🔒</div><div class="clock ltr">10:24</div><div class="date">الثلاثاء · 15 ديسمبر</div>
+        <div class="hu" id="tease" style="top:470px"><svg class="ic"><use href="#logo"/></svg><div><div class="meta">جيب · الآن</div><div class="ttl">سلعة جديدة ✓</div><div class="bd">كريم جاب: زيت زيتون <span class="ltr">×3</span></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 · the pain -->
+  <div class="scene" id="PAIN">
+    <div class="pain" id="p1" style="top:700px"><div class="x">✕</div>ينسى</div>
+    <div class="pain" id="p2" style="top:940px"><div class="x">✕</div>يجيب ناقص</div>
+    <div class="pain" id="p3" style="top:1180px"><div class="x">✕</div>يشري مرتين</div>
+    <div class="abs" id="loss" style="left:50%;top:1450px;font-family:Kufi;font-size:84px;color:#ff5a5a;border:8px solid #ff5a5a;border-radius:24px;padding:4px 40px;white-space:nowrap;background:rgba(20,4,8,.6)">💸 دراهمك تروح</div>
+  </div>
+
+  <!-- 3 · logo slam -->
+  <div class="scene" id="LOGO">
+    <svg id="lg1" class="abs" width="420" height="420" style="left:330px;top:700px"><use href="#logo"/></svg>
+    <div class="abs" id="lgRing" style="border-radius:50%;border:10px solid rgba(147,180,255,.9)"></div>
+  </div>
+
+  <!-- 4 · write it once -->
+  <div class="scene" id="WRITE">
+    <div class="phone" id="pAdd" style="left:260px;top:600px"><div class="notch"></div><div class="screen"><img src="assets/08_add_item.jpg"></div></div>
+    <div id="rows"></div>
+  </div>
+
+  <!-- 5 · THE feature: it drops on their locked phone, instantly -->
+  <div class="scene" id="NOTIF">
+    <div class="phone" id="pLock" style="left:260px;top:560px"><div class="notch"></div>
+      <div class="screen lock"><div class="padlock" id="padlock">🔒</div><div class="clock ltr">10:24</div><div class="date">الثلاثاء · 15 ديسمبر</div>
+        <div id="hus"></div>
+      </div>
+    </div>
+    <div class="badge" id="now" style="top:1430px">⚡ في الحين</div>
+    <div class="badge" id="closed" style="top:1555px;background:linear-gradient(180deg,#fff,#e2e8ff)">🔒 حتى والتلفون مسكّر</div>
+  </div>
+
+  <!-- 6 · know everything from where you are -->
+  <div class="scene" id="KNOW">
+    <div class="phone" id="pList" style="left:260px;top:600px"><div class="notch"></div><div class="screen"><img src="assets/06_list_details.jpg"></div></div>
+    <div class="card" id="kGot" style="left:40px;top:760px;color:#15803d">✓ جا: <span class="ltr" id="nGot">0</span></div>
+    <div class="card" id="kMiss" style="right:150px;top:1000px;color:#b45309">⏳ ناقص: <span class="ltr" id="nMiss">8</span></div>
+    <div class="card" id="kWho" style="left:50%;top:1250px;font-size:46px">👤 <span class="ltr">@karim_01</span> جابها</div>
+    <div class="card" id="kOff" style="left:50%;top:1420px;font-size:48px">
+      <svg width="62" height="62" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" id="wifi"><path d="M2 9a15 15 0 0 1 20 0"/><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.2"/><path id="slash" d="M3 3l18 18" stroke="#dc2626"/></svg>
+      <span id="offTxt">بلا أنترنت… يخدم</span>
+    </div>
+  </div>
+
+  <!-- 7 · lockup + call to action -->
+  <div class="scene" id="END">
+    <svg id="eLogo" class="abs" width="340" height="340" style="left:370px;top:560px"><use href="#logo"/></svg>
+    <div class="abs" id="eWord" style="left:0;right:0;top:940px;text-align:center;font-size:100px;font-weight:700;white-space:nowrap">جيب حتى يفرغ الجيب</div>
+    <div class="abs" id="eFree" style="left:50%;top:1100px;font-size:70px;font-weight:700;color:#0b1430;background:linear-gradient(180deg,#FDE68A,#F5B83D);padding:10px 60px;border-radius:999px;box-shadow:0 20px 60px rgba(245,184,61,.45)">مجاني</div>
+    <div class="btn" id="eBtn" style="top:1270px"><div class="sweep" id="eSweep"></div>حمّلو ضرك ⬇</div>
+    <div class="abs" id="eBio" style="left:0;right:0;top:1470px;text-align:center;font-size:60px;font-weight:700;color:#FCD34D">👆 الرابط في البيو</div>
+  </div>
+
+  <div id="cap"><div id="capTxt"></div></div>
+  <div id="flash"></div>
+  <div id="vignette"></div>
+  <div id="grain"></div>
+  <div id="bar"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const E = { lin: x => x, out: x => 1 - Math.pow(1 - x, 3), in: x => x * x * x, io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2 };
+function k(t, t0, t1, v0, v1, ease = E.out) { const p = clamp((t - t0) / (t1 - t0)); return v0 + (v1 - v0) * ease(p); }
+function spring(t, t0, stiff = 170, damp = 13) {
+  if (t < t0) return 0;
+  const x = t - t0, w0 = Math.sqrt(stiff), z = damp / (2 * w0);
+  if (z >= 1) return 1 - Math.exp(-w0 * x) * (1 + w0 * x);
+  const w1 = w0 * Math.sqrt(1 - z * z);
+  return 1 - Math.exp(-z * w0 * x) * (Math.cos(w1 * x) + (z * w0 / w1) * Math.sin(w1 * x));
+}
+function pop(el, t, t0, from = .4, extra = '') {
+  const p = spring(t, t0, 260, 15);
+  el.style.opacity = t < t0 ? 0 : clamp((t - t0) * 8);
+  el.style.transform = `${extra} scale(${from + (1 - from) * p})`;
+}
+function sceneAlpha(t, a, b, fi = .12, fo = .12) {
+  if (t < a - fi || t > b) return 0;
+  return Math.min(k(t, a - fi, a, 0, 1, E.lin), k(t, b - fo, b, 1, 0, E.lin));
+}
+const DURATION = 26.0;
+
+// Word timings straight from the voice-over's alignment (ElevenLabs), seconds from the start of the mix.
+const WORDS = [['حبس!',.08,.64],['إذا',.8,.96],['عندك',1.04,1.28],['حانوت،',1.36,1.92],['وتبعث',2,2.4],['الخدّام',2.44,2.8],['للسوق…',2.84,3.44],['شوف',3.6,3.76],['هادي.',3.84,4.28],
+  ['يروح',4.56,4.8],['ينسى،',4.88,5.44],['يجيب',5.52,5.84],['ناقص،',5.96,6.4],['ولا',6.48,6.64],['يشري',6.72,6.88],['حاجة',6.92,7.16],['مرتين؟',7.2,7.84],
+  ['مع',8.2,8.24],['جيب،',8.32,8.64],['تكتب',8.72,8.96],['السلعة',9.04,9.44],['مرة',9.52,9.76],['وحدة…',9.92,10.2],
+  ['وكي',10.453,10.56],['يجيبها،',10.64,11.16],['يهبطلك',11.28,11.76],['إشعار',11.8,12.16],['في',12.24,12.32],['الحين…',12.36,12.76],['حتى',12.88,13.16],['والتلفون',13.2,13.68],['مسكّر!',13.76,14.347],
+  ['تعرف',14.48,14.72],['واش',14.8,15.04],['جا،',15.16,15.4],['واش',15.52,15.72],['ناقص،',15.76,16.2],['وشكون',16.24,16.56],['جابو…',16.64,17.12],['من',17.2,17.28],['بلاصتك.',17.36,18.053],
+  ['وحتى',18.107,18.4],['بلا',18.44,18.56],['أنترنت',18.64,19.04],['يخدم.',19.12,19.64],
+  ['جيب…',19.76,20.347],['حتى',20.453,20.6],['يفرغ',20.64,21.013],['الجيب!',21.067,21.707],['مجاني،',21.813,22.373],['حمّلو',22.427,22.64],['ضرك…',22.72,23.16],['الرابط',23.2,23.6],['في',23.64,23.68],['البيو!',23.72,24.32]];
+// 1–3 word chunks (short = readable on a phone), broken after punctuation
+const CHUNKS = [];
+{ let cur = [];
+  WORDS.forEach((w, i) => {
+    cur.push({ txt: w[0], s: w[1], e: w[2] });
+    const next = WORDS[i + 1];
+    if (/[،.؟!…]$/.test(w[0]) || cur.length === 3 || !next || next[1] - w[2] > .25) { CHUNKS.push({ words: cur }); cur = []; }
+  });
+  CHUNKS.forEach((c, i) => { c.s = c.words[0].s - .08; const last = c.words[c.words.length - 1].e; c.e = i + 1 < CHUNKS.length ? Math.min(CHUNKS[i + 1].words[0].s - .08, last + .5) : last + 1.2; });
+}
+let lastChunk = -2;
+function captions(t) {
+  // the hook's «حبس!» and the end card carry their own big text
+  const hide = t < .75 || t >= 19.7;
+  const i = hide ? -1 : CHUNKS.findIndex(c => t >= c.s && t < c.e);
+  const cap = $('cap');
+  if (i < 0) { cap.style.opacity = 0; return; }
+  const c = CHUNKS[i];
+  if (i !== lastChunk) { $('capTxt').innerHTML = c.words.map(w => `<span>${w.txt}</span>`).join(' '); lastChunk = i; }
+  const p = spring(t, c.s, 380, 20);
+  cap.style.opacity = clamp((t - c.s) * 14) * clamp((c.e - t) * 14);
+  cap.style.transform = `translateY(${(1 - p) * 26}px) scale(${.9 + .1 * p})`;
+  [...$('capTxt').children].forEach((sp, j) => {
+    const w = c.words[j];
+    sp.style.color = t >= w.s && t < w.e + .05 ? '#FCD34D' : (t >= w.s ? '#fff' : 'rgba(255,255,255,.4)');
+  });
+}
+
+// rows typed into the list
+const ROWS = [{ n: 'زيت زيتون', q: '3', at: 8.72 }, { n: 'سكر', q: '2', at: 9.04 }, { n: 'ماء معدني', q: '12', at: 9.52 }];
+ROWS.forEach((r, i) => {
+  const el = document.createElement('div');
+  el.className = 'card'; el.style.left = (i % 2 ? 560 : 70) + 'px'; el.style.top = (1180 + i * 135) + 'px'; el.style.fontSize = '46px'; el.style.padding = '18px 30px';
+  el.innerHTML = `${r.n} <span class="ltr" style="background:#1D4ED8;color:#fff;padding:4px 18px;border-radius:999px;font-size:36px">×${r.q}</span>`;
+  r.el = el; $('rows').appendChild(el);
+});
+// heads-up notifications dropping on the locked phone, one per «ding»
+const HUS = [
+  { at: 11.28, ttl: 'سلعة جديدة ✓', bd: 'كريم جاب: زيت زيتون <span class="ltr">×3</span>' },
+  { at: 11.95, ttl: 'سلعة جديدة ✓', bd: 'كريم جاب: سكر <span class="ltr">×2</span>' },
+  { at: 12.6, ttl: 'القائمة كاملة 🎉', bd: 'ماء معدني <span class="ltr">×12</span> · ما بقى والو' },
+];
+HUS.forEach(h => {
+  const el = document.createElement('div'); el.className = 'hu';
+  el.innerHTML = `<svg class="ic"><use href="#logo"/></svg><div><div class="meta">جيب · الآن</div><div class="ttl">${h.ttl}</div><div class="bd">${h.bd}</div></div>`;
+  h.el = el; $('hus').appendChild(el);
+});
+
+window.seek = function (t) {
+  $('b1').style.transform = `translate(${Math.sin(t * .5) * 90}px, ${Math.cos(t * .4) * 70}px)`;
+  $('b2').style.transform = `translate(${Math.cos(t * .45) * 100}px, ${Math.sin(t * .55) * 80}px)`;
+  $('grain').style.transform = `translate(${(Math.floor(t * 30) * 37) % 40 - 20}px, ${(Math.floor(t * 30) * 53) % 40 - 20}px)`;
+  $('b3').style.opacity = t >= 4.4 && t < 8.3 ? Math.min(k(t, 4.4, 5.0, 0, .7), k(t, 7.9, 8.3, .7, 0)) : 0;
+  $('bar').style.width = (t / DURATION * 1080) + 'px';
+
+  // 1 — hook
+  const ha = sceneAlpha(t, 0, 4.45, .01, .15); $('HOOK').style.opacity = ha;
+  if (ha > 0) {
+    const s = spring(t, .08, 300, 12);
+    const out = k(t, .9, 1.25, 0, 1, E.in);
+    $('stop').style.transform = `scale(${(2.4 - 1.4 * s) * (1 - out * .6)}) rotate(${(1 - s) * -8}deg) translateY(${-out * 520}px)`;
+    $('stop').style.opacity = t < .08 ? 0 : 1 - out;
+    $('hand').style.transform = `scale(${spring(t, .12, 260, 10) * (1 - out)}) rotate(${Math.sin(t * 20) * 6}deg)`;
+    $('hand').style.opacity = 1 - out;
+    pop($('shop'), t, 1.04, .5);
+    $('shop').style.opacity = Math.min(+$('shop').style.opacity, k(t, 3.3, 3.6, 1, 0, E.lin));
+    // phone rises on «شوف هادي», the notification drops right after
+    const pp = spring(t, 3.45, 140, 15);
+    $('pTease').style.transform = `translateY(${(1 - pp) * 1100}px) scale(.9)`;
+    const d = spring(t, 3.9, 230, 17);
+    $('tease').style.opacity = t < 3.9 ? 0 : 1;
+    $('tease').style.transform = `translateY(${(1 - d) * -330}px)`;
+  }
+
+  // 2 — pain
+  const pa = sceneAlpha(t, 4.45, 8.15, .12, .15); $('PAIN').style.opacity = pa;
+  if (pa > 0) {
+    [['p1', 4.88], ['p2', 5.52], ['p3', 6.72]].forEach(([id, t0], i) => {
+      pop($(id), t, t0, .6, `translateX(${(1 - spring(t, t0, 220, 14)) * (i % 2 ? -260 : 260)}px) rotate(${i % 2 ? 1.5 : -1.5}deg)`);
+      const shake = t > t0 && t < t0 + .25 ? Math.sin(t * 110) * 10 : 0;
+      $(id).style.marginLeft = shake + 'px';
+    });
+    pop($('loss'), t, 7.3, 1.8, 'translateX(-50%) rotate(-5deg)');
+  }
+
+  // 3 — logo slam on «جيب» (8.32)
+  const la = sceneAlpha(t, 8.15, 8.95, .01, .2); $('LOGO').style.opacity = la;
+  if (la > 0) {
+    const s = spring(t, 8.2, 240, 11);
+    $('lg1').style.transform = `scale(${s * k(t, 8.6, 8.95, 1, .55, E.in)}) rotate(${(1 - s) * -25}deg)`;
+    const p = k(t, 8.25, 8.95, 0, 1), r = 200 + p * 1100;
+    Object.assign($('lgRing').style, { width: r + 'px', height: r + 'px', left: (540 - r / 2) + 'px', top: (910 - r / 2) + 'px', opacity: t < 8.25 ? 0 : (1 - p) * .85 });
+  }
+
+  // 4 — write once
+  const wa = sceneAlpha(t, 8.85, 10.45, .12, .15); $('WRITE').style.opacity = wa;
+  if (wa > 0) {
+    const p = spring(t, 8.6, 150, 15);
+    $('pAdd').style.transform = `translateY(${(1 - p) * 1000}px) scale(.88) rotate(${(1 - p) * 5}deg)`;
+    ROWS.forEach(r => pop(r.el, t, r.at, .4, `rotate(${r.q === '2' ? 2 : -2}deg)`));
+  }
+
+  // 5 — heads-up on the locked phone
+  const na = sceneAlpha(t, 10.45, 14.45, .12, .15); $('NOTIF').style.opacity = na;
+  if (na > 0) {
+    const p = spring(t, 10.3, 150, 15);
+    const zoom = 1 + k(t, 10.6, 14.4, 0, .06, E.lin);
+    $('pLock').style.transform = `translateY(${(1 - p) * 1000 - 60}px) scale(${.84 * zoom})`;
+    // each new one drops on top and pushes the older ones down
+    HUS.forEach((h, i) => {
+      const d = spring(t, h.at, 230, 17);
+      let y = 440 - (1 - d) * 380;
+      HUS.slice(i + 1).forEach(n => { y += spring(t, n.at, 200, 18) * 190; });
+      h.el.style.top = y + 'px';
+      h.el.style.opacity = t < h.at ? 0 : 1;
+      h.el.style.boxShadow = t > h.at && t < h.at + .5 ? `0 0 ${60 * (1 - (t - h.at) * 2)}px rgba(252,211,77,.9), 0 18px 50px rgba(0,0,0,.45)` : '';
+    });
+    // the phone buzzes with every notification
+    const buzz = HUS.some(h => t > h.at && t < h.at + .18) ? Math.sin(t * 140) * 7 : 0;
+    $('pLock').style.marginLeft = buzz + 'px';
+    pop($('now'), t, 12.36, .4, 'translateX(-50%)');
+    pop($('closed'), t, 12.88, .4, 'translateX(-50%) rotate(-2deg)');
+  }
+
+  // 6 — know what came, what's missing, who brought it; works offline
+  const ka = sceneAlpha(t, 14.45, 19.75, .12, .15); $('KNOW').style.opacity = ka;
+  if (ka > 0) {
+    const p = spring(t, 14.3, 150, 15);
+    $('pList').style.transform = `translateY(${(1 - p) * 1000}px) scale(.88)`;
+    pop($('kGot'), t, 15.1, .5, 'rotate(-3deg)');
+    pop($('kMiss'), t, 15.72, .5, 'rotate(3deg)');
+    const got = Math.round(k(t, 15.15, 16.0, 0, 6, E.io)); $('nGot').textContent = got; $('nMiss').textContent = 8 - got;
+    pop($('kWho'), t, 16.24, .5, 'translateX(-50%)');
+    pop($('kOff'), t, 18.1, .4, 'translateX(-50%)');
+    const online = t >= 19.1;
+    $('wifi').style.stroke = online ? '#16a34a' : '#94a3b8'; $('slash').style.opacity = online ? 0 : 1;
+    $('offTxt').textContent = online ? 'رجع الريزو… تمت المزامنة ✓' : 'بلا أنترنت… يخدم';
+  }
+
+  // 7 — lockup
+  const ea = sceneAlpha(t, 19.75, DURATION, .15, .01); $('END').style.opacity = ea;
+  if (ea > 0) {
+    $('eLogo').style.transform = `scale(${spring(t, 19.76, 230, 12)})`;
+    $('eLogo').style.filter = `drop-shadow(0 0 ${30 + Math.sin(t * 3) * 12}px rgba(59,130,246,.75))`;
+    pop($('eWord'), t, 20.45, .7);
+    pop($('eFree'), t, 21.81, 2.2, 'translateX(-50%) rotate(-4deg)');
+    pop($('eBtn'), t, 22.43, .5, 'translateX(-50%)');
+    const pulse = t > 23.1 ? 1 + Math.sin((t - 23.1) * 7) * .035 : 1;
+    $('eBtn').style.transform += ` scale(${pulse})`;
+    $('eSweep').style.left = ((t - 22.5) % 1.4 / 1.4 * 1000 - 200) + 'px';
+    pop($('eBio'), t, 23.2, .5);
+    $('eBio').style.transform += ` translateY(${t > 23.6 ? -Math.abs(Math.sin((t - 23.6) * 5)) * 22 : 0}px)`;
+  }
+
+  captions(t);
+  const fl = Math.max(t < .08 ? 0 : k(t, .08, .35, .85, 0), t < 8.25 ? 0 : k(t, 8.25, 8.55, .9, 0), t < 19.76 ? 0 : k(t, 19.76, 20.05, .5, 0));
+  $('flash').style.opacity = fl;
+  $('stage').style.transform = (t >= .08 && t < .35) || (t >= 8.25 && t < 8.5)
+    ? `translate(${Math.sin(t * 90) * 16}px, ${Math.cos(t * 80) * 12}px)` : 'none';
+};
+window.DURATION = DURATION;
+window.seek(0);
+</script>
+</body>
+</html>
