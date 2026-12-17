@@ -707,4 +707,12 @@
     <string name="glass_all">الكل</string>
     <string name="glass_like">أعجبني</string>
     <string name="glass_unlike">إزالة من المعجبات</string>
+    <string name="glass_likes_section">الأغاني المعجب بها</string>
+    <string name="glass_likes_backup">نسخ احتياطي للإعجابات</string>
+    <string name="glass_likes_backup_hint">احفظ أغانيك المعجب بها في ملف</string>
+    <string name="glass_likes_backup_done">تم حفظ النسخة الاحتياطية</string>
+    <string name="glass_likes_restore">استعادة الإعجابات</string>
+    <string name="glass_likes_restore_hint">أضف الأغاني المعجب بها من ملف نسخة احتياطية</string>
+    <string name="glass_likes_restored">الأغاني المضافة: %1$d</string>
+    <string name="glass_likes_restore_failed">تعذّرت قراءة هذا الملف</string>
 </resources>

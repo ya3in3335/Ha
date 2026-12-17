@@ -5968,4 +5968,12 @@
     <string name="glass_all">All</string>
     <string name="glass_like">Like</string>
     <string name="glass_unlike">Remove from liked</string>
+    <string name="glass_likes_section">Liked songs</string>
+    <string name="glass_likes_backup">Back up likes</string>
+    <string name="glass_likes_backup_hint">Save your liked songs to a file</string>
+    <string name="glass_likes_backup_done">Backup saved</string>
+    <string name="glass_likes_restore">Restore likes</string>
+    <string name="glass_likes_restore_hint">Add liked songs from a backup file</string>
+    <string name="glass_likes_restored">Songs added: %1$d</string>
+    <string name="glass_likes_restore_failed">Couldn\'t read this file</string>
 </resources>

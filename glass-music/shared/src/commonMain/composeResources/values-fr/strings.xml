@@ -2766,4 +2766,12 @@
     <string name="glass_all">Tout</string>
     <string name="glass_like">J'aime</string>
     <string name="glass_unlike">Retirer des titres aimés</string>
+    <string name="glass_likes_section">Titres aimés</string>
+    <string name="glass_likes_backup">Sauvegarder les j’aime</string>
+    <string name="glass_likes_backup_hint">Enregistrer vos titres aimés dans un fichier</string>
+    <string name="glass_likes_backup_done">Sauvegarde enregistrée</string>
+    <string name="glass_likes_restore">Restaurer les j’aime</string>
+    <string name="glass_likes_restore_hint">Ajouter des titres aimés depuis une sauvegarde</string>
+    <string name="glass_likes_restored">Titres ajoutés : %1$d</string>
+    <string name="glass_likes_restore_failed">Impossible de lire ce fichier</string>
 </resources>

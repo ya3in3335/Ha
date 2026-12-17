@@ -39,6 +39,7 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,6 +71,11 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.glass_like
 import com.metrolist.shared.generated.resources.glass_minimize_player
 import com.metrolist.shared.generated.resources.glass_unlike
+import com.metrolist.shared.generated.resources.lyrics
+import com.metrolist.shared.generated.resources.lyrics_auto_scroll_btn
+import com.metrolist.shared.generated.resources.lyrics_not_found
+import com.metrolist.shared.generated.resources.lyrics_provided_by
+import com.metrolist.shared.generated.resources.sleep_timer
 import com.metrolist.shared.generated.resources.next
 import com.metrolist.shared.generated.resources.now_playing
 import com.metrolist.shared.generated.resources.pause
@@ -79,6 +85,10 @@ import com.metrolist.shared.generated.resources.queue
 import com.metrolist.shared.generated.resources.repeat
 import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.ui.components.SleepTimerDialog
+import com.metrolist.shared.ui.components.lyrics.LyricsView
+import com.metrolist.shared.viewmodels.PlayerViewModel
+import org.koin.compose.koinInject
 import com.metrolist.shared.ui.glass.GlassLayer
 import com.metrolist.shared.ui.glass.glass
 import com.metrolist.shared.ui.glass.glassSource
@@ -217,7 +227,9 @@ fun GlassFullPlayer(
     val scope = rememberCoroutineScope()
     val dismiss = remember { Animatable(0f) }
     val swipe = remember { Animatable(0f) }
-    var showQueue by remember { mutableStateOf(false) }
+    var body by remember { mutableStateOf(PlayerBody.ARTWORK) }
+    var showSleepTimer by remember { mutableStateOf(false) }
+    val sleepTimer by connection.sleepTimerState.collectAsStateWithLifecycle()
     val artworkScale by animateFloatAsState(if (isPlaying) 1f else 0.86f, spring(dampingRatio = 0.6f, stiffness = 300f), label = "cover")
     val closeThreshold = with(density) { 160.dp.toPx() }
 
@@ -280,21 +292,37 @@ fun GlassFullPlayer(
                         textAlign = TextAlign.Center,
                     )
                     GlassRoundButton(
+                        MetrolistIcons.Outlined.Bedtime,
+                        stringResource(Res.string.sleep_timer),
+                        onClick = { showSleepTimer = true },
+                        active = sleepTimer.isActive,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    GlassRoundButton(
+                        MetrolistIcons.Outlined.Lyrics,
+                        stringResource(Res.string.lyrics),
+                        onClick = { body = body.toggle(PlayerBody.LYRICS) },
+                        active = body == PlayerBody.LYRICS,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    GlassRoundButton(
                         MetrolistIcons.AutoMirrored.Filled.QueueMusic,
                         stringResource(Res.string.queue),
-                        onClick = { showQueue = !showQueue },
-                        active = showQueue,
+                        onClick = { body = body.toggle(PlayerBody.QUEUE) },
+                        active = body == PlayerBody.QUEUE,
                     )
                 }
 
                 AnimatedContent(
-                    targetState = showQueue,
+                    targetState = body,
                     transitionSpec = { fadeIn() togetherWith fadeOut() },
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     label = "playerBody",
-                ) { queue ->
-                    if (queue) {
+                ) { shown ->
+                    if (shown == PlayerBody.QUEUE) {
                         GlassQueue(connection, Modifier.fillMaxSize().padding(vertical = 12.dp))
+                    } else if (shown == PlayerBody.LYRICS) {
+                        GlassLyrics(Modifier.fillMaxSize().padding(vertical = 12.dp))
                     } else {
                         NeverMirrored {
                             BoxWithConstraints(
@@ -310,7 +338,7 @@ fun GlassFullPlayer(
                                     shape = RoundedCornerShape(32.dp),
                                     elevated = true,
                                     modifier =
-                                        Modifier.graphicsLayer {
+                                        Modifier.bouncyClick(onClick = { body = PlayerBody.LYRICS }).graphicsLayer {
                                             translationX = swipe.value
                                             rotationZ = swipe.value / 60f
                                             scaleX = artworkScale
@@ -349,6 +377,64 @@ fun GlassFullPlayer(
             }
         }
     }
+
+    if (showSleepTimer) {
+        SleepTimerDialog(
+            state = sleepTimer,
+            onDismiss = { showSleepTimer = false },
+            onStart = connection::startSleepTimer,
+            onStopAfterCurrentSong = connection::stopAfterCurrentSong,
+            onCancelTimer = connection::cancelSleepTimer,
+        )
+    }
+}
+
+private enum class PlayerBody {
+    ARTWORK,
+    LYRICS,
+    QUEUE,
+    ;
+
+    /** Tapping the open panel's button again goes back to the cover. */
+    fun toggle(target: PlayerBody) = if (this == target) ARTWORK else target
+}
+
+/**
+ * Synced lyrics from the engine's own lyrics providers, drawn by its [LyricsView]. Tap a line to
+ * jump there. Loaded only while this panel is open.
+ */
+@Composable
+private fun GlassLyrics(modifier: Modifier = Modifier) {
+    val viewModel = koinInject<PlayerViewModel>()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val song = state.currentSong
+    LaunchedEffect(song?.id) {
+        if (song != null) viewModel.loadLyrics(song)
+    }
+    val providedBy = state.lyricsProvider?.let { stringResource(Res.string.lyrics_provided_by, it) }
+    LyricsView(
+        noLyricsText = stringResource(Res.string.lyrics_not_found),
+        autoScrollText = stringResource(Res.string.lyrics_auto_scroll_btn),
+        lyricsProvidedBy = { name -> providedBy?.takeIf { name == state.lyricsProvider } ?: name },
+        lyrics = state.lyrics,
+        songwriters = state.lyricsSongwriters,
+        agents = state.lyricsAgents,
+        provider = state.lyricsProvider,
+        lyricsMeta = state.lyricsMeta,
+        translationProgress = state.lyricsTranslationProgress,
+        currentPositionFlow = viewModel.currentPosition,
+        positionReader = viewModel::currentPositionMs,
+        playbackSpeed = viewModel.playbackSpeed.collectAsStateWithLifecycle().value,
+        timingOffsetMs = state.lyricsOffsetMs,
+        lyricsRetimed = state.mvLyricsRetimed,
+        isPlaying = state.isPlaying,
+        onSeek = viewModel::seekToPosition,
+        isLoading = state.isLyricsLoading,
+        textColor = MaterialTheme.colorScheme.onSurface,
+        songId = song?.id,
+        isLiquidBackground = false,
+        modifier = modifier,
+    )
 }
 
 /** Saves the song on this device only (see [GlassLikes]); the heart pops when it fills. */

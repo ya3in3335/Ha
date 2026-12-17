@@ -40,6 +40,7 @@ import com.metrolist.shared.generated.resources.glass_greeting_evening
 import com.metrolist.shared.generated.resources.glass_greeting_morning
 import com.metrolist.shared.generated.resources.glass_home_empty
 import com.metrolist.shared.generated.resources.glass_jump_back_in
+import com.metrolist.shared.generated.resources.glass_likes_section
 import com.metrolist.shared.generated.resources.home_load_failed
 import com.metrolist.shared.generated.resources.quick_picks
 import com.metrolist.shared.generated.resources.retry
@@ -51,6 +52,7 @@ import java.util.Calendar
 
 private const val SHORTCUTS = 8
 private const val QUICK_PICK_ROWS = 4
+private const val LIKED_SHELF_SIZE = 12
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -93,6 +95,7 @@ fun GlassHomeScreen(
         },
         modifier = Modifier.fillMaxSize(),
     ) {
+        val liked by GlassLikes.songs.collectAsStateWithLifecycle()
         LazyColumn(state = listState, contentPadding = contentPadding, modifier = Modifier.fillMaxSize().statusBarsPadding()) {
             item(key = "header") {
                 Row(
@@ -136,6 +139,25 @@ fun GlassHomeScreen(
                                 }
                                 if (pair.size == 1) Spacer(Modifier.weight(1f))
                             }
+                        }
+                    }
+                }
+            }
+
+            if (liked.isNotEmpty()) {
+                item(key = "liked") {
+                    GlassSectionTitle(stringResource(Res.string.glass_likes_section))
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 20.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        itemsIndexed(liked.take(LIKED_SHELF_SIZE)) { index, song ->
+                            GlassItemCard(
+                                item = song,
+                                onClick = { actions.playSongs(liked, index) },
+                                onLongClick = { actions.showSongMenu(song) },
+                                size = 140.dp,
+                            )
                         }
                     }
                 }

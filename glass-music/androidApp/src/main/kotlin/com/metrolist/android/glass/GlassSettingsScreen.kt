@@ -1,6 +1,8 @@
 package com.metrolist.android.glass
 
 import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -57,6 +59,14 @@ import com.metrolist.shared.generated.resources.glass_intensity_description
 import com.metrolist.shared.generated.resources.glass_intensity_full
 import com.metrolist.shared.generated.resources.glass_intensity_light
 import com.metrolist.shared.generated.resources.glass_intensity_off
+import com.metrolist.shared.generated.resources.glass_likes_backup
+import com.metrolist.shared.generated.resources.glass_likes_backup_done
+import com.metrolist.shared.generated.resources.glass_likes_backup_hint
+import com.metrolist.shared.generated.resources.glass_likes_restore
+import com.metrolist.shared.generated.resources.glass_likes_restore_failed
+import com.metrolist.shared.generated.resources.glass_likes_restore_hint
+import com.metrolist.shared.generated.resources.glass_likes_restored
+import com.metrolist.shared.generated.resources.glass_likes_section
 import com.metrolist.shared.generated.resources.glass_playback
 import com.metrolist.shared.generated.resources.glass_sign_in_hint
 import com.metrolist.shared.generated.resources.glass_signed_in_as
@@ -73,7 +83,9 @@ import com.metrolist.shared.ui.glass.glass
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.settings.SettingsChoice
 import com.metrolist.shared.ui.theme.GlassLevel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -106,6 +118,33 @@ fun GlassSettingsScreen(
             SettingsChoice("HIGH", stringResource(Res.string.audio_quality_high)),
         )
     val languageChoices = rememberAppLanguageChoices()
+
+    // Likes live only on this device; a backup file lets them survive a reinstall or a new phone.
+    var likesStatus by remember { mutableStateOf<LikesStatus?>(null) }
+    val backupLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+            if (uri == null) return@rememberLauncherForActivityResult
+            scope.launch {
+                val saved =
+                    withContext(Dispatchers.IO) {
+                        runCatching {
+                            context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(GlassLikes.export().toByteArray()) } != null
+                        }.getOrDefault(false)
+                    }
+                likesStatus = if (saved) LikesStatus.Saved else LikesStatus.Failed
+            }
+        }
+    val restoreLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri == null) return@rememberLauncherForActivityResult
+            scope.launch {
+                val text =
+                    withContext(Dispatchers.IO) {
+                        runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() } }.getOrNull()
+                    }
+                likesStatus = text?.let(GlassLikes::import)?.let { LikesStatus.Restored(it) } ?: LikesStatus.Failed
+            }
+        }
 
     val themeTitle = stringResource(Res.string.theme_mode)
     val glassTitle = stringResource(Res.string.glass_intensity)
@@ -212,11 +251,48 @@ fun GlassSettingsScreen(
                 },
             )
         }
+
+        GlassSectionTitle(stringResource(Res.string.glass_likes_section))
+        GlassSettingsGroup {
+            val backupFileName = stringResource(Res.string.glass_likes_section)
+            GlassSettingRow(
+                icon = MetrolistIcons.Outlined.Backup,
+                title = stringResource(Res.string.glass_likes_backup),
+                value =
+                    if (likesStatus == LikesStatus.Saved) {
+                        stringResource(Res.string.glass_likes_backup_done)
+                    } else {
+                        stringResource(Res.string.glass_likes_backup_hint)
+                    },
+                onClick = { backupLauncher.launch("$backupFileName.json") },
+            )
+            GlassSettingRow(
+                icon = MetrolistIcons.Outlined.SettingsBackupRestore,
+                title = stringResource(Res.string.glass_likes_restore),
+                value =
+                    when (val status = likesStatus) {
+                        is LikesStatus.Restored -> stringResource(Res.string.glass_likes_restored, status.added)
+                        LikesStatus.Failed -> stringResource(Res.string.glass_likes_restore_failed)
+                        else -> stringResource(Res.string.glass_likes_restore_hint)
+                    },
+                onClick = { restoreLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
+            )
+        }
     }
 
     openChoice?.let { spec ->
         GlassChoiceDialog(spec, onDismiss = { openChoice = null })
     }
+}
+
+private sealed interface LikesStatus {
+    data object Saved : LikesStatus
+
+    data object Failed : LikesStatus
+
+    data class Restored(
+        val added: Int,
+    ) : LikesStatus
 }
 
 private fun List<SettingsChoice>.labelOf(id: String): String? = firstOrNull { it.id == id }?.label

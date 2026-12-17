@@ -67,6 +67,26 @@ object GlassLikes {
                     ),
                 ) + current
             }
+        save(updated)
+    }
+
+    /** The whole list as JSON, for a backup file the user keeps. */
+    fun export(): String = json.encodeToString(entries.value)
+
+    /**
+     * Adds the songs from a backup made by [export]. Songs already liked stay as they are, so
+     * restoring twice changes nothing. Returns how many songs were added, or null if the file is
+     * not a likes backup.
+     */
+    fun import(backup: String): Int? {
+        val restored = runCatching { json.decodeFromString<List<Entry>>(backup) }.getOrNull() ?: return null
+        val known = entries.value.mapTo(HashSet()) { it.id }
+        val added = restored.filter { it.id.isNotBlank() && known.add(it.id) }
+        if (added.isNotEmpty()) save((entries.value + added).sortedByDescending { it.likedAt })
+        return added.size
+    }
+
+    private fun save(updated: List<Entry>) {
         entries.value = updated
         _songs.value = updated.toSongs()
         _ids.value = updated.mapTo(HashSet()) { it.id }
