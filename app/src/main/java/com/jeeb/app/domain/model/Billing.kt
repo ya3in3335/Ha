@@ -7,10 +7,22 @@ import kotlin.math.max
 enum class PlanTier(val wire: String, val labelAr: String) {
     FREE("free", "مجاني"),
     TRADER("trader", "تاجر"),
-    BUSINESS("business", "أعمال");
+    BUSINESS("business", "أعمال"),
+    /** Delivery companies: customers with their exact location, the map, drivers invited by username. */
+    DELIVERY("delivery", "شركة توصيل");
 
     companion object {
         fun from(wire: String?) = entries.firstOrNull { it.wire == wire } ?: FREE
+    }
+}
+
+/** A shop (lists of goods) or a delivery company (also customers and the map). Set once, at creation. */
+enum class WorkspaceKind(val wire: String, val labelAr: String) {
+    SHOP("shop", "محل"),
+    DELIVERY("delivery", "شركة توصيل");
+
+    companion object {
+        fun from(wire: String?) = entries.firstOrNull { it.wire == wire } ?: SHOP
     }
 }
 
@@ -62,6 +74,13 @@ object Plans {
         PlanTier.FREE -> PlanLimits(members = 3, branches = 2, openLists = 5)
         PlanTier.TRADER -> PlanLimits(members = 10, branches = null, openLists = null)
         PlanTier.BUSINESS -> PlanLimits(members = null, branches = null, openLists = null)
+        PlanTier.DELIVERY -> PlanLimits(members = null, branches = null, openLists = null)
+    }
+
+    /** The plans offered to a workspace: shops never see the delivery plan, companies only see it. */
+    fun tiersFor(kind: WorkspaceKind): List<PlanTier> = when (kind) {
+        WorkspaceKind.SHOP -> listOf(PlanTier.FREE, PlanTier.TRADER, PlanTier.BUSINESS)
+        WorkspaceKind.DELIVERY -> listOf(PlanTier.FREE, PlanTier.DELIVERY)
     }
 
     /** What each tier gives, for the plan cards (only features that exist in the app). */
@@ -69,6 +88,10 @@ object Plans {
         PlanTier.FREE -> listOf("حتى 3 أعضاء", "فرعين", "5 قوائم مفتوحة في نفس الوقت", "المزامنة والعمل بدون إنترنت")
         PlanTier.TRADER -> listOf("حتى 10 أعضاء", "فروع بلا حدود", "قوائم بلا حدود", "سجل النشاط كامل", "كل ميزات المجاني")
         PlanTier.BUSINESS -> listOf("أعضاء بلا حدود", "فروع وقوائم بلا حدود", "أولوية في الدعم", "كل ميزات تاجر")
+        PlanTier.DELIVERY -> listOf(
+            "زبائن الشركة: الهاتف والعنوان والموقع بالضبط", "خريطة فيها كل الزبائن + الطريق والاتصال بضغطة",
+            "سائقين بلا حدود (دعوة باسم المستخدم)", "القوائم والإشعارات الفورية",
+        )
     }
 
     /**
@@ -115,12 +138,18 @@ data class WorkspacePlan(
     /** Given for free by the app owner (admin panel). */
     val gift: Boolean = false,
     val giftNote: String? = null,
+    /** Shop or delivery company (fixed when the workspace is created). */
+    val kind: WorkspaceKind = WorkspaceKind.SHOP,
 ) {
     /** A gift that runs past 2090 is shown as "for life". */
     val isLifetime: Boolean get() = (until ?: 0) > LIFETIME_AFTER
 
     fun effective(now: Long = System.currentTimeMillis()): PlanTier =
         if (tier != PlanTier.FREE && until != null && until > now) tier else PlanTier.FREE
+
+    /** Customers and the map are open while a delivery company's plan runs (the rules check the same). */
+    fun deliveryActive(now: Long = System.currentTimeMillis()): Boolean =
+        kind == WorkspaceKind.DELIVERY && effective(now) == PlanTier.DELIVERY
 
     fun daysLeft(now: Long = System.currentTimeMillis()): Int =
         if (until == null || until <= now) 0 else ceil((until - now) / Plans.DAY_MS.toDouble()).toInt()
@@ -165,10 +194,12 @@ data class BillingConfig(
         val DEFAULT_PRICES = mapOf(
             PlanTier.TRADER to mapOf(BillingPeriod.MONTH to 290, BillingPeriod.YEAR to 2900),
             PlanTier.BUSINESS to mapOf(BillingPeriod.MONTH to 790, BillingPeriod.YEAR to 7900),
+            PlanTier.DELIVERY to mapOf(BillingPeriod.MONTH to 1490, BillingPeriod.YEAR to 14900),
         )
         val DEFAULT_PRICES_USD = mapOf(
             PlanTier.TRADER to mapOf(BillingPeriod.MONTH to 400, BillingPeriod.YEAR to 3900),
             PlanTier.BUSINESS to mapOf(BillingPeriod.MONTH to 900, BillingPeriod.YEAR to 8900),
+            PlanTier.DELIVERY to mapOf(BillingPeriod.MONTH to 1500, BillingPeriod.YEAR to 14900),
         )
     }
 }

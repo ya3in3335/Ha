@@ -11,7 +11,7 @@ const val DAY = 86_400_000L
 const val LIFETIME = 4_102_444_800_000L
 
 enum class Tier(val wire: String, val ar: String) {
-    FREE("free", "مجاني"), TRADER("trader", "تاجر"), BUSINESS("business", "أعمال");
+    FREE("free", "مجاني"), TRADER("trader", "تاجر"), BUSINESS("business", "أعمال"), DELIVERY("delivery", "شركة توصيل");
     companion object { fun from(s: String?) = entries.firstOrNull { it.wire == s } ?: FREE }
 }
 
@@ -34,7 +34,13 @@ data class Shop(
     val referredBy: String? = null,
     val partnerCode: String? = null,
     val createdAt: Long? = null,
+    /** "shop" or "delivery" (a delivery company: customers + map, plan "شركة توصيل"). */
+    val kind: String = "shop",
 ) {
+    val isDelivery: Boolean get() = kind == "delivery"
+    /** Plans this workspace can be activated on. */
+    val tiers: List<Tier> get() = if (isDelivery) listOf(Tier.DELIVERY) else listOf(Tier.TRADER, Tier.BUSINESS)
+
     fun effective(now: Long = System.currentTimeMillis()): Tier =
         if (plan != Tier.FREE && until != null && until > now) plan else Tier.FREE
 
@@ -43,7 +49,7 @@ data class Shop(
     /** One-line status, e.g. "تاجر · مدفوع · حتى 12/12/2027". */
     fun status(now: Long = System.currentTimeMillis()): String {
         val e = effective(now)
-        if (e == Tier.FREE) return "مجاني"
+        if (e == Tier.FREE) return if (isDelivery) "🚚 شركة توصيل · غير مفعّلة" else "مجاني"
         val kind = when { gift -> "🎁 هدية"; trial -> "تجربة"; paidOnce -> "مدفوع"; else -> "" }
         val end = if (lifetime) "مدى الحياة" else "حتى ${fmtDate(until!!)}"
         return listOf(e.ar, kind, end).filter { it.isNotBlank() }.joinToString(" · ")
@@ -70,6 +76,7 @@ data class Config(
         val DEFAULT_PRICES = mapOf(
             Tier.TRADER to mapOf(Period.MONTH to 290, Period.YEAR to 2900),
             Tier.BUSINESS to mapOf(Period.MONTH to 790, Period.YEAR to 7900),
+            Tier.DELIVERY to mapOf(Period.MONTH to 1490, Period.YEAR to 14900),
         )
     }
 }

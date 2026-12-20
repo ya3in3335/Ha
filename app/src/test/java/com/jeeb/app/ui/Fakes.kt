@@ -73,7 +73,15 @@ class FakeWorkspaces(meUid: String = "u1") : WorkspaceRepository {
     override val activeWorkspaceId: Flow<String?> = flowOf("ws")
     private val me = Fake.members.first { it.uid == meUid }
     override suspend fun setActiveWorkspace(workspaceId: String) {}
-    override suspend fun createWorkspace(name: String) = "ws"
+    override suspend fun createWorkspace(name: String, kind: com.jeeb.app.domain.model.WorkspaceKind) = "ws"
+    val invites = MutableStateFlow<List<com.jeeb.app.domain.model.WorkspaceInvite>>(emptyList())
+    val sent = MutableStateFlow<List<com.jeeb.app.domain.model.WorkspaceInvite>>(emptyList())
+    override suspend fun inviteByUsername(workspaceId: String, username: String, role: Role) = username
+    override fun sentInvites(workspaceId: String): Flow<List<com.jeeb.app.domain.model.WorkspaceInvite>> = sent
+    override suspend fun cancelInvite(workspaceId: String, inviteeUid: String) {}
+    override val myInvites: Flow<List<com.jeeb.app.domain.model.WorkspaceInvite>> = invites
+    override suspend fun acceptInvite(workspaceId: String) {}
+    override suspend fun declineInvite(workspaceId: String) {}
     override suspend fun renameWorkspace(workspaceId: String, name: String) {}
     override fun members(workspaceId: String) = flowOf(Fake.members)
     override fun me(workspaceId: String): Flow<Member?> = flowOf(me)
@@ -183,3 +191,20 @@ class FakePlans(
 
 fun fakeGuard(plans: FakePlans = FakePlans()) =
     com.jeeb.app.domain.usecase.PlanGuard(plans, FakeWorkspaces(), FakeBranches(), FakeLists())
+
+class FakeCustomers : com.jeeb.app.domain.repository.CustomerRepository {
+    private val t = System.currentTimeMillis()
+    private fun c(id: String, name: String, phone: String, address: String, lat: Double?, lng: Double?, by: String, notes: String = "") =
+        com.jeeb.app.domain.model.Customer(id, "ws", name, phone, address, notes, lat, lng, "u2", by, t - 86_400_000, t - id.hashCode().toLong().mod(9_000_000L))
+    val state = MutableStateFlow(listOf(
+        c("c1", "مطعم الياسمين", "0555 12 34 56", "حي النصر، باب الزوار", 36.72, 3.18, "karim_01", "يستلم قبل الساعة 10 صباحاً"),
+        c("c2", "سوبيرات البركة", "0661 78 90 12", "شارع ديدوش مراد، الجزائر الوسطى", 36.76, 3.05, "purchases"),
+        c("c3", "مخبزة الأمل", "0770 45 67 89", "بئر مراد رايس", 36.73, 3.04, "karim_01", "الباب الخلفي"),
+        c("c4", "مقهى السلام", "0699 33 44 55", "الحراش", null, null, "karim_01"),
+    ))
+    override fun customers(workspaceId: String) = state
+    override fun customer(workspaceId: String, id: String) = state.map { l -> l.firstOrNull { it.id == id } }
+    override suspend fun create(workspaceId: String, draft: com.jeeb.app.domain.model.CustomerDraft) = "new"
+    override suspend fun update(workspaceId: String, id: String, draft: com.jeeb.app.domain.model.CustomerDraft) {}
+    override suspend fun delete(workspaceId: String, id: String) {}
+}

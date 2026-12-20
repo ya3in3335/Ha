@@ -41,7 +41,7 @@ private fun <T> Chips(options: List<T>, selected: T, label: (T) -> String, onPic
 /** Paid activation: the shop paid after messaging support. Amount defaults to the shop's price. */
 @Composable
 fun ActivateDialog(
-    shop: Shop, config: Config?, initialTier: Tier = Tier.TRADER, initialPeriod: Period = Period.YEAR, initialAmount: Int? = null,
+    shop: Shop, config: Config?, initialTier: Tier = shop.tiers.first(), initialPeriod: Period = Period.YEAR, initialAmount: Int? = null,
     onDismiss: () -> Unit, onConfirm: (Tier, Period, Int) -> Unit,
 ) {
     var tier by remember { mutableStateOf(initialTier) }
@@ -57,7 +57,7 @@ fun ActivateDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("الخطة", style = MaterialTheme.typography.labelLarge)
-                Chips(listOf(Tier.TRADER, Tier.BUSINESS), tier, { it.ar }) { tier = it; touched = false }
+                Chips(shop.tiers, tier, { it.ar }) { tier = it; touched = false }
                 Text("المدة", style = MaterialTheme.typography.labelLarge)
                 Chips(Period.entries, period, { it.ar }) { period = it; touched = false }
                 NumField("المبلغ المدفوع (دج)", amount, { amount = it; touched = true }, Modifier.fillMaxWidth())
@@ -74,8 +74,8 @@ private enum class GiftLen(val label: String, val days: Int?) { M1("شهر", 30)
 
 /** Free use (gift): any plan, any length, up to lifetime. */
 @Composable
-fun GiftDialog(target: String, onDismiss: () -> Unit, onConfirm: (Tier, Long, String) -> Unit) {
-    var tier by remember { mutableStateOf(Tier.BUSINESS) }
+fun GiftDialog(target: String, onDismiss: () -> Unit, tiers: List<Tier> = listOf(Tier.TRADER, Tier.BUSINESS), onConfirm: (Tier, Long, String) -> Unit) {
+    var tier by remember { mutableStateOf(tiers.last()) }
     var len by remember { mutableStateOf(GiftLen.LIFE) }
     var days by remember { mutableStateOf("60") }
     var note by remember { mutableStateOf("") }
@@ -91,7 +91,7 @@ fun GiftDialog(target: String, onDismiss: () -> Unit, onConfirm: (Tier, Long, St
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(target, style = MaterialTheme.typography.bodyMedium)
                 Text("الخطة", style = MaterialTheme.typography.labelLarge)
-                Chips(listOf(Tier.TRADER, Tier.BUSINESS), tier, { it.ar }) { tier = it }
+                Chips(tiers, tier, { it.ar }) { tier = it }
                 Text("المدة", style = MaterialTheme.typography.labelLarge)
                 Chips(GiftLen.entries.take(3), len, { it.label }) { len = it }
                 Chips(GiftLen.entries.drop(3), len, { it.label }) { len = it }

@@ -172,3 +172,66 @@ data class DashboardStats(
     val receivedItems: Int,
     val pendingItems: Int,
 )
+
+/** A delivery company's customer (workspaces/{ws}/customers/{id}). [lat]/[lng] are null until placed on the map. */
+data class Customer(
+    val id: String,
+    val workspaceId: String,
+    val name: String,
+    val phone: String,
+    val address: String,
+    val notes: String,
+    val lat: Double?,
+    val lng: Double?,
+    val createdBy: String,
+    val createdByUsername: String?,
+    val createdAt: Long?,
+    val updatedAt: Long?,
+) {
+    val hasLocation: Boolean get() = lat != null && lng != null
+}
+
+data class CustomerDraft(
+    val name: String,
+    val phone: String,
+    val address: String,
+    val notes: String,
+    val lat: Double?,
+    val lng: Double?,
+) {
+    companion object {
+        const val MAX_NAME = 80
+        const val MAX_PHONE = 20
+        const val MAX_ADDRESS = 200
+        const val MAX_NOTES = 500
+
+        /** Arabic error, or null when the draft can be saved (mirrors the security rules). */
+        fun problem(d: CustomerDraft): String? = when {
+            d.name.isBlank() -> "اكتب اسم الزبون"
+            d.name.trim().length > MAX_NAME -> "الاسم طويل بزاف"
+            d.phone.trim().length > MAX_PHONE -> "رقم الهاتف طويل بزاف"
+            d.phone.isNotBlank() && !Regex("^[+0-9 ()-]{6,20}$").matches(d.phone.trim()) -> "رقم الهاتف غير صحيح"
+            d.address.trim().length > MAX_ADDRESS -> "العنوان طويل بزاف"
+            d.notes.trim().length > MAX_NOTES -> "الملاحظات طويلة بزاف"
+            (d.lat == null) != (d.lng == null) -> "الموقع ناقص"
+            d.lat != null && (d.lat !in -90.0..90.0 || d.lng!! !in -180.0..180.0) -> "الموقع غير صحيح"
+            else -> null
+        }
+    }
+}
+
+/**
+ * An invitation sent to a user by their username (users/{uid}/workspaceInvites/{ws}).
+ * The invitee accepts (becomes a member) or declines (the invitation is deleted).
+ */
+data class WorkspaceInvite(
+    val workspaceId: String,
+    val workspaceName: String,
+    val kind: WorkspaceKind,
+    val role: Role,
+    val invitedByUsername: String?,
+    val createdAt: Long?,
+    /** Who was invited (for the admin's list of pending invitations). */
+    val inviteeUid: String = "",
+    val inviteeUsername: String? = null,
+)

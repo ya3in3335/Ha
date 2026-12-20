@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
@@ -34,7 +35,37 @@ data class TeamUi(
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class TeamViewModel @Inject constructor(private val workspaces: WorkspaceRepository) : BaseViewModel() {
+class TeamViewModel @Inject constructor(
+    private val workspaces: WorkspaceRepository,
+    private val planGuard: com.jeeb.app.domain.usecase.PlanGuard,
+) : BaseViewModel() {
+    /** Invitations by username still waiting for an answer (admins). */
+    val pending: StateFlow<List<com.jeeb.app.domain.model.WorkspaceInvite>> = workspaces.activeWorkspaceId.filterNotNull()
+        .flatMapLatest { ws -> workspaces.me(ws).flatMapLatest { me ->
+            if (me?.role == Role.ADMIN) workspaces.sentInvites(ws) else kotlinx.coroutines.flow.flowOf(emptyList())
+        } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private val _inviting = MutableStateFlow(false)
+    val inviting: StateFlow<Boolean> = _inviting
+    private val _invited = kotlinx.coroutines.channels.Channel<String>(kotlinx.coroutines.channels.Channel.CONFLATED)
+    val invited = _invited.receiveAsFlow()
+
+    fun inviteByUsername(username: String, role: Role) {
+        if (username.isBlank()) { message("اكتب اسم المستخدم"); return }
+        _inviting.value = true
+        launchSafely(onError = { _inviting.value = false; message(it) }) {
+            val ws = ws()
+            planGuard.check(ws, com.jeeb.app.domain.model.LimitKind.MEMBERS)
+            val name = workspaces.inviteByUsername(ws, username, role)
+            _inviting.value = false
+            message("أُرسلت الدعوة إلى @$name — تظهر له في التطبيق ليقبل أو يرفض")
+            _invited.send(name)
+        }
+    }
+
+    fun cancelInvite(inviteeUid: String) = launchSafely { workspaces.cancelInvite(ws(), inviteeUid); message("أُلغيت الدعوة") }
+
     val ui: StateFlow<TeamUi> = workspaces.activeWorkspaceId.filterNotNull().flatMapLatest { ws ->
         combine(workspaces.members(ws), workspaces.me(ws), workspaces.memberships) { m, me, ms ->
             TeamUi(ws, ms.firstOrNull { it.workspaceId == ws }?.workspaceName.orEmpty(), m.sortedWith(compareBy({ it.role != Role.ADMIN }, { it.username })), me, true)

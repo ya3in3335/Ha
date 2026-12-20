@@ -76,7 +76,11 @@ class DemoStore @Inject constructor(@ApplicationContext context: Context) {
     private val day = 86_400_000L
     private val now get() = System.currentTimeMillis()
 
-    val workspaceNames = MutableStateFlow(mapOf(WS to "محل المواد الغذائية"))
+    val workspaceNames = MutableStateFlow(mapOf(WS to "محل المواد الغذائية", WS_DELIVERY to "توصيل الجزائر السريع"))
+    val workspaceKinds = MutableStateFlow(mapOf(WS to com.jeeb.app.domain.model.WorkspaceKind.SHOP, WS_DELIVERY to com.jeeb.app.domain.model.WorkspaceKind.DELIVERY))
+    val customers = MutableStateFlow<List<com.jeeb.app.domain.model.Customer>>(emptyList())
+    val myInvites = MutableStateFlow<List<com.jeeb.app.domain.model.WorkspaceInvite>>(emptyList())
+    val sentInvites = MutableStateFlow<Map<String, List<com.jeeb.app.domain.model.WorkspaceInvite>>>(emptyMap())
     val members = MutableStateFlow<Map<String, List<Member>>>(emptyMap())
     val branches = MutableStateFlow<List<Branch>>(emptyList())
     val lists = MutableStateFlow<List<ShoppingList>>(emptyList())
@@ -123,6 +127,28 @@ class DemoStore @Inject constructor(@ApplicationContext context: Context) {
                 Member("demo_karim", "karim_01", "كريم", null, Role.MEMBER, Permission.memberDefaults, t - 20 * day),
                 Member("demo_buyer", "purchases", "مسؤول المشتريات", null, Role.MEMBER, Permission.memberDefaults + Permission.EDIT_ITEMS, t - 9 * day),
             ),
+            WS_DELIVERY to listOf(
+                Member("demo_samir", "samir_truck", "سمير (شاحنة 1)", null, Role.MEMBER, Permission.memberDefaults, t - 14 * day),
+                Member("demo_yahia", "yahia_dz", "يحيى (شاحنة 2)", null, Role.MEMBER, Permission.memberDefaults, t - 6 * day),
+            ),
+        )
+        fun cust(id: String, name: String, phone: String, address: String, lat: Double?, lng: Double?, by: String, byName: String, notes: String = "") =
+            com.jeeb.app.domain.model.Customer(id, WS_DELIVERY, name, phone, address, notes, lat, lng, by, byName, t - 3 * day, t - day)
+        customers.value = listOf(
+            cust("c1", "مطعم الياسمين", "0555 12 34 56", "حي النصر، باب الزوار", 36.7213, 3.1847, "demo_samir", "samir_truck", "يستلم قبل الساعة 10 صباحاً"),
+            cust("c2", "سوبيرات البركة", "0661 78 90 12", "شارع ديدوش مراد، الجزائر الوسطى", 36.7650, 3.0510, "demo_yahia", "yahia_dz"),
+            cust("c3", "مخبزة الأمل", "0770 45 67 89", "بئر مراد رايس", 36.7390, 3.0480, "demo_samir", "samir_truck", "الباب الخلفي"),
+            cust("c4", "صيدلية الشفاء", "0550 11 22 33", "حسين داي", 36.7420, 3.1000, "demo_yahia", "yahia_dz"),
+            cust("c5", "مقهى السلام", "0699 33 44 55", "الحراش", null, null, "demo_samir", "samir_truck"),
+        )
+        myInvites.value = listOf(
+            // Accept it to try the delivery-company part (customers, map, drivers).
+            com.jeeb.app.domain.model.WorkspaceInvite(WS_DELIVERY, "توصيل الجزائر السريع", com.jeeb.app.domain.model.WorkspaceKind.DELIVERY,
+                Role.ADMIN, "yahia_dz", t - 40 * 60_000),
+        )
+        sentInvites.value = mapOf(
+            WS_DELIVERY to listOf(com.jeeb.app.domain.model.WorkspaceInvite(WS_DELIVERY, "توصيل الجزائر السريع",
+                com.jeeb.app.domain.model.WorkspaceKind.DELIVERY, Role.MEMBER, "me", t - 2 * 3_600_000, "demo_rachid", "rachid_van")),
         )
         branches.value = listOf(
             Branch("b1", WS, "فرع المشروبات", "مياه، عصائر، مشروبات غازية", 0, meUid),
@@ -169,6 +195,7 @@ class DemoStore @Inject constructor(@ApplicationContext context: Context) {
     companion object {
         const val WS = "demo_ws"
         const val WS2 = "demo_ws2"
+        const val WS_DELIVERY = "demo_delivery"
     }
 }
 
@@ -219,9 +246,10 @@ class DemoWorkspaceRepository @Inject constructor(private val s: DemoStore, priv
     }
     override suspend fun setActiveWorkspace(workspaceId: String) { prefs.setActiveWorkspace(workspaceId) }
 
-    override suspend fun createWorkspace(name: String): String {
+    override suspend fun createWorkspace(name: String, kind: com.jeeb.app.domain.model.WorkspaceKind): String {
         val id = "ws_" + s.newId()
         s.workspaceNames.update { it + (id to name.trim().take(60)) }
+        s.workspaceKinds.update { it + (id to kind) }
         s.members.update { it + (id to listOf(Member(s.meUid, s.myName(), s.displayName.value, null, Role.ADMIN, Permission.entries.toSet(), System.currentTimeMillis()))) }
         s.log(id, "workspace_created", "workspace", id, name)
         prefs.setActiveWorkspace(id)
@@ -260,6 +288,84 @@ class DemoWorkspaceRepository @Inject constructor(private val s: DemoStore, priv
         if (me.role == Role.ADMIN && adminCount(workspaceId) <= 1) throw DemoError("أنت آخر مسؤول؛ عيّن مسؤولاً آخر قبل المغادرة")
         s.members.update { all -> all + (workspaceId to all[workspaceId].orEmpty().filter { it.uid != s.meUid }) }
         s.log(workspaceId, "member_left", "member", s.meUid, s.myName())
+    }
+
+    private val knownUsers = mapOf("samir_truck" to "demo_samir", "yahia_dz" to "demo_yahia", "rachid_van" to "demo_rachid",
+        "karim_01" to "demo_karim", "purchases" to "demo_buyer", "omar_driver" to "demo_omar", "amine_dz" to "demo_amine")
+
+    override suspend fun inviteByUsername(workspaceId: String, username: String, role: Role): String {
+        if (s.me(workspaceId)?.role != Role.ADMIN) throw DemoError("هذا الإجراء للمسؤول فقط")
+        val name = username.trim().removePrefix("@").lowercase()
+        if (name.isBlank()) throw DemoError("اكتب اسم المستخدم")
+        if (name == s.username?.lowercase()) throw DemoError("لا يمكنك دعوة نفسك")
+        val uid = knownUsers[name] ?: throw DemoError("لا يوجد مستخدم بهذا الاسم: @$name (جرّب omar_driver)")
+        if (s.members.value[workspaceId].orEmpty().any { it.uid == uid }) throw DemoError("@$name عضو في الفريق بالفعل")
+        val inv = com.jeeb.app.domain.model.WorkspaceInvite(workspaceId, s.workspaceNames.value[workspaceId].orEmpty(),
+            s.workspaceKinds.value[workspaceId] ?: com.jeeb.app.domain.model.WorkspaceKind.SHOP, role, s.myName(), System.currentTimeMillis(), uid, name)
+        s.sentInvites.update { m -> m + (workspaceId to (listOf(inv) + m[workspaceId].orEmpty().filter { it.inviteeUid != uid })) }
+        s.log(workspaceId, "invite_sent", "invitation", uid, name)
+        return name
+    }
+
+    override fun sentInvites(workspaceId: String): Flow<List<com.jeeb.app.domain.model.WorkspaceInvite>> = s.sentInvites.map { it[workspaceId].orEmpty() }
+
+    override suspend fun cancelInvite(workspaceId: String, inviteeUid: String) {
+        s.sentInvites.update { m -> m + (workspaceId to m[workspaceId].orEmpty().filter { it.inviteeUid != inviteeUid }) }
+    }
+
+    override val myInvites: Flow<List<com.jeeb.app.domain.model.WorkspaceInvite>> = s.myInvites
+
+    override suspend fun acceptInvite(workspaceId: String) {
+        val inv = s.myInvites.value.firstOrNull { it.workspaceId == workspaceId } ?: throw DemoError("الدعوة لم تعد موجودة")
+        s.myInvites.update { l -> l.filter { it.workspaceId != workspaceId } }
+        s.workspaceNames.update { it + (workspaceId to inv.workspaceName) }
+        s.workspaceKinds.update { it + (workspaceId to inv.kind) }
+        s.members.update { it + (workspaceId to (listOf(Member(s.meUid, s.myName(), s.displayName.value, null, inv.role,
+            if (inv.role == Role.ADMIN) Permission.entries.toSet() else Permission.memberDefaults, System.currentTimeMillis())) +
+            it[workspaceId].orEmpty().filter { m -> m.uid != s.meUid })) }
+        s.log(workspaceId, "invite_accepted", "member", s.meUid, s.myName())
+        prefs.setActiveWorkspace(workspaceId)
+    }
+
+    override suspend fun declineInvite(workspaceId: String) {
+        s.myInvites.update { l -> l.filter { it.workspaceId != workspaceId } }
+    }
+}
+
+// ── Delivery customers ───────────────────────────────────────────────────────
+
+@Singleton
+class DemoCustomerRepository @Inject constructor(private val s: DemoStore, private val plans: DemoPlanRepository) : com.jeeb.app.domain.repository.CustomerRepository {
+    override fun customers(workspaceId: String): Flow<List<com.jeeb.app.domain.model.Customer>> =
+        s.customers.map { l -> l.filter { it.workspaceId == workspaceId }.sortedBy { it.name } }
+    override fun customer(workspaceId: String, id: String): Flow<com.jeeb.app.domain.model.Customer?> =
+        s.customers.map { l -> l.firstOrNull { it.id == id } }
+
+    private fun check(ws: String, d: com.jeeb.app.domain.model.CustomerDraft) {
+        s.me(ws) ?: throw DemoError("لست عضواً في هذه الشركة")
+        if (!plans.current(ws).deliveryActive()) throw DemoError("فعّل حساب الشركة أولاً لإضافة الزبائن")
+        com.jeeb.app.domain.model.CustomerDraft.problem(d)?.let { throw DemoError(it) }
+    }
+
+    override suspend fun create(workspaceId: String, draft: com.jeeb.app.domain.model.CustomerDraft): String {
+        check(workspaceId, draft)
+        val id = s.newId(); val t = System.currentTimeMillis()
+        s.customers.update { it + com.jeeb.app.domain.model.Customer(id, workspaceId, draft.name.trim(), draft.phone.trim(), draft.address.trim(),
+            draft.notes.trim(), draft.lat, draft.lng, s.meUid, s.myName(), t, t) }
+        s.log(workspaceId, "customer_created", "customer", id, draft.name)
+        return id
+    }
+
+    override suspend fun update(workspaceId: String, id: String, draft: com.jeeb.app.domain.model.CustomerDraft) {
+        check(workspaceId, draft)
+        s.customers.update { l -> l.map { if (it.id == id) it.copy(name = draft.name.trim(), phone = draft.phone.trim(), address = draft.address.trim(),
+            notes = draft.notes.trim(), lat = draft.lat, lng = draft.lng, updatedAt = System.currentTimeMillis()) else it } }
+    }
+
+    override suspend fun delete(workspaceId: String, id: String) {
+        val c = s.customers.value.firstOrNull { it.id == id } ?: return
+        if (c.createdBy != s.meUid && s.me(workspaceId)?.role != Role.ADMIN) throw DemoError("يحذف الزبون من أضافه أو المسؤول فقط")
+        s.customers.update { l -> l.filter { it.id != id } }
     }
 }
 

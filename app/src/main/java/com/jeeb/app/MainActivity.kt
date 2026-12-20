@@ -71,6 +71,7 @@ class MainActivity : ComponentActivity() {
         val ws = intent.getStringExtra(EXTRA_WORKSPACE_ID)
         val list = intent.getStringExtra(EXTRA_LIST_ID)
         if (intent.getStringExtra(EXTRA_TYPE) == "support") appViewModel.onOpenSupport()
+        else if (intent.getStringExtra(EXTRA_TYPE) == "workspaceInvite") appViewModel.onOpenInvites()
         else if (!ws.isNullOrBlank() && !list.isNullOrBlank()) appViewModel.onOpenList(ws, list)
     }
 

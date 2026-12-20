@@ -15,6 +15,7 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.performTextInput
 import com.jeeb.app.MainActivity
 import org.junit.Rule
+import androidx.compose.ui.test.onFirst
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -85,6 +86,12 @@ class DemoFlowTest {
         waitFor("محل المواد الغذائية", substring = true)
         waitFor("وضع العرض", substring = true)
         shot("demo_02_home")
+
+        // The demo also shows an invitation from a delivery company above the lists: scroll past it.
+        waitFor("توصيل الجزائر السريع")
+        compose.onAllNodes(androidx.compose.ui.test.hasScrollAction()).onFirst()
+            .performScrollToNode(androidx.compose.ui.test.hasText("قائمة مشتريات الغد"))
+        settle()
 
         // Open the order document.
         tap("قائمة مشتريات الغد")

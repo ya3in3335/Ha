@@ -21,4 +21,9 @@ sealed interface Route {
     @Serializable data object Search : Route
     @Serializable data object Plans : Route
     @Serializable data object Support : Route
+    // Delivery companies
+    @Serializable data object Customers : Route
+    @Serializable data class DeliveryMap(val focusId: String? = null) : Route
+    @Serializable data class CustomerEditor(val ws: String, val id: String? = null) : Route
+    @Serializable data object Invites : Route
 }

@@ -81,6 +81,19 @@ service cloud.firestore {
         && p.get('manageBranches', false) is bool && p.get('viewActivity', false) is bool;
     }
     function validWorkspaceName(n) { return str(n, 2, 60) && n == n.trim(); }
+    function wsKind(ws) { return get(wsPath(ws)).data.get('kind', 'shop'); }
+    function userInvitePath(uid, ws) { return /databases/$(database)/documents/users/$(uid)/workspaceInvites/$(ws); }
+    function pendingInvitePath(ws, uid) { return /databases/$(database)/documents/workspaces/$(ws)/pendingInvites/$(uid); }
+    function validUsernameInvite(d, ws, uid) {
+      return d.keys().hasOnly(['workspaceId', 'workspaceName', 'kind', 'role', 'permissions', 'invitedBy',
+                               'invitedByUsername', 'inviteeUid', 'inviteeUsername', 'createdAt'])
+        && d.workspaceId == ws && str(d.workspaceName, 1, 60) && d.kind == wsKind(ws)
+        && validRole(d.role) && validPerms(d.permissions)
+        && d.invitedBy == me() && d.invitedByUsername == myUsername()
+        && d.inviteeUid == uid && get(userPath(uid)).data.get('username', null) != null
+        && d.inviteeUsername == get(userPath(uid)).data.username
+        && d.createdAt == request.time;
+    }
 
     // ── users ────────────────────────────────────────────────────────────────
     match /users/{userId} {
@@ -141,6 +154,16 @@ service cloud.firestore {
               && incoming().role == memberData(workspaceId).role));
         allow delete: if signedIn() && (me() == userId || isAdmin(workspaceId));
       }
+      // Invitations by username (delivery companies and shops): an admin invites @username, the
+      // invitee sees it in the app and accepts (joins, see joinsByUsernameInvite) or declines (deletes).
+      // Mirrored at workspaces/{ws}/pendingInvites/{uid} so admins can list what is still waiting.
+      match /workspaceInvites/{ws} {
+        allow read: if signedIn() && (me() == userId || isAdmin(ws));
+        allow create, update: if isAdmin(ws) && me() != userId && validUsernameInvite(incoming(), ws, userId)
+          && !exists(memberPathFor(ws, userId))
+          && getAfter(pendingInvitePath(ws, userId)).data.inviteeUid == userId;
+        allow delete: if signedIn() && (me() == userId || isAdmin(ws));
+      }
       // In-app notifications are written by the member whose action caused them.
       match /notifications/{notificationId} {
         allow read, delete: if signedIn() && me() == userId;
@@ -150,8 +173,12 @@ service cloud.firestore {
         allow create: if signedIn() && me() != userId
           && incoming().keys().hasOnly(['type', 'title', 'body', 'workspaceId', 'listId', 'read', 'createdAt', 'senderUid'])
           && incoming().type in ['listCreated', 'itemAdded', 'listUpdated', 'listCompleted',
-                                 'inviteAccepted', 'inviteRevoked', 'itemStatusChanged']
+                                 'inviteAccepted', 'inviteRevoked', 'itemStatusChanged',
+                                 'workspaceInvite', 'customerAdded']
           && str(incoming().title, 1, 160) && str(incoming().body, 0, 300)
+          // An invitation by username may only be announced to someone who really holds one.
+          && (incoming().type != 'workspaceInvite'
+              || exists(/databases/$(database)/documents/users/$(userId)/workspaceInvites/$(incoming().workspaceId)))
           && incoming().workspaceId is string && isMember(incoming().workspaceId)
           && (incoming().listId == null || incoming().listId is string)
           && incoming().read == false && incoming().senderUid == me() && incoming().createdAt == request.time;
@@ -247,11 +274,14 @@ service cloud.firestore {
       allow update: if isOwner()
         && incoming().diff(resource.data).affectedKeys().hasOnly(['plan', 'planUntil', 'trial', 'gift', 'giftNote', 'updatedAt',
                                                                   'paidOnce', 'launchLocked'])
-        && incoming().get('plan', 'free') in ['free', 'trader', 'business'];
+        && incoming().get('plan', 'free') in ['free', 'trader', 'business', 'delivery'];
       // Created together with the founder's admin member document (same batch).
       allow create: if signedIn()
-        && incoming().keys().hasOnly(['name', 'ownerUid', 'createdAt', 'updatedAt', 'plan', 'planUntil', 'trial'])
-        && (!incoming().keys().hasAny(['plan', 'planUntil', 'trial']) || grantsTrial(incoming()))
+        && incoming().keys().hasOnly(['name', 'ownerUid', 'createdAt', 'updatedAt', 'plan', 'planUntil', 'trial', 'kind'])
+        // kind is fixed at creation: a shop, or a delivery company (customers + map, paid plan 'delivery').
+        && incoming().get('kind', 'shop') in ['shop', 'delivery']
+        && (!incoming().keys().hasAny(['plan', 'planUntil', 'trial'])
+            || (incoming().get('kind', 'shop') == 'shop' && grantsTrial(incoming())))
         && incoming().ownerUid == me() && validWorkspaceName(incoming().name)
         && incoming().createdAt == request.time && incoming().updatedAt == request.time
         && myUsername() != null
@@ -264,6 +294,7 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && resource.data.get('paidOnce', false) != true
         && resource.data.get('trial', null) == null
+        && resource.data.get('kind', 'shop') == 'shop'
         && (resource.data.get('planUntil', null) == null || resource.data.planUntil < request.time)
         && grantsTrial(incoming());
       // Own referral code, reserved in the same batch.
@@ -306,9 +337,19 @@ service cloud.firestore {
             && d.invitedBy == get(invitePath(d.inviteId)).data.createdBy
             && getAfter(invitePath(d.inviteId)).data.usedCount == get(invitePath(d.inviteId)).data.usedCount + 1;
         }
+        // Accepting an invitation by username: same role/permissions, and the invitation is used up
+        // (deleted with its pendingInvites mirror) in the same batch.
+        function joinsByUsernameInvite(d) {
+          return !('inviteId' in d)
+            && exists(userInvitePath(me(), ws)) && !existsAfter(userInvitePath(me(), ws))
+            && !existsAfter(pendingInvitePath(ws, me()))
+            && d.role == get(userInvitePath(me(), ws)).data.role
+            && d.permissions == get(userInvitePath(me(), ws)).data.permissions
+            && d.invitedBy == get(userInvitePath(me(), ws)).data.invitedBy;
+        }
         allow read: if isMember(ws) || isOwner();
         allow create: if signedIn() && memberUid == me() && memberShape(incoming())
-          && (founder(incoming()) || joinsByInvite(incoming()));
+          && (founder(incoming()) || joinsByInvite(incoming()) || joinsByUsernameInvite(incoming()));
         // Admins change role/permissions; the owner always stays admin (so a workspace never loses its last admin).
         allow update: if isAdmin(ws)
           && incoming().diff(resource.data).affectedKeys().hasOnly(['role', 'permissions'])
@@ -319,6 +360,40 @@ service cloud.firestore {
           && ((isAdmin(ws) && memberUid != me()) || (memberUid == me() && isMember(ws)));
       }
 
+      // Mirror of users/{uid}/workspaceInvites/{ws}: what admins still wait an answer for.
+      match /pendingInvites/{inviteeUid} {
+        allow read: if isAdmin(ws);
+        allow create, update: if isAdmin(ws) && validUsernameInvite(incoming(), ws, inviteeUid)
+          && getAfter(userInvitePath(inviteeUid, ws)).data.createdAt == request.time;
+        allow delete: if signedIn() && (me() == inviteeUid || isAdmin(ws));
+      }
+
+      // ── delivery companies: loyal customers with phone, address and exact location ──
+      // Every member (driver) sees and adds them while the company's 'delivery' plan runs.
+      match /customers/{customerId} {
+        function deliveryOn() {
+          let w = get(wsPath(ws)).data;
+          return w.get('kind', 'shop') == 'delivery' && w.get('plan', 'free') == 'delivery'
+            && w.get('planUntil', null) is timestamp && w.planUntil > request.time;
+        }
+        function validCustomer(d) {
+          return d.keys().hasOnly(['name', 'phone', 'address', 'notes', 'lat', 'lng', 'createdBy',
+                                   'createdByUsername', 'createdAt', 'updatedBy', 'updatedAt'])
+            && d.keys().hasAll(['name', 'phone', 'address', 'notes', 'lat', 'lng'])
+            && str(d.name, 1, 80) && str(d.phone, 0, 20) && str(d.address, 0, 200) && str(d.notes, 0, 500)
+            && ((d.lat == null && d.lng == null)
+                || (d.lat is number && d.lng is number && d.lat >= -90 && d.lat <= 90 && d.lng >= -180 && d.lng <= 180))
+            && d.updatedBy == me() && d.updatedAt == request.time;
+        }
+        allow read: if isMember(ws);
+        allow create: if isMember(ws) && deliveryOn() && validCustomer(incoming())
+          && incoming().createdBy == me() && incoming().createdByUsername == myUsername()
+          && incoming().createdAt == request.time;
+        allow update: if isMember(ws) && deliveryOn() && validCustomer(incoming())
+          && unchanged(['createdBy', 'createdByUsername', 'createdAt']);
+        allow delete: if isMember(ws) && (resource.data.createdBy == me() || isAdmin(ws));
+      }
+
       match /activity/{activityId} {
         allow read: if isAdmin(ws) || can(ws, 'viewActivity');
         // Append-only log: written by the member who acted, never edited or deleted.
@@ -327,7 +402,7 @@ service cloud.firestore {
                                         'entityName', 'listId', 'previousData', 'newData', 'createdAt'])
           && incoming().actorUid == me() && incoming().actorUsername == myUsername()
           && str(incoming().action, 1, 40)
-          && incoming().entityType in ['workspace', 'member', 'invitation', 'branch', 'list', 'item']
+          && incoming().entityType in ['workspace', 'member', 'invitation', 'branch', 'list', 'item', 'customer']
           && str(incoming().entityId, 1, 128)
           && optStr(incoming(), 'entityName', 160)
           && (incoming().listId == null || incoming().listId is string)
@@ -508,7 +583,7 @@ service cloud.firestore {
       allow read: if isOwner() || (signedIn() && resource.data.uid == me());
       allow create: if signedIn() && incoming().uid == me() && isAdmin(incoming().ws)
         && incoming().keys().hasOnly(['ws', 'uid', 'username', 'plan', 'period', 'amount', 'currency', 'reference', 'status', 'createdAt'])
-        && incoming().plan in ['trader', 'business'] && incoming().period in ['month', 'year']
+        && incoming().plan in ['trader', 'business', 'delivery'] && incoming().period in ['month', 'year']
         && incoming().amount is int && incoming().amount > 0 && incoming().amount < 1000000
         && incoming().currency == 'dzd' && str(incoming().reference, 4, 60)
         && incoming().status == 'pending' && incoming().createdAt == request.time;
@@ -542,7 +617,7 @@ service cloud.firestore {
         function validRequest(r) {
           return r is map && r.keys().hasOnly(['ws', 'plan', 'period', 'amount'])
             && r.ws is string && isAdmin(r.ws)
-            && r.plan in ['trader', 'business'] && r.period in ['month', 'year']
+            && r.plan in ['trader', 'business', 'delivery'] && r.period in ['month', 'year']
             && r.amount is int && r.amount >= 0 && r.amount < 1000000;
         }
         allow read: if signedIn() && me() == uid || isOwner();

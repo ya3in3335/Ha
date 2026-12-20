@@ -54,7 +54,8 @@ class NotificationsViewModel @Inject constructor(private val repo: NotificationR
 }
 
 @Composable
-fun NotificationsScreen(onBack: () -> Unit, onOpen: (String, String) -> Unit, vm: NotificationsViewModel = hiltViewModel(), onSupport: () -> Unit = {}) {
+fun NotificationsScreen(onBack: () -> Unit, onOpen: (String, String) -> Unit, vm: NotificationsViewModel = hiltViewModel(), onSupport: () -> Unit = {},
+                        onInvites: () -> Unit = {}, onCustomers: () -> Unit = {}) {
     val items by vm.items.collectAsStateWithLifecycle()
     Scaffold(topBar = {
         JeebTopBar(stringResource(R.string.notifications_title), onBack = onBack, actions = {
@@ -68,6 +69,8 @@ fun NotificationsScreen(onBack: () -> Unit, onOpen: (String, String) -> Unit, vm
                     onClick = {
                         vm.open(n)
                         if (n.type == "support") onSupport()
+                        else if (n.type == "workspaceInvite") onInvites()
+                        else if (n.type == "customerAdded") onCustomers()
                         else if (!n.workspaceId.isNullOrBlank() && !n.listId.isNullOrBlank()) onOpen(n.workspaceId, n.listId)
                     },
                     shape = MaterialTheme.shapes.medium,

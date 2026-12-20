@@ -83,6 +83,9 @@ fun TeamScreen(onInvite: () -> Unit, onActivity: () -> Unit, vm: TeamViewModel =
     var editing by remember { mutableStateOf<Member?>(null) }
     var removing by remember { mutableStateOf<Member?>(null) }
     var renaming by remember { mutableStateOf(false) }
+    var invitingByName by remember { mutableStateOf(false) }
+    val pending by vm.pending.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { vm.invited.collect { invitingByName = false } }
     if (!ui.loaded) { LoadingBox(); return }
     val isAdmin = ui.me?.role == Role.ADMIN
 
@@ -94,11 +97,27 @@ fun TeamScreen(onInvite: () -> Unit, onActivity: () -> Unit, vm: TeamViewModel =
             })
         },
         floatingActionButton = {
-            if (isAdmin) ExtendedFloatingActionButton(onClick = onInvite, icon = { Icon(Icons.Outlined.PersonAdd, null) }, text = { Text(stringResource(R.string.team_invite)) })
+            if (isAdmin) ExtendedFloatingActionButton(onClick = { invitingByName = true }, icon = { Icon(Icons.Outlined.PersonAdd, null) }, text = { Text(stringResource(R.string.team_invite)) })
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { p ->
         LazyColumn(Modifier.padding(p), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (pending.isNotEmpty()) {
+                item { com.jeeb.app.ui.components.SectionHeader("دعوات بانتظار الرد") }
+                items(pending, key = { "inv_" + it.inviteeUid }) { inv ->
+                    Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+                        Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Avatar(inv.inviteeUsername, null, 40)
+                            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                                Text("@${inv.inviteeUsername.orEmpty()}", style = MaterialTheme.typography.titleSmall)
+                                Text("لم يرد بعد • ${inv.role.labelAr}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            TextButton(onClick = { vm.cancelInvite(inv.inviteeUid) }) { Text("إلغاء") }
+                        }
+                    }
+                }
+                item { com.jeeb.app.ui.components.SectionHeader("الأعضاء") }
+            }
             items(ui.members, key = { it.uid }) { m ->
                 val isMe = m.uid == ui.me?.uid
                 Card(
@@ -132,6 +151,10 @@ fun TeamScreen(onInvite: () -> Unit, onActivity: () -> Unit, vm: TeamViewModel =
     }
     removing?.let { m ->
         ConfirmDialog(stringResource(R.string.team_remove), stringResource(R.string.team_remove_confirm, m.username), stringResource(R.string.team_remove), { vm.remove(m.uid) }, { removing = null })
+    }
+    if (invitingByName) {
+        val inviting by vm.inviting.collectAsStateWithLifecycle()
+        InviteByUsernameDialog(inviting, onInvite = vm::inviteByUsername, onLink = { invitingByName = false; onInvite() }, onDismiss = { invitingByName = false })
     }
     if (renaming) {
         var name by remember { mutableStateOf(ui.workspaceName) }
@@ -292,4 +315,34 @@ private fun InvitationRow(inv: Invitation, onRevoke: () -> Unit, onRegenerate: (
             }
         }
     }
+}
+
+/** Invite by username only: the person gets the invitation in their app and accepts or declines. */
+@Composable
+fun InviteByUsernameDialog(inviting: Boolean, onInvite: (String, Role) -> Unit, onLink: () -> Unit, onDismiss: () -> Unit) {
+    var name by remember { mutableStateOf("") }
+    var role by remember { mutableStateOf(Role.MEMBER) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("دعوة باسم المستخدم") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("اكتب اسم المستخدم كما يظهر في حسابه. تصله الدعوة داخل التطبيق ويقبل أو يرفض.", style = MaterialTheme.typography.bodyMedium)
+                OutlinedTextField(
+                    name, { name = it.trim().take(21) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    label = { Text("اسم المستخدم") }, prefix = { Text("@") },
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Role.entries.forEach { r ->
+                        androidx.compose.material3.FilterChip(selected = role == r, onClick = { role = r }, label = { Text(r.labelAr) })
+                    }
+                }
+                TextButton(onClick = onLink) { Text("أو أرسل رابط دعوة بدلاً من ذلك") }
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = name.isNotBlank() && !inviting, onClick = { onInvite(name, role) }) { Text(if (inviting) "جارٍ الإرسال…" else "إرسال الدعوة") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }

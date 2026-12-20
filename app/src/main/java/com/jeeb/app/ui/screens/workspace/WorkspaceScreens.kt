@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.AddBusiness
 import androidx.compose.material.icons.outlined.GroupAdd
+import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -44,6 +45,7 @@ import com.jeeb.app.domain.model.Membership
 import com.jeeb.app.domain.model.Permission
 import com.jeeb.app.domain.model.Role
 import com.jeeb.app.domain.model.UserProfile
+import com.jeeb.app.domain.model.WorkspaceKind
 import com.jeeb.app.ui.components.ErrorText
 import com.jeeb.app.ui.components.JeebTopBar
 import com.jeeb.app.ui.components.LoadingButton
@@ -61,6 +63,7 @@ fun OnboardingScreen(
     onJoin: () -> Unit,
     memberships: List<Membership> = emptyList(),
     onPick: (String) -> Unit = {},
+    showInvites: Boolean = false,
 ) {
     val picking = memberships.isNotEmpty()
     Column(
@@ -84,7 +87,9 @@ fun OnboardingScreen(
             Text(stringResource(R.string.workspace_onboarding), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
         }
-        ChoiceCard(Icons.Outlined.AddBusiness, stringResource(R.string.workspace_create), stringResource(R.string.workspace_create_hint), onCreate)
+        // Invitations by username (e.g. a driver invited by a delivery company) appear right here.
+        if (showInvites) com.jeeb.app.ui.screens.delivery.InvitesCard()
+        ChoiceCard(Icons.Outlined.AddBusiness, stringResource(R.string.workspace_create), "محل أو شركة توصيل", onCreate)
         ChoiceCard(Icons.Outlined.GroupAdd, stringResource(R.string.workspace_join), stringResource(R.string.join_paste), onJoin)
     }
 }
@@ -93,7 +98,7 @@ fun OnboardingScreen(
 @Composable
 fun WorkspaceGateScreen(profile: UserProfile, onCreate: () -> Unit, onJoin: () -> Unit, vm: WorkspacePickerViewModel = hiltViewModel()) {
     val memberships by vm.memberships.collectAsStateWithLifecycle()
-    OnboardingScreen(profile, onCreate, onJoin, memberships, vm::open)
+    OnboardingScreen(profile, onCreate, onJoin, memberships, vm::open, showInvites = true)
 }
 
 @Composable
@@ -113,19 +118,42 @@ private fun ChoiceCard(icon: ImageVector, title: String, subtitle: String, onCli
 fun CreateWorkspaceScreen(onBack: () -> Unit, onCreated: () -> Unit, vm: CreateWorkspaceViewModel = hiltViewModel()) {
     val name by vm.name.collectAsStateWithLifecycle()
     val loading by vm.loading.collectAsStateWithLifecycle()
+    val kind by vm.kind.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(it) } }
     LaunchedEffect(Unit) { vm.created.collect { onCreated() } }
     Scaffold(topBar = { JeebTopBar(stringResource(R.string.workspace_create), onBack = onBack) }, snackbarHost = { SnackbarHost(snackbar) }) { p ->
-        Column(Modifier.padding(p).padding(20.dp).imePadding(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Icon(Icons.Outlined.Storefront, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.primary)
+        Column(Modifier.padding(p).verticalScroll(rememberScrollState()).padding(20.dp).imePadding(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text("ماذا تريد أن تنشئ؟", style = MaterialTheme.typography.titleMedium)
+            KindCard(Icons.Outlined.Storefront, "محل", "قوائم مشتريات وفروع وفريق المحل", kind == WorkspaceKind.SHOP) { vm.kind.value = WorkspaceKind.SHOP }
+            KindCard(Icons.Outlined.LocalShipping, "شركة توصيل", "سجّل زبائنك الأوفياء بالهاتف والموقع بالضبط، خريطة، وادعُ السائقين باسم المستخدم. (اشتراك مدفوع)",
+                kind == WorkspaceKind.DELIVERY) { vm.kind.value = WorkspaceKind.DELIVERY }
             OutlinedTextField(
                 value = name, onValueChange = { vm.name.value = it.take(60) },
-                label = { Text(stringResource(R.string.workspace_name)) },
-                placeholder = { Text(stringResource(R.string.workspace_create_hint)) },
+                label = { Text(if (kind == WorkspaceKind.DELIVERY) "اسم الشركة" else stringResource(R.string.workspace_name)) },
+                placeholder = { Text(if (kind == WorkspaceKind.DELIVERY) "مثال: توصيل الجزائر السريع" else stringResource(R.string.workspace_create_hint)) },
                 singleLine = true, modifier = Modifier.fillMaxWidth(),
             )
             LoadingButton(stringResource(R.string.workspace_create), loading, vm::create, Modifier.fillMaxWidth(), enabled = name.trim().length >= 2)
+        }
+    }
+}
+
+@Composable
+private fun KindCard(icon: ImageVector, title: String, subtitle: String, selected: Boolean, onClick: () -> Unit) {
+    Card(
+        onClick = onClick, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface),
+        border = androidx.compose.foundation.BorderStroke(if (selected) 2.dp else 1.dp,
+            if (selected) MaterialTheme.colorScheme.primary else com.jeeb.app.ui.theme.Jeeb.extras.cardBorder),
+    ) {
+        Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp))
+            Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (selected) Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary)
         }
     }
 }

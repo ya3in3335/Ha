@@ -9,6 +9,8 @@ import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -100,10 +102,19 @@ fun JeebRoot(vm: AppViewModel) {
 
 private data class Tab(val route: Route, val klass: KClass<*>, val icon: ImageVector, val label: Int)
 
-private val tabs = listOf(
+private val shopTabs = listOf(
     Tab(Route.Home, Route.Home::class, Icons.Outlined.Home, R.string.nav_home),
     Tab(Route.Lists, Route.Lists::class, Icons.AutoMirrored.Outlined.ListAlt, R.string.nav_lists),
     Tab(Route.Branches, Route.Branches::class, Icons.Outlined.Category, R.string.nav_branches),
+    Tab(Route.Team, Route.Team::class, Icons.Outlined.Groups, R.string.nav_team),
+    Tab(Route.Settings, Route.Settings::class, Icons.Outlined.Settings, R.string.nav_settings),
+)
+
+/** A delivery company swaps lists/branches for its customers and their map. */
+private val deliveryTabs = listOf(
+    Tab(Route.Home, Route.Home::class, Icons.Outlined.Home, R.string.nav_home),
+    Tab(Route.Customers, Route.Customers::class, Icons.Outlined.Storefront, R.string.nav_customers),
+    Tab(Route.DeliveryMap(), Route.DeliveryMap::class, Icons.Outlined.Map, R.string.nav_map),
     Tab(Route.Team, Route.Team::class, Icons.Outlined.Groups, R.string.nav_team),
     Tab(Route.Settings, Route.Settings::class, Icons.Outlined.Settings, R.string.nav_settings),
 )
@@ -117,6 +128,11 @@ private fun MainNav(vm: AppViewModel, gate: Gate.Main) {
     val pendingInvite by vm.pendingInvite.collectAsStateWithLifecycle()
     val listLink by vm.listLink.collectAsStateWithLifecycle()
     val ws = gate.activeWorkspaceId
+    val kind by vm.activeKind.collectAsStateWithLifecycle()
+    val delivery = kind == com.jeeb.app.domain.model.WorkspaceKind.DELIVERY
+    val tabs = if (delivery) deliveryTabs else shopTabs
+    val invitesLink by vm.invitesLink.collectAsStateWithLifecycle()
+    LaunchedEffect(invitesLink) { if (invitesLink) { vm.consumeInvitesLink(); nav.navigate(Route.Invites) } }
     val startRoute: Route = remember { if (ws == null) Route.Onboarding else Route.Home }
 
     // Route between onboarding and the main app whenever the active workspace changes.
@@ -155,6 +171,7 @@ private fun MainNav(vm: AppViewModel, gate: Gate.Main) {
                 exit = slideOutVertically(tween(220)) { it } + fadeOut(tween(180)),
             ) {
                 FloatingNavBar(
+                    tabs = tabs,
                     selectedIndex = tabs.indexOfFirst { t -> dest?.hierarchy?.any { it.hasRoute(t.klass) } == true },
                     onSelect = { tab ->
                         nav.navigate(tab.route) {
@@ -190,11 +207,20 @@ private fun MainNav(vm: AppViewModel, gate: Gate.Main) {
                     )
                 }
                 composable<Route.Home> {
-                    HomeScreen(
+                    if (delivery) com.jeeb.app.ui.screens.delivery.DeliveryHomeScreen(
+                        onCustomers = { nav.navigate(Route.Customers) { launchSingleTop = true } },
+                        onMap = { nav.navigate(Route.DeliveryMap()) { launchSingleTop = true } },
+                        onNewCustomer = { ws?.let { nav.navigate(Route.CustomerEditor(it)) } },
+                        onTeam = { nav.navigate(Route.Team) { launchSingleTop = true } },
+                        onActivate = { nav.navigate(Route.Plans) },
+                        onOpenCustomer = { id -> ws?.let { nav.navigate(Route.CustomerEditor(it, id)) } },
+                        invites = { com.jeeb.app.ui.screens.delivery.InvitesCard() },
+                    ) else HomeScreen(
                         onOpenList = { w, id -> nav.navigate(Route.ListDetails(w, id)) },
                         onCreateList = { w -> nav.navigate(Route.ListEditor(w)) },
                         onNavigate = { nav.navigate(it) },
                         nudge = { com.jeeb.app.ui.screens.plans.PlanNudgeCard({ nav.navigate(Route.Plans) }) },
+                        invites = { com.jeeb.app.ui.screens.delivery.InvitesCard() },
                     )
                 }
                 composable<Route.Lists> {
@@ -244,13 +270,34 @@ private fun MainNav(vm: AppViewModel, gate: Gate.Main) {
                 composable<Route.Invite> { InviteScreen(onBack = nav::popBackStack) }
                 composable<Route.Activity> { ActivityScreen(onBack = nav::popBackStack) }
                 composable<Route.Notifications> {
-                    NotificationsScreen(onBack = nav::popBackStack, onOpen = { w, l -> vm.onOpenList(w, l) }, onSupport = { nav.navigate(Route.Support) })
+                    NotificationsScreen(onBack = nav::popBackStack, onOpen = { w, l -> vm.onOpenList(w, l) }, onSupport = { nav.navigate(Route.Support) },
+                        onInvites = { nav.navigate(Route.Invites) }, onCustomers = { nav.navigate(Route.Customers) })
                 }
                 composable<Route.Profile> { ProfileScreen(onBack = nav::popBackStack) }
                 composable<Route.Plans> {
                     com.jeeb.app.ui.screens.plans.PlansScreen(onBack = nav::popBackStack, onOpenSupport = { nav.navigate(Route.Support) })
                 }
                 composable<Route.Support> { com.jeeb.app.ui.screens.support.SupportScreen(onBack = nav::popBackStack) }
+                composable<Route.Customers> {
+                    com.jeeb.app.ui.screens.delivery.CustomersScreen(
+                        onAdd = { ws?.let { nav.navigate(Route.CustomerEditor(it)) } },
+                        onEdit = { id -> ws?.let { nav.navigate(Route.CustomerEditor(it, id)) } },
+                        onActivate = { nav.navigate(Route.Plans) },
+                    )
+                }
+                composable<Route.DeliveryMap> { e ->
+                    com.jeeb.app.ui.screens.delivery.DeliveryMapScreen(
+                        onEdit = { id -> ws?.let { nav.navigate(Route.CustomerEditor(it, id)) } },
+                        focusId = e.toRoute<Route.DeliveryMap>().focusId,
+                    )
+                }
+                composable<Route.CustomerEditor> { e ->
+                    val r = e.toRoute<Route.CustomerEditor>()
+                    com.jeeb.app.ui.screens.delivery.CustomerEditorScreen(r.ws, r.id, onDone = nav::popBackStack)
+                }
+                composable<Route.Invites> {
+                    com.jeeb.app.ui.screens.delivery.InvitesScreen(onBack = { if (!nav.popBackStack()) nav.navigateClearing(Route.Home) }, onAccepted = { nav.navigateClearing(Route.Home) })
+                }
                 composable<Route.Search> {
                     SearchScreen(onBack = nav::popBackStack, onOpenList = { w, id -> nav.navigate(Route.ListDetails(w, id)) })
                 }
@@ -262,7 +309,7 @@ private fun MainNav(vm: AppViewModel, gate: Gate.Main) {
 
 /** Floating, rounded bottom bar; the selected tab grows into a pill with its label. */
 @Composable
-private fun FloatingNavBar(selectedIndex: Int, onSelect: (Tab) -> Unit) {
+private fun FloatingNavBar(tabs: List<Tab>, selectedIndex: Int, onSelect: (Tab) -> Unit) {
     val x = com.jeeb.app.ui.theme.Jeeb.extras
     Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp)) {
         Row(

@@ -120,7 +120,7 @@ class ScreenshotTest {
         })
     }
     @Test fun branches() = shot("09_branches") { BranchesScreen(BranchesViewModel(FakeWorkspaces(), FakeBranches(), FakeItems(), fakeGuard())) }
-    @Test fun team() = shot("10_team") { TeamScreen({}, {}, TeamViewModel(FakeWorkspaces())) }
+    @Test fun team() = shot("10_team") { TeamScreen({}, {}, TeamViewModel(FakeWorkspaces(), fakeGuard())) }
     @Test fun invite() = shot("11_invite") { InviteScreen({}, InviteViewModel(FakeWorkspaces(), FakeInvitations(), fakeGuard())) }
     @Test fun memberView() = shot("12_list_details_member") {
         ListDetailsScreen("ws", "L1", {}, {}, {}, {}, ListDetailsViewModel(FakeLists(), FakeItems(), FakeBranches(), FakeWorkspaces("u2"), listState))
@@ -155,6 +155,51 @@ class ScreenshotTest {
             ), com.jeeb.app.ui.screens.support.SupportLocal(), androidx.compose.ui.Modifier.padding(p))
         }
     }
+    // ── delivery companies ──
+    private val deliveryPlan = com.jeeb.app.domain.model.WorkspacePlan(com.jeeb.app.domain.model.PlanTier.DELIVERY,
+        System.currentTimeMillis() + 24 * 86_400_000L, kind = com.jeeb.app.domain.model.WorkspaceKind.DELIVERY)
+    private val inactiveDelivery = com.jeeb.app.domain.model.WorkspacePlan(kind = com.jeeb.app.domain.model.WorkspaceKind.DELIVERY)
+    private fun customersVm(plan: com.jeeb.app.domain.model.WorkspacePlan = deliveryPlan) =
+        com.jeeb.app.ui.screens.delivery.CustomersViewModel(FakeWorkspaces(), FakePlans(plan), FakeCustomers())
+
+    @Test fun deliveryHome() = shot("31_delivery_home") {
+        com.jeeb.app.ui.screens.delivery.DeliveryHomeScreen({}, {}, {}, {}, {}, {}, customersVm())
+    }
+    @Test fun deliveryHomeInactive() = shot("32_delivery_home_inactive") {
+        com.jeeb.app.ui.screens.delivery.DeliveryHomeScreen({}, {}, {}, {}, {}, {}, customersVm(inactiveDelivery))
+    }
+    @Test fun deliveryCustomers() = shot("33_delivery_customers") {
+        com.jeeb.app.ui.screens.delivery.CustomersScreen({}, {}, {}, customersVm())
+    }
+    @Test fun deliveryCustomerEditor() = shot("34_delivery_customer_editor") {
+        com.jeeb.app.ui.screens.delivery.CustomerEditorScreen("ws", null, {},
+            com.jeeb.app.ui.screens.delivery.CustomerEditorViewModel(FakeCustomers()).also { vm ->
+                vm.edit { it.copy(name = "مخبزة الأمل", phone = "0770 45 67 89", address = "بئر مراد رايس", notes = "الباب الخلفي") }
+            })
+    }
+    @Test fun deliveryInvites() = shot("35_delivery_invites") {
+        val ws = FakeWorkspaces().also {
+            it.invites.value = listOf(com.jeeb.app.domain.model.WorkspaceInvite("d1", "توصيل الجزائر السريع",
+                com.jeeb.app.domain.model.WorkspaceKind.DELIVERY, com.jeeb.app.domain.model.Role.MEMBER, "ahmed_store", System.currentTimeMillis()))
+        }
+        com.jeeb.app.ui.screens.delivery.InvitesScreen({}, {}, com.jeeb.app.ui.screens.delivery.InvitesViewModel(ws))
+    }
+    @Test fun deliveryCreate() = shot("37_create_delivery") {
+        CreateWorkspaceScreen({}, {}, CreateWorkspaceViewModel(FakeWorkspaces()).also {
+            it.name.value = "توصيل الجزائر السريع"; it.kind.value = com.jeeb.app.domain.model.WorkspaceKind.DELIVERY
+        })
+    }
+    @Test fun deliveryPlans() = shot("38_delivery_plans") {
+        com.jeeb.app.ui.screens.plans.PlansScreen({}, com.jeeb.app.ui.screens.plans.PlansViewModel(FakeWorkspaces(), FakePlans(inactiveDelivery), fakeGuard(), com.jeeb.app.data.demo.DemoSupportRepository()))
+    }
+    @Test fun teamPending() = shot("39_team_pending") {
+        val ws = FakeWorkspaces().also {
+            it.sent.value = listOf(com.jeeb.app.domain.model.WorkspaceInvite("ws", "x", com.jeeb.app.domain.model.WorkspaceKind.DELIVERY,
+                com.jeeb.app.domain.model.Role.MEMBER, "ahmed_store", System.currentTimeMillis(), "u9", "samir_truck"))
+        }
+        TeamScreen({}, {}, TeamViewModel(ws, fakeGuard()))
+    }
+
     @Test fun homeNudge() = shot("29_home_nudge") {
         HomeScreen({ _, _ -> }, {}, {}, HomeViewModel(FakeWorkspaces(), FakeLists(), FakeItems(), FakeActivity(), FakeNotifications())) {
             com.jeeb.app.ui.screens.plans.NudgeCard(com.jeeb.app.ui.screens.plans.NudgeUi("باقي لك واحد برك في القوائم المفتوحة (4 من 5)", "جرّب بلاش", false), {})

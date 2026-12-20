@@ -16,5 +16,8 @@ object FirestorePaths {
     fun item(ws: String, listId: String, id: String) = "workspaces/$ws/lists/$listId/items/$id"
     fun invitations(ws: String) = "workspaces/$ws/invitations"
     fun activity(ws: String) = "workspaces/$ws/activity"
+    fun workspaceInvites(uid: String) = "users/$uid/workspaceInvites"
+    fun pendingInvites(ws: String) = "workspaces/$ws/pendingInvites"
+    fun customers(ws: String) = "workspaces/$ws/customers"
     const val INVITES = "invites"
 }

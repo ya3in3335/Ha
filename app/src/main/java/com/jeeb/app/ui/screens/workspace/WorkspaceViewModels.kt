@@ -28,6 +28,7 @@ class WorkspacePickerViewModel @Inject constructor(private val repo: WorkspaceRe
 @HiltViewModel
 class CreateWorkspaceViewModel @Inject constructor(private val repo: WorkspaceRepository) : BaseViewModel() {
     val name = MutableStateFlow("")
+    val kind = MutableStateFlow(com.jeeb.app.domain.model.WorkspaceKind.SHOP)
     private val _loading = MutableStateFlow(false)
     val loading: StateFlow<Boolean> = _loading
     private val _created = Channel<String>(Channel.CONFLATED)
@@ -38,7 +39,7 @@ class CreateWorkspaceViewModel @Inject constructor(private val repo: WorkspaceRe
         if (n.length < 2) { message("اسم مساحة العمل قصير جداً"); return }
         _loading.value = true
         launchSafely(onError = { _loading.value = false; message(it) }) {
-            val id = repo.createWorkspace(n)
+            val id = repo.createWorkspace(n, kind.value)
             _created.send(id)
         }
     }

@@ -40,6 +40,8 @@ fun OffersScreen() {
     var ty by remember { mutableStateOf(cfg.prices[Tier.TRADER]!![Period.YEAR]!!.toString()) }
     var bm by remember { mutableStateOf(cfg.prices[Tier.BUSINESS]!![Period.MONTH]!!.toString()) }
     var by by remember { mutableStateOf(cfg.prices[Tier.BUSINESS]!![Period.YEAR]!!.toString()) }
+    var dm by remember { mutableStateOf((cfg.prices[Tier.DELIVERY]?.get(Period.MONTH) ?: 1490).toString()) }
+    var dy by remember { mutableStateOf((cfg.prices[Tier.DELIVERY]?.get(Period.YEAR) ?: 14900).toString()) }
     var lp by remember { mutableStateOf(cfg.launchPrice.toString()) }
     var lt by remember { mutableStateOf(cfg.launchTotal.toString()) }
     val now = System.currentTimeMillis()
@@ -63,6 +65,7 @@ fun OffersScreen() {
         Section("الأسعار (دج)") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NumField("تاجر / شهر", tm, { tm = it }, Modifier.weight(1f)); NumField("تاجر / عام", ty, { ty = it }, Modifier.weight(1f)) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NumField("أعمال / شهر", bm, { bm = it }, Modifier.weight(1f)); NumField("أعمال / عام", by, { by = it }, Modifier.weight(1f)) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NumField("شركة توصيل / شهر", dm, { dm = it }, Modifier.weight(1f)); NumField("شركة توصيل / عام", dy, { dy = it }, Modifier.weight(1f)) }
         }
         Section("سعر الإطلاق («تاجر» سنوي)") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NumField("السعر", lp, { lp = it }, Modifier.weight(1f)); NumField("لأول كم محل", lt, { lt = it }, Modifier.weight(1f)) }
@@ -85,7 +88,8 @@ fun OffersScreen() {
                 saving = true
                 val sale = n(sp).coerceIn(0, 90)
                 val next = cfg.copy(
-                    prices = mapOf(Tier.TRADER to mapOf(Period.MONTH to n(tm), Period.YEAR to n(ty)), Tier.BUSINESS to mapOf(Period.MONTH to n(bm), Period.YEAR to n(by))),
+                    prices = mapOf(Tier.TRADER to mapOf(Period.MONTH to n(tm), Period.YEAR to n(ty)), Tier.BUSINESS to mapOf(Period.MONTH to n(bm), Period.YEAR to n(by)),
+                        Tier.DELIVERY to mapOf(Period.MONTH to n(dm), Period.YEAR to n(dy))),
                     launchPrice = n(lp), launchTotal = n(lt), salePct = sale,
                     saleUntil = if (sale > 0) now + n(sd).coerceAtLeast(1) * DAY else null,
                     saleLabel = sl, promo = promo, partnerPct = n(pd).coerceIn(0, 50), whatsapp = wa, enabled = enabled,

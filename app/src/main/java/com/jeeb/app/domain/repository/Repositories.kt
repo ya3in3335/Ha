@@ -53,13 +53,33 @@ interface WorkspaceRepository {
     val memberships: Flow<List<Membership>>
     val activeWorkspaceId: Flow<String?>
     suspend fun setActiveWorkspace(workspaceId: String)
-    suspend fun createWorkspace(name: String): String
+    suspend fun createWorkspace(name: String, kind: com.jeeb.app.domain.model.WorkspaceKind = com.jeeb.app.domain.model.WorkspaceKind.SHOP): String
     suspend fun renameWorkspace(workspaceId: String, name: String)
     fun members(workspaceId: String): Flow<List<Member>>
     fun me(workspaceId: String): Flow<Member?>
     suspend fun updateMember(workspaceId: String, uid: String, role: Role, permissions: Set<Permission>)
     suspend fun removeMember(workspaceId: String, uid: String)
     suspend fun leaveWorkspace(workspaceId: String)
+
+    // ── invitations by username: the invitee accepts or declines in the app ──
+    /** Sends an invitation to @username; returns the invitee's display name. */
+    suspend fun inviteByUsername(workspaceId: String, username: String, role: Role = Role.MEMBER): String
+    /** Invitations of this workspace still waiting for an answer (admins). */
+    fun sentInvites(workspaceId: String): Flow<List<com.jeeb.app.domain.model.WorkspaceInvite>>
+    suspend fun cancelInvite(workspaceId: String, inviteeUid: String)
+    /** Invitations the signed-in user received. */
+    val myInvites: Flow<List<com.jeeb.app.domain.model.WorkspaceInvite>>
+    suspend fun acceptInvite(workspaceId: String)
+    suspend fun declineInvite(workspaceId: String)
+}
+
+/** A delivery company's customers: phone, address and exact location (shared by the company's members). */
+interface CustomerRepository {
+    fun customers(workspaceId: String): Flow<List<com.jeeb.app.domain.model.Customer>>
+    fun customer(workspaceId: String, id: String): Flow<com.jeeb.app.domain.model.Customer?>
+    suspend fun create(workspaceId: String, draft: com.jeeb.app.domain.model.CustomerDraft): String
+    suspend fun update(workspaceId: String, id: String, draft: com.jeeb.app.domain.model.CustomerDraft)
+    suspend fun delete(workspaceId: String, id: String)
 }
 
 interface InvitationRepository {

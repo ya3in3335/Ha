@@ -252,9 +252,10 @@ fun PlansContent(
     val canBuy = ui.isAdmin && ui.config.enabled
     LazyColumn(modifier, contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 40.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { StatusCard(ui, onTrial, local.busy) }
-        item { UsageCard(ui) }
+        val delivery = ui.plan.kind == com.jeeb.app.domain.model.WorkspaceKind.DELIVERY
+        if (!delivery) item { UsageCard(ui) }
         if (ui.config.salePct(ui.now) > 0 || ui.config.promo != null) item { OfferBanner(ui.config, ui.now) }
-        if (ui.config.launchLeft > 0 && ui.current != PlanTier.BUSINESS) item { LaunchBanner(ui.config) }
+        if (!delivery && ui.config.launchLeft > 0 && ui.current != PlanTier.BUSINESS) item { LaunchBanner(ui.config) }
         item {
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 BillingPeriod.entries.forEachIndexed { i, per ->
@@ -262,14 +263,14 @@ fun PlansContent(
                         selected = local.period == per, onClick = { onPeriod(per) },
                         shape = SegmentedButtonDefaults.itemShape(i, BillingPeriod.entries.size),
                     ) {
-                        val save = Plans.yearlySavingMonths(ui.config, PlanTier.TRADER)
+                        val save = Plans.yearlySavingMonths(ui.config, if (delivery) PlanTier.DELIVERY else PlanTier.TRADER)
                         val yearly = when { save == 2 -> "سنوي (شهرين بلاش)"; save > 0 -> "سنوي (وفّر $save أشهر)"; else -> per.labelAr }
                         Text(if (per == BillingPeriod.YEAR) yearly else per.labelAr)
                     }
                 }
             }
         }
-        PlanTier.entries.forEach { tier ->
+        Plans.tiersFor(ui.plan.kind).forEach { tier ->
             item(key = tier.wire) {
                 PlanCard(tier, ui, local, canBuy, onSubscribe = { onSubscribe(tier) })
             }
@@ -313,7 +314,7 @@ private fun StatusCard(ui: PlansUi, onTrial: () -> Unit, busy: Boolean) {
                 else -> "الخطة المجانية بلا مدة"
             }
             Text(line, color = Color.White.copy(alpha = .85f), style = MaterialTheme.typography.bodyMedium)
-            if (ui.isAdmin && ui.trialAvailable && ui.current == PlanTier.FREE) {
+            if (ui.isAdmin && ui.trialAvailable && ui.current == PlanTier.FREE && ui.plan.kind == com.jeeb.app.domain.model.WorkspaceKind.SHOP) {
                 Spacer(Modifier.height(6.dp))
                 Button(
                     onClick = onTrial, enabled = !busy, modifier = Modifier.fillMaxWidth().height(52.dp),
@@ -390,7 +391,7 @@ private fun LaunchBanner(config: BillingConfig) {
 
 @Composable
 private fun PlanCard(tier: PlanTier, ui: PlansUi, local: PlansLocal, canBuy: Boolean, onSubscribe: () -> Unit) {
-    val highlight = tier == PlanTier.TRADER
+    val highlight = tier == PlanTier.TRADER || tier == PlanTier.DELIVERY
     val isCurrent = ui.current == tier
     val border = if (highlight) MaterialTheme.colorScheme.primary else Jeeb.extras.cardBorder
     Card(
@@ -557,7 +558,7 @@ object NudgeText {
         val days = p.daysLeft(ui.now)
         if (p.isTrialActive(ui.now) && days <= 7) return NudgeUi("باقي $days أيام من التجربة المجانية — اشترك باش ما تحبسش الخدمة", "اشترك", days <= 3)
         if (!p.trial && ui.current != PlanTier.FREE && days <= 5) return NudgeUi("اشتراكك يكمل بعد $days أيام", "جدّد", true)
-        if (ui.current == PlanTier.BUSINESS) return null
+        if (ui.current == PlanTier.BUSINESS || p.kind == com.jeeb.app.domain.model.WorkspaceKind.DELIVERY) return null
         val n = com.jeeb.app.domain.model.PlanNudges.pick(ui.current, ui.usage) ?: return null
         val text = if (n.atLimit) "وصلت لحد ${n.kind.labelAr} في خطة «${ui.current.labelAr}» (${n.used} من ${n.max})"
         else "باقي لك واحد برك في ${n.kind.labelAr} (${n.used} من ${n.max})"

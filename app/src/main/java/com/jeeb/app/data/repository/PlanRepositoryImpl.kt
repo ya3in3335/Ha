@@ -73,6 +73,7 @@ class PlanRepositoryImpl @Inject constructor(
         if (user.get("trialUsedAt") != null) throw RemoteError("استعملت التجربة المجانية من قبل", "FAILED_PRECONDITION")
         val ws = firestore.document(FirestorePaths.workspace(workspaceId)).get().await().toPlan()
         if (ws.effective() != PlanTier.FREE) throw RemoteError("مساحة العمل هذه مفعّلة بالفعل", "FAILED_PRECONDITION")
+        if (ws.kind == com.jeeb.app.domain.model.WorkspaceKind.DELIVERY) throw RemoteError("التجربة المجانية للمحلات فقط", "FAILED_PRECONDITION")
         if (ws.trial || ws.paidOnce) throw RemoteError("مساحة العمل هذه استفادت من التجربة من قبل", "FAILED_PRECONDITION")
         firestore.batch().apply {
             update(firestore.document(FirestorePaths.workspace(workspaceId)), trialFields() + ("updatedAt" to FieldValue.serverTimestamp()))
@@ -236,6 +237,7 @@ internal fun DocumentSnapshot.toPlan(): WorkspacePlan = WorkspacePlan(
     partnerCode = getString("partnerCode"),
     gift = getBoolean("gift") == true,
     giftNote = getString("giftNote"),
+    kind = com.jeeb.app.domain.model.WorkspaceKind.from(getString("kind")),
 )
 
 internal fun DocumentSnapshot.toConfig(): BillingConfig {

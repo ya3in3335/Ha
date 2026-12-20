@@ -26,6 +26,11 @@ reference only and are **not deployed**.
 | `ownerDevices/{token}` | the app owner (admin app), `{token, email, updatedAt}` | phones that get "a customer wrote" pushes |
 | `owners/{email}` | never by clients (only `scripts/cloudshell-admin.sh` via gcloud) | app owners; a verified Google email listed here gets owner powers in the rules |
 | `workspaces/{ws}/members/{uid}` | founder (admin) or invitee (exact invited role, valid invite); admins change roles/remove | the owner always stays admin and can't be removed or leave → never zero admins |
+| `workspaces/{ws}` `kind` | creator only, fixed: `shop` (default) or `delivery` | a delivery company gets no trial; its owner activates plan `delivery` from the admin app after a message |
+| `users/{uid}/workspaceInvites/{ws}` | an admin of `ws` (as themselves) for a user with a username who isn't a member yet, with its mirror in the same batch; the invitee or an admin deletes it | invitation **by username**: `{workspaceId, workspaceName, kind, role, permissions, invitedBy, invitedByUsername, inviteeUid, inviteeUsername, createdAt}`; read by the invitee or admins |
+| `workspaces/{ws}/pendingInvites/{uid}` | same batch as the invitation above | lets admins list invitations still waiting for an answer |
+| `workspaces/{ws}/members/{uid}` (accept by username) | the invitee, with exactly the invited role/permissions, and only in the batch that deletes the invitation and its mirror | `joinsByUsernameInvite` in the rules |
+| `workspaces/{ws}/customers/{id}` | any active member while the company's `delivery` plan runs (`kind == delivery`, `plan == delivery`, `planUntil` > now); `created*` never change; delete = creator or admin | `{name, phone, address, notes, lat, lng, createdBy, createdByUsername, createdAt, updatedBy, updatedAt}`; `lat`/`lng` both null or both in range |
 | `workspaces/{ws}/activity/{id}` | the acting member, as themselves; append-only | audit log |
 | `workspaces/{ws}/branches/{id}` | client, rules-validated | name, description, order |
 | `workspaces/{ws}/lists/{id}` | client, rules-validated | title, dates, branchIds, notes, status, archived |

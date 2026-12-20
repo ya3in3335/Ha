@@ -138,7 +138,7 @@ fun ChatScreen(uid: String, username: String, onBack: () -> Unit) {
         }
     }
     activate?.let { (shop, r) ->
-        ActivateDialog(shop, config, r?.tier ?: com.jeeb.admin.Tier.TRADER, r?.period ?: com.jeeb.admin.Period.YEAR, r?.amount,
+        ActivateDialog(shop, config, r?.tier?.takeIf { it in shop.tiers } ?: shop.tiers.first(), r?.period ?: com.jeeb.admin.Period.YEAR, r?.amount,
             onDismiss = { activate = null },
             onConfirm = { tier, period, amount ->
                 activate = null
@@ -149,7 +149,7 @@ fun ChatScreen(uid: String, username: String, onBack: () -> Unit) {
             })
     }
     gift?.let { shop ->
-        GiftDialog("المحل: ${shop.name}", onDismiss = { gift = null }) { tier, until, note ->
+        GiftDialog("المحل: ${shop.name}", onDismiss = { gift = null }, tiers = shop.tiers) { tier, until, note ->
             gift = null
             ctx.run("🎁 تمّت الهدية") {
                 ctx.repo.gift(shop.id, tier, until, note)

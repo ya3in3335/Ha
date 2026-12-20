@@ -121,7 +121,7 @@ private fun ShopActions(shop: Shop, config: Config?, onDone: () -> Unit, onDismi
                 ctx.snackbar.showSnackbar("تفعّل «${tier.ar}» حتى ${fmtDate(until)}")
             }
         }
-        "gift" -> GiftDialog("المحل: ${shop.name}", onDismiss) { tier, until, note ->
+        "gift" -> GiftDialog("${if (shop.isDelivery) "الشركة" else "المحل"}: ${shop.name}", onDismiss, shop.tiers) { tier, until, note ->
             ctx.run("🎁 تمّت الهدية", onFinally = onDone) { ctx.repo.gift(shop.id, tier, until, note) }
         }
         "reset" -> ConfirmDialog("إرجاع للمجاني؟", "«${shop.name}» يرجع للخطة المجانية فوراً.", "إرجاع", onDismiss) {

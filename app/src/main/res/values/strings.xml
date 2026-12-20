@@ -93,6 +93,8 @@
     <string name="nav_home">الرئيسية</string>
     <string name="nav_lists">القوائم</string>
     <string name="nav_branches">الفروع</string>
+    <string name="nav_customers">الزبائن</string>
+    <string name="nav_map">الخريطة</string>
     <string name="nav_team">الفريق</string>
     <string name="nav_settings">الإعدادات</string>
     <string name="nav_invites">الدعوات</string>

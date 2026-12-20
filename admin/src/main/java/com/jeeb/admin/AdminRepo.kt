@@ -99,6 +99,7 @@ class AdminRepo(private val db: FirebaseFirestore = FirebaseFirestore.getInstanc
         gift = getBoolean("gift") == true, giftNote = getString("giftNote"),
         launchLocked = getBoolean("launchLocked") == true, referredBy = getString("referredBy"),
         partnerCode = getString("partnerCode"), createdAt = getTimestamp("createdAt").ms(),
+        kind = getString("kind") ?: "shop",
     )
 
     suspend fun shops(): List<Shop> = db.collection("workspaces").limit(3000).get().await().documents
@@ -197,7 +198,7 @@ class AdminRepo(private val db: FirebaseFirestore = FirebaseFirestore.getInstanc
         fun n(p: String) = (d.get(p) as? Number)?.toInt()
         val def = Config()
         return Config(
-            prices = listOf(Tier.TRADER, Tier.BUSINESS).associateWith { t ->
+            prices = listOf(Tier.TRADER, Tier.BUSINESS, Tier.DELIVERY).associateWith { t ->
                 Period.entries.associateWith { p -> n("prices.${t.wire}.${p.wire}") ?: def.prices[t]!![p]!! }
             },
             launchPrice = n("launch.price") ?: 1900, launchTotal = n("launch.total") ?: 100, launchUsed = n("launch.used") ?: 0,

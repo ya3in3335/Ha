@@ -9,6 +9,7 @@ import com.jeeb.app.domain.model.Member
 import com.jeeb.app.domain.model.Membership
 import com.jeeb.app.domain.model.Permission
 import com.jeeb.app.domain.model.Role
+import com.jeeb.app.domain.model.WorkspaceInvite
 import com.jeeb.app.domain.repository.WorkspaceRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -36,8 +37,8 @@ class WorkspaceRepositoryImpl @Inject constructor(
 
     override suspend fun setActiveWorkspace(workspaceId: String) = prefs.setActiveWorkspace(workspaceId).let { }
 
-    override suspend fun createWorkspace(name: String): String {
-        val id = backend.createWorkspace(name)
+    override suspend fun createWorkspace(name: String, kind: com.jeeb.app.domain.model.WorkspaceKind): String {
+        val id = backend.createWorkspace(name, kind)
         prefs.setActiveWorkspace(id)
         return id
     }
@@ -65,4 +66,26 @@ class WorkspaceRepositoryImpl @Inject constructor(
         backend.leaveWorkspace(workspaceId)
         prefs.setActiveWorkspace(null)
     }
+
+    // ── invitations by username ──
+    override suspend fun inviteByUsername(workspaceId: String, username: String, role: Role): String =
+        backend.inviteByUsername(workspaceId, username, role)
+
+    override fun sentInvites(workspaceId: String): Flow<List<WorkspaceInvite>> =
+        backend.pendingInvitesQuery(workspaceId).liveList { it.toWorkspaceInvite() }
+            .map { l -> l.sortedByDescending { it.createdAt ?: Long.MAX_VALUE } }
+
+    override suspend fun cancelInvite(workspaceId: String, inviteeUid: String) = backend.cancelInvite(workspaceId, inviteeUid)
+
+    override val myInvites: Flow<List<WorkspaceInvite>> = authUid.uid.flatMapLatest { uid ->
+        if (uid == null) flowOf(emptyList())
+        else backend.myInvitesQuery().liveList { it.toWorkspaceInvite() }.map { l -> l.sortedByDescending { it.createdAt ?: Long.MAX_VALUE } }
+    }
+
+    override suspend fun acceptInvite(workspaceId: String) {
+        backend.acceptUsernameInvite(workspaceId)
+        prefs.setActiveWorkspace(workspaceId)
+    }
+
+    override suspend fun declineInvite(workspaceId: String) = backend.declineInvite(workspaceId)
 }

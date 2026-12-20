@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -36,6 +38,7 @@ class AppViewModel @Inject constructor(
     private val invitations: InvitationRepository,
     prefs: SessionPreferences,
     sync: SyncRepository,
+    plans: com.jeeb.app.domain.repository.PlanRepository,
 ) : ViewModel() {
 
     val theme: StateFlow<ThemeMode> = prefs.themeMode.stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.SYSTEM)
@@ -69,4 +72,16 @@ class AppViewModel @Inject constructor(
     val supportLink: StateFlow<Boolean> = _supportLink
     fun onOpenSupport() { _supportLink.value = true }
     fun consumeSupportLink() { _supportLink.value = false }
+
+    /** Shop or delivery company: decides the bottom tabs and the home screen. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val activeKind: StateFlow<com.jeeb.app.domain.model.WorkspaceKind> = workspaces.activeWorkspaceId
+        .flatMapLatest { ws -> if (ws == null) kotlinx.coroutines.flow.flowOf(com.jeeb.app.domain.model.WorkspaceKind.SHOP) else plans.plan(ws).map { it.kind } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, com.jeeb.app.domain.model.WorkspaceKind.SHOP)
+
+    private val _invitesLink = MutableStateFlow(false)
+    /** A "you were invited" notification was tapped. */
+    val invitesLink: StateFlow<Boolean> = _invitesLink
+    fun onOpenInvites() { _invitesLink.value = true }
+    fun consumeInvitesLink() { _invitesLink.value = false }
 }

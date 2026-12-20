@@ -627,3 +627,166 @@ describe("push notifications", () => {
     await assertFails(setDoc(doc(db(ADMIN), "config/billing"), { serverUrl: "https://x.dev" }, { merge: true }));
   });
 });
+
+describe("delivery companies", () => {
+  const DWS = "dws";
+  const DRIVER = "driverUid";
+  const future = () => Timestamp.fromMillis(Date.now() + 20 * 86400000);
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const f = ctx.firestore();
+      const ts = Timestamp.now();
+      await setDoc(doc(f, `workspaces/${DWS}`), { name: "توصيل السريع", ownerUid: ADMIN, kind: "delivery", plan: "delivery", planUntil: future(), createdAt: ts });
+      await setDoc(doc(f, `workspaces/${DWS}/members/${ADMIN}`), { uid: ADMIN, role: "admin", permissions: allTrue, status: "active" });
+      await setDoc(doc(f, `users/${DRIVER}`), { uid: DRIVER, username: "samir_truck", usernameNormalized: "samir_truck" });
+      await setDoc(doc(f, "owners/boss@x.com"), { addedAt: ts });
+    });
+  });
+  const inv = (extra = {}) => ({
+    workspaceId: DWS, workspaceName: "توصيل السريع", kind: "delivery", role: "member", permissions: memberPerms,
+    invitedBy: ADMIN, invitedByUsername: "ahmed_store", inviteeUid: DRIVER, inviteeUsername: "samir_truck",
+    createdAt: serverTimestamp(), ...extra,
+  });
+  const sendInvite = (from = ADMIN, extra = {}, to = DRIVER) => {
+    const f = db(from); const b = writeBatch(f);
+    b.set(doc(f, `users/${to}/workspaceInvites/${DWS}`), inv(extra));
+    b.set(doc(f, `workspaces/${DWS}/pendingInvites/${to}`), inv(extra));
+    return b.commit();
+  };
+  const accept = (uid = DRIVER, username = "samir_truck", extra = {}) => {
+    const f = db(uid); const b = writeBatch(f);
+    b.set(doc(f, `workspaces/${DWS}/members/${uid}`), {
+      uid, username, displayName: username, photoURL: null, role: "member", permissions: memberPerms,
+      joinedAt: serverTimestamp(), invitedBy: ADMIN, status: "active", ...extra,
+    });
+    b.delete(doc(f, `users/${uid}/workspaceInvites/${DWS}`));
+    b.delete(doc(f, `workspaces/${DWS}/pendingInvites/${uid}`));
+    b.set(doc(f, `users/${uid}/memberships/${DWS}`), { workspaceId: DWS, workspaceName: "توصيل السريع", role: "member", joinedAt: serverTimestamp() });
+    b.set(doc(f, `workspaces/${DWS}/activity/j1`), activity(uid, username, { action: "invite_accepted", entityType: "member", entityId: uid, listId: null }));
+    return b.commit();
+  };
+  const customer = (uid, username, extra = {}) => ({
+    name: "مطعم الياسمين", phone: "0555 12 34 56", address: "حي النصر، باب الزوار", notes: "", lat: 36.72, lng: 3.18,
+    createdBy: uid, createdByUsername: username, createdAt: serverTimestamp(), updatedBy: uid, updatedAt: serverTimestamp(), ...extra,
+  });
+
+  it("creates a delivery company (no trial) and only as shop or delivery", async () => {
+    const f = db(MEMBER);
+    const mk = (data) => {
+      const b = writeBatch(f);
+      b.set(doc(f, `workspaces/newD`), { name: "شركة النقل", ownerUid: MEMBER, createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...data });
+      b.set(doc(f, `workspaces/newD/members/${MEMBER}`), { uid: MEMBER, username: "karim_01", displayName: "karim_01", photoURL: null, role: "admin", permissions: allTrue, joinedAt: serverTimestamp(), invitedBy: null, status: "active" });
+      return b.commit();
+    };
+    await assertFails(mk({ kind: "airline" }));
+    await assertFails(mk({ kind: "delivery", plan: "delivery", planUntil: future() }));
+    await assertSucceeds(mk({ kind: "delivery" }));
+  });
+
+  it("an admin invites by username; the invitee sees it and accepts with exactly that role", async () => {
+    await assertSucceeds(sendInvite());
+    await assertSucceeds(getDocs(collection(db(DRIVER), `users/${DRIVER}/workspaceInvites`)));
+    await assertSucceeds(getDocs(collection(db(ADMIN), `workspaces/${DWS}/pendingInvites`)));
+    await assertFails(accept(DRIVER, "samir_truck", { role: "admin", permissions: allTrue }));
+    await assertSucceeds(accept());
+    await assertSucceeds(getDoc(doc(db(DRIVER), `workspaces/${DWS}`)));
+  });
+
+  it("invitee declines; no invitation means no joining", async () => {
+    await assertFails(accept());
+    await assertSucceeds(sendInvite());
+    const f = db(DRIVER); const b = writeBatch(f);
+    b.delete(doc(f, `users/${DRIVER}/workspaceInvites/${DWS}`));
+    b.delete(doc(f, `workspaces/${DWS}/pendingInvites/${DRIVER}`));
+    await assertSucceeds(b.commit());
+    await assertFails(accept());
+  });
+
+  it("joining must use the invitation up in the same batch", async () => {
+    await assertSucceeds(sendInvite());
+    const f = db(DRIVER);
+    await assertFails(setDoc(doc(f, `workspaces/${DWS}/members/${DRIVER}`), {
+      uid: DRIVER, username: "samir_truck", displayName: "samir_truck", photoURL: null, role: "member", permissions: memberPerms,
+      joinedAt: serverTimestamp(), invitedBy: ADMIN, status: "active",
+    }));
+  });
+
+  it("only admins invite, as themselves, real users who are not members yet", async () => {
+    await assertFails(sendInvite(STRANGER, { invitedBy: STRANGER, invitedByUsername: "nadia" }));
+    await assertFails(sendInvite(ADMIN, { invitedByUsername: "someone_else" }));
+    await assertFails(sendInvite(ADMIN, { inviteeUsername: "fake_name" }));
+    await assertFails(sendInvite(ADMIN, { kind: "shop" }));
+    await assertFails(sendInvite(ADMIN, { inviteeUid: NEWBIE, inviteeUsername: null }, NEWBIE));
+    await assertFails(sendInvite(ADMIN, { inviteeUid: ADMIN }, ADMIN));
+    // the invitation needs its mirror
+    await assertFails(setDoc(doc(db(ADMIN), `users/${DRIVER}/workspaceInvites/${DWS}`), inv()));
+    // strangers cannot read someone else's invitations
+    await assertSucceeds(sendInvite());
+    await assertFails(getDocs(collection(db(STRANGER), `users/${DRIVER}/workspaceInvites`)));
+    await assertFails(getDocs(collection(db(STRANGER), `workspaces/${DWS}/pendingInvites`)));
+  });
+
+  it("an invitation notification needs a real invitation", async () => {
+    const note = { type: "workspaceInvite", title: "دعوة", body: "x", workspaceId: DWS, listId: null, read: false, createdAt: serverTimestamp(), senderUid: ADMIN };
+    await assertFails(setDoc(doc(db(ADMIN), `users/${DRIVER}/notifications/n1`), note));
+    await assertSucceeds(sendInvite());
+    await assertSucceeds(setDoc(doc(db(ADMIN), `users/${DRIVER}/notifications/n1`), note));
+  });
+
+  it("members add, edit and see customers with exact location while the plan runs", async () => {
+    await assertSucceeds(sendInvite());
+    await assertSucceeds(accept());
+    const f = db(DRIVER);
+    await assertSucceeds(setDoc(doc(f, `workspaces/${DWS}/customers/c1`), customer(DRIVER, "samir_truck")));
+    await assertSucceeds(setDoc(doc(db(ADMIN), `workspaces/${DWS}/customers/c2`), customer(ADMIN, "ahmed_store", { lat: null, lng: null })));
+    await assertSucceeds(getDocs(collection(f, `workspaces/${DWS}/customers`)));
+    await assertSucceeds(updateDoc(doc(f, `workspaces/${DWS}/customers/c2`), { lat: 36.7, lng: 3.0, updatedBy: DRIVER, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(f, `workspaces/${DWS}/customers/c2`), { createdBy: DRIVER, updatedBy: DRIVER, updatedAt: serverTimestamp() }));
+    // drivers delete only their own; admins any
+    await assertFails(deleteDoc(doc(f, `workspaces/${DWS}/customers/c2`)));
+    await assertSucceeds(deleteDoc(doc(f, `workspaces/${DWS}/customers/c1`)));
+    await assertSucceeds(deleteDoc(doc(db(ADMIN), `workspaces/${DWS}/customers/c2`)));
+  });
+
+  it("rejects bad customers, strangers and spoofed authors", async () => {
+    const a = db(ADMIN);
+    const at = (id) => doc(a, `workspaces/${DWS}/customers/${id}`);
+    await assertFails(setDoc(at("x1"), customer(ADMIN, "ahmed_store", { name: "" })));
+    await assertFails(setDoc(at("x2"), customer(ADMIN, "ahmed_store", { lat: 120 })));
+    await assertFails(setDoc(at("x3"), customer(ADMIN, "ahmed_store", { lng: null })));
+    await assertFails(setDoc(at("x4"), customer(MEMBER, "karim_01")));
+    await assertFails(setDoc(at("x5"), customer(ADMIN, "ahmed_store", { secret: 1 })));
+    await assertFails(setDoc(doc(db(STRANGER), `workspaces/${DWS}/customers/x6`), customer(STRANGER, "nadia")));
+    await assertFails(getDocs(collection(db(STRANGER), `workspaces/${DWS}/customers`)));
+  });
+
+  it("customers are locked until the owner activates the delivery plan", async () => {
+    await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), `workspaces/${DWS}`), { plan: "free", planUntil: null }));
+    await assertFails(setDoc(doc(db(ADMIN), `workspaces/${DWS}/customers/c1`), customer(ADMIN, "ahmed_store")));
+    // a shop cannot hold customers even with the delivery plan, and admins cannot self-activate
+    await assertFails(updateDoc(doc(db(ADMIN), `workspaces/${DWS}`), { plan: "delivery", planUntil: future(), updatedAt: serverTimestamp() }));
+    const boss = env.authenticatedContext("bossUid", { email: "boss@x.com", email_verified: true }).firestore();
+    await assertSucceeds(updateDoc(doc(boss, `workspaces/${DWS}`), { plan: "delivery", planUntil: future(), gift: true, updatedAt: serverTimestamp() }));
+    await assertSucceeds(setDoc(doc(db(ADMIN), `workspaces/${DWS}/customers/c1`), customer(ADMIN, "ahmed_store")));
+    await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), `workspaces/${WS}`), { plan: "delivery", planUntil: future() }));
+    await assertFails(setDoc(doc(db(ADMIN), `workspaces/${WS}/customers/c1`), customer(ADMIN, "ahmed_store")));
+  });
+
+  it("the company manager requests activation of the delivery plan by message", async () => {
+    const f = db(ADMIN);
+    await assertSucceeds(setDoc(doc(f, `support/${ADMIN}/messages/m1`), {
+      from: "user", text: "نحب نفعّل شركة التوصيل", at: serverTimestamp(), request: { ws: DWS, plan: "delivery", period: "month", amount: 1490 },
+    }));
+    await assertFails(setDoc(doc(f, `support/${ADMIN}/messages/m2`), {
+      from: "user", text: "x", at: serverTimestamp(), request: { ws: DWS, plan: "platinum", period: "month", amount: 1 },
+    }));
+  });
+
+  it("a delivery company cannot start the shop trial", async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), `workspaces/${DWS}`), { name: "توصيل السريع", ownerUid: ADMIN, kind: "delivery", createdAt: Timestamp.now() }));
+    const f = db(ADMIN); const b = writeBatch(f);
+    b.update(doc(f, `workspaces/${DWS}`), { plan: "trader", trial: true, planUntil: Timestamp.fromMillis(Date.now() + 29 * 86400000), updatedAt: serverTimestamp() });
+    b.update(doc(f, `users/${ADMIN}`), { trialUsedAt: serverTimestamp() });
+    await assertFails(b.commit());
+  });
+});

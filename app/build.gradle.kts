@@ -157,6 +157,9 @@ dependencies {
     implementation(libs.androidx.credentials.play)
     implementation(libs.googleid)
     implementation(libs.coil.compose)
+    // Delivery companies: free OpenStreetMap map + the phone's current location.
+    implementation(libs.osmdroid)
+    implementation(libs.play.services.location)
 
     testImplementation(libs.junit)
     testImplementation(libs.truth)

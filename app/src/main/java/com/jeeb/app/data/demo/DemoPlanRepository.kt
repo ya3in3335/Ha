@@ -18,7 +18,7 @@ import javax.inject.Singleton
 
 /** Demo plans: the sample workspace starts on the free plan; nothing is charged. */
 @Singleton
-class DemoPlanRepository @Inject constructor() : PlanRepository {
+class DemoPlanRepository @Inject constructor(private val store: DemoStore) : PlanRepository {
     private val plans = MutableStateFlow<Map<String, WorkspacePlan>>(emptyMap())
     private val trialUsed = MutableStateFlow(false)
     private val _config = MutableStateFlow(BillingConfig(launchUsed = 37, baridi = com.jeeb.app.domain.model.BaridiInfo("صاحب التطبيق", "00799999000000000000", "اكتب اسم محلك في خانة الملاحظة")))
@@ -33,16 +33,26 @@ class DemoPlanRepository @Inject constructor() : PlanRepository {
             java.util.UUID.randomUUID().toString(), tier, period, amount, reference.trim(), "pending", System.currentTimeMillis())) + requests.value
     }
 
-    override fun plan(workspaceId: String): Flow<WorkspacePlan> = plans.map { it[workspaceId] ?: WorkspacePlan() }
+    override fun plan(workspaceId: String): Flow<WorkspacePlan> =
+        kotlinx.coroutines.flow.combine(plans, store.workspaceKinds) { _, _ -> current(workspaceId) }
+
+    /** The sample delivery company runs on an active plan so its customers and map can be tried. */
+    fun current(ws: String): WorkspacePlan {
+        val kind = store.workspaceKinds.value[ws] ?: com.jeeb.app.domain.model.WorkspaceKind.SHOP
+        val base = plans.value[ws] ?: if (ws == DemoStore.WS_DELIVERY)
+            WorkspacePlan(tier = PlanTier.DELIVERY, until = System.currentTimeMillis() + 25 * Plans.DAY_MS, gift = true) else WorkspacePlan()
+        return base.copy(kind = kind)
+    }
     override val config: Flow<BillingConfig> = _config
     override val trialAvailable: Flow<Boolean> = trialUsed.map { !it }
     override val paymentsAvailable: Boolean = true
 
-    private fun get(ws: String) = plans.value[ws] ?: WorkspacePlan()
+    private fun get(ws: String) = current(ws)
     private fun set(ws: String, p: WorkspacePlan) = plans.update { it + (ws to p) }
 
     override suspend fun startTrial(workspaceId: String) {
         if (trialUsed.value) throw DemoError("استعملت التجربة المجانية من قبل")
+        if (get(workspaceId).kind == com.jeeb.app.domain.model.WorkspaceKind.DELIVERY) throw DemoError("التجربة المجانية للمحلات فقط")
         trialUsed.value = true
         set(workspaceId, get(workspaceId).copy(tier = PlanTier.TRADER, trial = true,
             until = System.currentTimeMillis() + Plans.TRIAL_DAYS * Plans.DAY_MS))

@@ -90,15 +90,18 @@ class ServerlessBackend @Inject constructor(
     }
 
     // ── workspaces ─────────────────────────────────────────────────────────
-    suspend fun createWorkspace(rawName: String): String = guard {
+    suspend fun createWorkspace(rawName: String, kind: com.jeeb.app.domain.model.WorkspaceKind = com.jeeb.app.domain.model.WorkspaceKind.SHOP): String = guard {
         val name = workspaceName(rawName)
         val me = me()
         val wsRef = firestore.collection("workspaces").document()
         val ws = wsRef.id
         firestore.batch().apply {
             // A user's first workspace starts with the 30-day Trader trial (once per user, checked by the rules).
-            val trial = if (me.trialUsed) emptyMap() else com.jeeb.app.data.repository.PlanRepositoryImpl.trialFields()
-            set(wsRef, mapOf("name" to name, "ownerUid" to me.uid, "createdAt" to FieldValue.serverTimestamp(), "updatedAt" to FieldValue.serverTimestamp()) + trial)
+            // A delivery company has no trial: its customers open once the owner activates its plan.
+            val delivery = kind == com.jeeb.app.domain.model.WorkspaceKind.DELIVERY
+            val trial = if (me.trialUsed || delivery) emptyMap() else com.jeeb.app.data.repository.PlanRepositoryImpl.trialFields()
+            set(wsRef, mapOf("name" to name, "ownerUid" to me.uid, "createdAt" to FieldValue.serverTimestamp(), "updatedAt" to FieldValue.serverTimestamp(),
+                "kind" to kind.wire) + trial)
             if (trial.isNotEmpty()) update(doc(FirestorePaths.user(me.uid)), "trialUsedAt", FieldValue.serverTimestamp())
             set(doc("${FirestorePaths.members(ws)}/${me.uid}"), mapOf(
                 "uid" to me.uid, "username" to me.username, "displayName" to me.displayName, "photoURL" to me.photoUrl,
@@ -268,6 +271,92 @@ class ServerlessBackend @Inject constructor(
         notify(ws, "inviteAccepted", "عضو جديد", "انضم @${me.username} إلى $wsName", onlyAdmins = true)
         ws
     }
+
+    // ── invitations by username (accept / decline inside the app) ──────────
+    /** Invites @username into [ws]; returns their display name. */
+    suspend fun inviteByUsername(ws: String, rawUsername: String, role: Role): String = guard {
+        val me = me()
+        val normalized = UsernameValidator.normalize(rawUsername.trim().removePrefix("@"))
+        if (normalized.isBlank()) throw RemoteError("اكتب اسم المستخدم", "INVALID_ARGUMENT")
+        val target = doc(FirestorePaths.username(normalized)).get().await()
+        val targetUid = target.getString("uid") ?: throw RemoteError("لا يوجد مستخدم بهذا الاسم: @$normalized", "NOT_FOUND")
+        val targetName = target.getString("username") ?: normalized
+        if (targetUid == me.uid) throw RemoteError("لا يمكنك دعوة نفسك", "INVALID_ARGUMENT")
+        if (isActiveMember(ws, targetUid)) throw RemoteError("@$targetName عضو في الفريق بالفعل", "ALREADY_EXISTS")
+        val wsSnap = doc(FirestorePaths.workspace(ws)).get().await()
+        val wsName = wsSnap.getString("name").orEmpty()
+        val kind = wsSnap.getString("kind") ?: "shop"
+        val perms = if (role == Role.ADMIN) ADMIN_PERMS else Permission.memberDefaults.let { d -> Permission.entries.associate { it.key to (it in d) } }
+        val data = mapOf(
+            "workspaceId" to ws, "workspaceName" to wsName, "kind" to kind, "role" to role.wire, "permissions" to perms,
+            "invitedBy" to me.uid, "invitedByUsername" to me.username, "inviteeUid" to targetUid, "inviteeUsername" to targetName,
+            "createdAt" to FieldValue.serverTimestamp(),
+        )
+        firestore.batch().apply {
+            set(doc("${FirestorePaths.workspaceInvites(targetUid)}/$ws"), data)
+            set(doc("${FirestorePaths.pendingInvites(ws)}/$targetUid"), data)
+        }.commit().await()
+        runCatching { activityRef(ws).set(activity(me, "invite_sent", "invitation", targetUid, targetName)).await() }
+        notifyUser(targetUid, ws, "workspaceInvite", "دعوة للانضمام", "@${me.username} يدعوك للانضمام إلى «$wsName»")
+        targetName
+    }
+
+    fun pendingInvitesQuery(ws: String): Query = firestore.collection(FirestorePaths.pendingInvites(ws))
+    fun myInvitesQuery(): Query = firestore.collection(FirestorePaths.workspaceInvites(uid()))
+
+    suspend fun cancelInvite(ws: String, inviteeUid: String) = guard {
+        firestore.batch().apply {
+            delete(doc("${FirestorePaths.workspaceInvites(inviteeUid)}/$ws"))
+            delete(doc("${FirestorePaths.pendingInvites(ws)}/$inviteeUid"))
+        }.commit().await()
+        Unit
+    }
+
+    suspend fun declineInvite(ws: String) = guard {
+        val uid = uid()
+        firestore.batch().apply {
+            delete(doc("${FirestorePaths.workspaceInvites(uid)}/$ws"))
+            delete(doc("${FirestorePaths.pendingInvites(ws)}/$uid"))
+        }.commit().await()
+        Unit
+    }
+
+    suspend fun acceptUsernameInvite(ws: String): String = guard {
+        val me = me()
+        val invRef = doc("${FirestorePaths.workspaceInvites(me.uid)}/$ws")
+        val inv = invRef.get().await()
+        if (!inv.exists()) throw RemoteError("الدعوة لم تعد موجودة", "NOT_FOUND")
+        val role = inv.getString("role") ?: "member"
+        val wsName = inv.getString("workspaceName").orEmpty()
+        firestore.batch().apply {
+            set(doc("${FirestorePaths.members(ws)}/${me.uid}"), mapOf(
+                "uid" to me.uid, "username" to me.username, "displayName" to me.displayName, "photoURL" to me.photoUrl,
+                "role" to role, "permissions" to inv.get("permissions"), "joinedAt" to FieldValue.serverTimestamp(),
+                "invitedBy" to inv.getString("invitedBy"), "status" to "active",
+            ))
+            delete(invRef)
+            delete(doc("${FirestorePaths.pendingInvites(ws)}/${me.uid}"))
+            set(doc("${FirestorePaths.memberships(me.uid)}/$ws"), membership(ws, wsName, role))
+            set(activityRef(ws), activity(me, "invite_accepted", "member", me.uid, me.username, next = mapOf("role" to role)))
+        }.commit().await()
+        notify(ws, "inviteAccepted", "عضو جديد", "انضم @${me.username} إلى $wsName", onlyAdmins = true)
+        ws
+    }
+
+    /** One in-app notification (+ push) for a single user. Best effort. */
+    private suspend fun notifyUser(target: String, ws: String, type: String, title: String, body: String) {
+        runCatching {
+            val ref = firestore.collection(FirestorePaths.notifications(target)).document()
+            ref.set(mapOf(
+                "type" to type, "title" to title.take(160), "body" to body.take(300), "workspaceId" to ws,
+                "listId" to null, "read" to false, "createdAt" to FieldValue.serverTimestamp(), "senderUid" to uid(),
+            )).await()
+            push.notify(listOf(ref.path))
+        }
+    }
+
+    /** Username of the signed-in user (stamped on customers they add). */
+    suspend fun myUsername(): String = guard { me().username }
 
     private suspend fun isActiveMember(ws: String, uid: String): Boolean = try {
         val s = doc("${FirestorePaths.members(ws)}/$uid").get().await()
