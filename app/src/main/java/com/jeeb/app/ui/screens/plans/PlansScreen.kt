@@ -111,6 +111,11 @@ data class PlansUi(
     val shopName: String = "",
 ) {
     val current: PlanTier get() = plan.effective(now)
+
+    /** A running paid (or gifted) plan: no more sales talk — the sale and launch-price cards are for those still deciding. */
+    val paidActive: Boolean get() = current != PlanTier.FREE && !plan.isTrialActive(now)
+    val showOffer: Boolean get() = !paidActive && (config.salePct(now) > 0 || config.promo != null)
+    val showLaunch: Boolean get() = !paidActive && plan.kind != com.jeeb.app.domain.model.WorkspaceKind.DELIVERY && config.launchLeft > 0
 }
 
 data class PlansLocal(
@@ -254,8 +259,8 @@ fun PlansContent(
         item { StatusCard(ui, onTrial, local.busy) }
         val delivery = ui.plan.kind == com.jeeb.app.domain.model.WorkspaceKind.DELIVERY
         if (!delivery) item { UsageCard(ui) }
-        if (ui.config.salePct(ui.now) > 0 || ui.config.promo != null) item { OfferBanner(ui.config, ui.now) }
-        if (!delivery && ui.config.launchLeft > 0 && ui.current != PlanTier.BUSINESS) item { LaunchBanner(ui.config) }
+        if (ui.showOffer) item { OfferBanner(ui.config, ui.now) }
+        if (ui.showLaunch) item { LaunchBanner(ui.config) }
         item {
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 BillingPeriod.entries.forEachIndexed { i, per ->

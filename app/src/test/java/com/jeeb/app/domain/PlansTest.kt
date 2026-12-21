@@ -84,4 +84,23 @@ class PlansTest {
         assertFalse(WorkspacePlan(paidOnce = true).canEnterCode)
         assertFalse(WorkspacePlan(referredBy = "AAAAAA").canEnterCode)
     }
+
+    @Test fun offersDisappearOnceAPlanIsActivated() {
+        val sale = cfg.copy(salePctRaw = 20, promo = "عرض")
+        fun ui(p: WorkspacePlan) = com.jeeb.app.ui.screens.plans.PlansUi(loading = false, plan = p, config = sale, now = now)
+        val free = ui(WorkspacePlan())
+        assertTrue(free.showOffer); assertTrue(free.showLaunch)
+        val trial = ui(WorkspacePlan(PlanTier.TRADER, now + 10 * day, trial = true))
+        assertTrue(trial.showOffer); assertTrue(trial.showLaunch)
+        // activated from the admin app: trader, business, gift or a delivery company — no more offers
+        listOf(
+            WorkspacePlan(PlanTier.TRADER, now + 365 * day, paidOnce = true),
+            WorkspacePlan(PlanTier.BUSINESS, now + 30 * day, paidOnce = true),
+            WorkspacePlan(PlanTier.TRADER, now + 30 * day, gift = true),
+            WorkspacePlan(PlanTier.DELIVERY, now + 30 * day, paidOnce = true, kind = com.jeeb.app.domain.model.WorkspaceKind.DELIVERY),
+        ).forEach { p -> val u = ui(p); assertFalse(u.showOffer); assertFalse(u.showLaunch) }
+        // expired: back to free, the offers come back
+        val expired = ui(WorkspacePlan(PlanTier.TRADER, now - day, paidOnce = true))
+        assertTrue(expired.showOffer); assertTrue(expired.showLaunch)
+    }
 }
