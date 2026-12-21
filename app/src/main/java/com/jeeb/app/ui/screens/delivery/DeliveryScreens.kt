@@ -92,8 +92,6 @@ import com.jeeb.app.ui.components.LoadingButton
 import com.jeeb.app.ui.components.SectionHeader
 import com.jeeb.app.ui.theme.Jeeb
 import kotlinx.coroutines.launch
-import org.osmdroid.util.GeoPoint
-import org.osmdroid.views.MapView
 
 // ── invitations by username ──────────────────────────────────────────────────
 
@@ -374,17 +372,11 @@ fun CustomerEditorScreen(workspaceId: String, customerId: String?, onDone: () ->
             if (ui.lat != null && ui.lng != null) {
                 Card(shape = RoundedCornerShape(22.dp)) {
                     Box(Modifier.fillMaxWidth().height(190.dp)) {
-                        val point = GeoPoint(ui.lat!!, ui.lng!!)
+                        val point = Geo(ui.lat!!, ui.lng!!)
                         val pin = MaterialTheme.colorScheme.error.toArgb()
-                        OsmMap(Modifier.fillMaxSize(), onMap = { m ->
-                            m.controller.setZoom(17.0); m.controller.setCenter(point)
-                            m.overlays.removeAll { it is org.osmdroid.views.overlay.Marker }
-                            m.overlays += org.osmdroid.views.overlay.Marker(m).apply {
-                                position = point; setAnchor(org.osmdroid.views.overlay.Marker.ANCHOR_CENTER, org.osmdroid.views.overlay.Marker.ANCHOR_BOTTOM)
-                                icon?.mutate()?.setTint(pin)
-                            }
-                            m.setMultiTouchControls(false); m.setOnTouchListener { _, _ -> true }
-                        })
+                        var handle by remember { mutableStateOf<MapHandle?>(null) }
+                        JeebMap(Modifier.fillMaxSize(), start = point, startZoom = 17.0, startTilt = 50.0, interactive = false, onReady = { handle = it })
+                        LaunchedEffect(handle, point) { handle?.let { it.setPin(point, pin); it.moveTo(point, 17.0, animate = false, tilt = 50.0) } }
                     }
                 }
                 Text("%.5f , %.5f".format(java.util.Locale.US, ui.lat, ui.lng), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -404,7 +396,7 @@ fun CustomerEditorScreen(workspaceId: String, customerId: String?, onDone: () ->
     }
     if (picking) {
         LocationPickerDialog(
-            initial = ui.lat?.let { GeoPoint(it, ui.lng!!) },
+            initial = ui.lat?.let { Geo(it, ui.lng!!) },
             onDismiss = { picking = false },
             onPicked = { g -> vm.setLocation(g.latitude, g.longitude); picking = false },
         )
@@ -413,10 +405,11 @@ fun CustomerEditorScreen(workspaceId: String, customerId: String?, onDone: () ->
 
 /** Full-screen map: move it under the pin (or jump to "my location"), then confirm. */
 @Composable
-fun LocationPickerDialog(initial: GeoPoint?, onDismiss: () -> Unit, onPicked: (GeoPoint) -> Unit) {
+fun LocationPickerDialog(initial: Geo?, onDismiss: () -> Unit, onPicked: (Geo) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var map by remember { mutableStateOf<MapView?>(null) }
+    var map by remember { mutableStateOf<MapHandle?>(null) }
+    var threeD by remember { mutableStateOf(false) }
     var locating by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     fun goToMe() {
@@ -425,18 +418,18 @@ fun LocationPickerDialog(initial: GeoPoint?, onDismiss: () -> Unit, onPicked: (G
             val g = currentLocation(context)
             locating = false
             if (g == null) error = "تعذّر تحديد موقعك. شغّل الـ GPS وحاول مرة أخرى"
-            else map?.controller?.animateTo(g, 18.0, 600L)
+            else map?.let { it.showMe(g); it.moveTo(g, 18.0) }
         }
     }
     val askPermission = rememberLocationPermission { granted -> if (granted) goToMe() else error = "اسمح للتطبيق بالوصول للموقع" }
-    LaunchedEffect(Unit) { if (initial == null && hasLocationPermission(context)) goToMe() }
+    LaunchedEffect(map) { if (map != null && initial == null && hasLocationPermission(context)) goToMe() }
 
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Box(Modifier.fillMaxSize()) {
-            OsmMap(Modifier.fillMaxSize(), onCreate = { m ->
-                map = m
-                if (initial != null) { m.controller.setZoom(18.0); m.controller.setCenter(initial) }
-            })
+            JeebMap(
+                Modifier.fillMaxSize(), start = initial ?: DefaultCenter, startZoom = if (initial != null) 18.0 else 12.0,
+                onReady = { map = it },
+            )
             Box(Modifier.align(Alignment.Center)) { CenterPin() }
             Row(
                 Modifier.fillMaxWidth().statusBarsPadding().padding(12.dp),
@@ -444,16 +437,17 @@ fun LocationPickerDialog(initial: GeoPoint?, onDismiss: () -> Unit, onPicked: (G
             ) {
                 FilledTonalIconButton(onClick = onDismiss) { Icon(Icons.Outlined.Close, "إغلاق") }
                 Spacer(Modifier.width(8.dp))
-                Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)) {
+                Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f), shadowElevation = 3.dp) {
                     Text("حرّك الخريطة حتى يكون الدبوس فوق مكان الزبون", Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.bodySmall)
                 }
             }
             Column(
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.End,
             ) {
+                ViewModeButton(threeD) { threeD = !threeD; map?.set3d(threeD) }
                 error?.let {
-                    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.errorContainer) {
+                    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.fillMaxWidth()) {
                         Text(it, Modifier.padding(10.dp), color = MaterialTheme.colorScheme.onErrorContainer)
                     }
                 }
@@ -462,12 +456,24 @@ fun LocationPickerDialog(initial: GeoPoint?, onDismiss: () -> Unit, onPicked: (G
                         Icon(Icons.Outlined.MyLocation, null); Spacer(Modifier.width(6.dp)); Text(if (locating) "جارٍ التحديد…" else "موقعي الحالي")
                     }
                     Button(
-                        onClick = { map?.mapCenter?.let { onPicked(GeoPoint(it.latitude, it.longitude)) } },
+                        onClick = { map?.let { onPicked(it.center) } }, enabled = map != null,
                         modifier = Modifier.weight(1f).height(54.dp), shape = MaterialTheme.shapes.medium,
                     ) { Text("تأكيد الموقع") }
                 }
             }
         }
+    }
+}
+
+/** Round button that switches the map between the flat view and 3D (tilted, buildings standing). */
+@Composable
+fun ViewModeButton(threeD: Boolean, onClick: () -> Unit) {
+    SmallFloatingActionButton(
+        onClick = onClick,
+        containerColor = if (threeD) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+        contentColor = if (threeD) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
+    ) {
+        Text(if (threeD) "2D" else "3D", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -479,32 +485,48 @@ fun DeliveryMapScreen(onEdit: (String) -> Unit, focusId: String? = null, vm: Cus
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var selected by remember { mutableStateOf<Customer?>(null) }
-    var map by remember { mutableStateOf<MapView?>(null) }
+    var map by remember { mutableStateOf<MapHandle?>(null) }
     var fitted by remember { mutableStateOf(false) }
+    var threeD by remember { mutableStateOf(true) }
     val pin = MaterialTheme.colorScheme.primary.toArgb()
     val askPermission = rememberLocationPermission { granted ->
-        if (granted) scope.launch { currentLocation(context)?.let { map?.controller?.animateTo(it, 16.0, 600L) } }
+        if (granted) scope.launch { currentLocation(context)?.let { g -> map?.let { it.showMe(g); it.moveTo(g, 16.5) } } }
+    }
+    // pins follow the list and the selection
+    LaunchedEffect(map, ui.customers, selected?.id) {
+        val m = map ?: return@LaunchedEffect
+        m.onPinTap = { id -> selected = ui.customers.firstOrNull { it.id == id } }
+        m.setCustomers(ui.customers, selected?.id, pin)
+        if (!fitted && ui.customers.any { it.hasLocation }) {
+            fitted = true
+            val focus = ui.customers.firstOrNull { it.id == focusId && it.hasLocation }
+            if (focus != null) { selected = focus; m.moveTo(Geo(focus.lat!!, focus.lng!!), 17.0, animate = false, tilt = if (threeD) TILT_3D else 0.0) }
+            else { m.fit(ui.customers); if (threeD) m.set3d(true) }
+        }
+    }
+    // a tapped pin glides to the middle
+    LaunchedEffect(selected?.id) {
+        val c = selected ?: return@LaunchedEffect
+        if (c.hasLocation) map?.moveTo(Geo(c.lat!!, c.lng!!), maxOf(16.5, map?.map?.cameraPosition?.zoom ?: 0.0))
     }
     Box(Modifier.fillMaxSize()) {
-        OsmMap(Modifier.fillMaxSize(), onCreate = { map = it }, onMap = { m ->
-            m.showCustomers(ui.customers, pin) { selected = it }
-            if (!fitted && ui.customers.any { it.hasLocation }) {
-                fitted = true
-                val focus = ui.customers.firstOrNull { it.id == focusId && it.hasLocation }
-                if (focus != null) { m.controller.setZoom(17.0); m.controller.setCenter(GeoPoint(focus.lat!!, focus.lng!!)); selected = focus }
-                else m.fitCustomers(ui.customers)
-            }
-        })
+        JeebMap(Modifier.fillMaxSize(), startTilt = 0.0, onReady = { map = it })
         Surface(
             Modifier.statusBarsPadding().padding(14.dp).align(Alignment.TopStart),
             shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f), shadowElevation = 4.dp,
         ) {
-            Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
-                Text("خريطة الزبائن", style = MaterialTheme.typography.titleMedium)
-                Text("${ui.located} من ${ui.customers.size} زبون على الخريطة", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.Map, null, tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(10.dp))
+                Column {
+                    Text("خريطة الزبائن", style = MaterialTheme.typography.titleMedium)
+                    Text("${ui.located} من ${ui.customers.size} زبون على الخريطة", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.End) {
+            ViewModeButton(threeD) { threeD = !threeD; map?.set3d(threeD) }
+            Spacer(Modifier.height(10.dp))
             SmallFloatingActionButton(onClick = askPermission) { Icon(Icons.Outlined.MyLocation, "موقعي") }
             Spacer(Modifier.height(10.dp))
             selected?.let { c ->

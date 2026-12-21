@@ -36,6 +36,8 @@ android {
         versionName = (project.findProperty("jeeb.versionName") as String?) ?: "1.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
+        // The 3D map ships native code: phones are ARM; debug builds add x86_64 for the emulator.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
 
         buildConfigField("boolean", "FIREBASE_CONFIGURED", hasGoogleServices.toString())
         // Host used to build invitation links (Firebase Hosting domain). Override in gradle.properties: jeeb.inviteHost=your-project.web.app
@@ -76,6 +78,7 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ""
+            ndk { abiFilters += "x86_64" }
         }
         release {
             isMinifyEnabled = true
@@ -157,8 +160,8 @@ dependencies {
     implementation(libs.androidx.credentials.play)
     implementation(libs.googleid)
     implementation(libs.coil.compose)
-    // Delivery companies: free OpenStreetMap map + the phone's current location.
-    implementation(libs.osmdroid)
+    // Delivery companies: MapLibre vector map (OpenFreeMap tiles, no API key, 3D) + the phone's current location.
+    implementation(libs.maplibre)
     implementation(libs.play.services.location)
 
     testImplementation(libs.junit)
