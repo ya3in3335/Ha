@@ -274,7 +274,12 @@ service cloud.firestore {
       allow update: if isOwner()
         && incoming().diff(resource.data).affectedKeys().hasOnly(['plan', 'planUntil', 'trial', 'gift', 'giftNote', 'updatedAt',
                                                                   'paidOnce', 'launchLocked'])
-        && incoming().get('plan', 'free') in ['free', 'trader', 'business', 'delivery'];
+        && incoming().get('plan', 'free') in ['free', 'trader', 'business', 'delivery']
+        // 'free' is never given a new end date (an old admin app once "activated" a company as free until next year),
+        // and the paid plan must fit the kind: 'delivery' only for companies, shop plans only for shops.
+        && (incoming().get('plan', 'free') == 'free'
+              ? (!incoming().diff(resource.data).affectedKeys().hasAny(['planUntil']) || incoming().planUntil == null)
+              : (resource.data.get('kind', 'shop') == 'delivery') == (incoming().plan == 'delivery'));
       // Created together with the founder's admin member document (same batch).
       allow create: if signedIn()
         && incoming().keys().hasOnly(['name', 'ownerUid', 'createdAt', 'updatedAt', 'plan', 'planUntil', 'trial', 'kind'])

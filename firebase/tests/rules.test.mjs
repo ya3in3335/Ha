@@ -642,6 +642,15 @@ describe("delivery companies", () => {
       await setDoc(doc(f, "owners/boss@x.com"), { addedAt: ts });
     });
   });
+  it("owner: a company's plan must be 'delivery'; 'free' cannot carry an end date", async () => {
+    const f = env.authenticatedContext("bossUid", { email: "boss@x.com", email_verified: true }).firestore();
+    const ref = doc(f, `workspaces/${DWS}`);
+    await assertFails(updateDoc(ref, { plan: "free", planUntil: future(), trial: false, paidOnce: true, gift: false, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(ref, { plan: "business", planUntil: future(), updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(ref, { plan: "delivery", planUntil: future(), trial: false, paidOnce: true, gift: false, updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(ref, { plan: "free", planUntil: null, gift: false, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(f, "workspaces/ws1"), { plan: "delivery", planUntil: future(), updatedAt: serverTimestamp() }));
+  });
   const inv = (extra = {}) => ({
     workspaceId: DWS, workspaceName: "توصيل السريع", kind: "delivery", role: "member", permissions: memberPerms,
     invitedBy: ADMIN, invitedByUsername: "ahmed_store", inviteeUid: DRIVER, inviteeUsername: "samir_truck",

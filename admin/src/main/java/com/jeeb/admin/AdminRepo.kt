@@ -133,6 +133,8 @@ class AdminRepo(private val db: FirebaseFirestore = FirebaseFirestore.getInstanc
 
     // ── plan changes ────────────────────────────────────────────────────────
     suspend fun gift(ws: String, tier: Tier, until: Long, note: String) {
+        val shop = shop(ws) ?: error("المحل غير موجود")
+        check(tier in shop.tiers) { "خطة «${tier.ar}» ما تصلحش ${if (shop.isDelivery) "لشركة توصيل" else "لمحل"}" }
         db.document("workspaces/$ws").update(mapOf(
             "plan" to tier.wire, "planUntil" to ts(until), "gift" to true,
             "giftNote" to note.ifBlank { "هدية من الإدارة" }.take(80), "updatedAt" to FieldValue.serverTimestamp(),
@@ -152,12 +154,13 @@ class AdminRepo(private val db: FirebaseFirestore = FirebaseFirestore.getInstanc
     suspend fun activate(wsId: String, tier: Tier, period: Period, amount: Int, method: String = "message"): Long {
         val now = System.currentTimeMillis()
         val shop = shop(wsId) ?: error("المحل غير موجود")
+        check(tier in shop.tiers) { "خطة «${tier.ar}» ما تصلحش ${if (shop.isDelivery) "لشركة توصيل" else "لمحل"}" }
         val cfg = config()
         val b = db.batch()
         var referrerFound = false
         if (!shop.paidOnce && shop.referredBy != null) {
             val refWs = runCatching { db.document("referralCodes/${shop.referredBy}").get().await().getString("ws") }.getOrNull()
-            val ref = refWs?.takeIf { it != wsId }?.let { shop(it) }
+            val ref = refWs?.takeIf { it != wsId }?.let { shop(it) }?.takeIf { !it.isDelivery }
             if (ref != null) {
                 referrerFound = true
                 val (t, until) = Grant.referrerUntil(ref, now)
