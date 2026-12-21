@@ -5,7 +5,7 @@ import fs from 'fs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const [mode, ...args] = process.argv.slice(2);
-const url = pathToFileURL(new URL('./' + (process.env.AD || 'ad.html'), import.meta.url).pathname).href;
+const url = pathToFileURL(new URL('./' + (process.env.AD || 'ad.html'), import.meta.url).pathname).href + (process.env.HASH || '');
 
 async function page(browser) {
   const p = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
@@ -13,7 +13,11 @@ async function page(browser) {
   return p;
 }
 const browser = await chromium.launch();
-if (mode === 'stills') {
+if (mode === 'meta') {
+  const p = await page(browser);
+  fs.mkdirSync(process.env.OUTDIR || 'out', { recursive: true });
+  fs.writeFileSync(`${process.env.OUTDIR || 'out'}/meta.json`, JSON.stringify(await p.evaluate(() => ({ DURATION, SFX }))));
+} else if (mode === 'stills') {
   fs.mkdirSync((process.env.OUTDIR || 'out') + '/stills', { recursive: true });
   const p = await page(browser);
   for (const t of args) { await p.evaluate(t => seek(+t), t); await p.screenshot({ path: `${process.env.OUTDIR || 'out'}/stills/s_${String(t).padStart(5, '0')}.png` }); }

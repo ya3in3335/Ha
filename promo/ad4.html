@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>جيب — إعلان 4 (تيك توك): شركات التوصيل</title>
+<style>
+@font-face { font-family: Kufi; src: url(fonts/ReemKufi.ttf); font-display: block; }
+@font-face { font-family: Plex; src: url(fonts/plex_arabic_medium.ttf); font-weight: 500; font-display: block; }
+@font-face { font-family: Plex; src: url(fonts/plex_arabic_semibold.ttf); font-weight: 600; font-display: block; }
+@font-face { font-family: Plex; src: url(fonts/plex_arabic_bold.ttf); font-weight: 700; font-display: block; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #030816; }
+#stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: Plex, sans-serif; color: #fff;
+  background: radial-gradient(120% 70% at 50% 40%, #0b1f5e 0%, #050d2b 55%, #02060f 100%); }
+.abs { position: absolute; }
+.blob { position: absolute; border-radius: 50%; filter: blur(100px); opacity: .55; }
+.scene { position: absolute; inset: 0; opacity: 0; }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+/* captions (kept below TikTok's top bar, above its bottom caption area) */
+#cap { position: absolute; left: 50px; right: 50px; top: 250px; text-align: center; z-index: 20; }
+#capTxt { font-size: 86px; font-weight: 700; line-height: 1.35; text-shadow: 0 4px 0 rgba(0,0,0,.35), 0 6px 34px rgba(0,0,0,.7); }
+/* phone with an app screenshot */
+.phone { position: absolute; width: 560px; height: 1100px; border-radius: 70px; padding: 16px;
+  background: linear-gradient(160deg, #2a3350, #0c1122 60%, #1b2440);
+  box-shadow: 0 2px 10px rgba(0,0,0,.5), 0 40px 120px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.25); }
+.phone .screen { width: 100%; height: 100%; border-radius: 56px; overflow: hidden; background: #fff; position: relative; }
+.phone .screen > img { width: 100%; display: block; position: absolute; top: 0; left: 0; }
+.phone .notch { position: absolute; top: 30px; left: 50%; width: 110px; height: 30px; margin-left: -55px; border-radius: 20px; background: #05070d; z-index: 3; }
+/* lock screen */
+.lock { background: radial-gradient(120% 80% at 30% 10%, #4338ca 0%, #1e1b4b 45%, #0b0a1f 100%) !important; }
+.lock .clock { position: absolute; top: 150px; left: 0; right: 0; text-align: center; font-size: 150px; font-weight: 500; letter-spacing: -4px; color: #fff; }
+.lock .date { position: absolute; top: 350px; left: 0; right: 0; text-align: center; font-size: 36px; color: rgba(255,255,255,.85); }
+.lock .padlock { position: absolute; top: 80px; left: 50%; margin-left: -22px; font-size: 40px; }
+.hu { position: absolute; left: 24px; right: 24px; border-radius: 34px; padding: 22px 26px; display: flex; gap: 20px; align-items: flex-start;
+  background: rgba(250,251,255,.96); color: #0b1430; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+.hu .ic { width: 70px; height: 70px; flex: none; }
+.hu .meta { font-size: 25px; color: #5b6685; font-weight: 600; }
+.hu .ttl { font-size: 33px; font-weight: 700; margin-top: 2px; }
+.hu .bd { font-size: 29px; color: #2b3554; margin-top: 2px; }
+.card { position: absolute; border-radius: 34px; padding: 24px 34px; font-weight: 700; font-size: 50px; color: #0b1430;
+  background: linear-gradient(180deg, #ffffff, #eef3ff); box-shadow: 0 2px 10px rgba(0,0,0,.25), 0 28px 70px rgba(2,8,30,.55), inset 0 1px 0 #fff;
+  display: flex; align-items: center; gap: 22px; white-space: nowrap; }
+.pain { position: absolute; left: 110px; right: 110px; height: 200px; border-radius: 44px; display: flex; align-items: center; gap: 34px; padding: 0 50px;
+  font-size: 70px; font-weight: 700; color: #fff; background: linear-gradient(180deg, #2a0d14, #1a070c); border: 4px solid #ff4d5e;
+  box-shadow: 0 0 60px rgba(255,77,94,.35), 0 30px 80px rgba(0,0,0,.5); }
+.pain .x { width: 110px; height: 110px; border-radius: 50%; background: #ff4d5e; display: flex; align-items: center; justify-content: center; font-size: 70px; flex: none; }
+.badge { position: absolute; left: 50%; border-radius: 999px; padding: 18px 50px; font-size: 56px; font-weight: 700; white-space: nowrap;
+  color: #0b1430; background: linear-gradient(180deg, #FDE68A, #F5B83D); box-shadow: 0 20px 60px rgba(245,184,61,.5); }
+.btn { position: absolute; left: 50%; padding: 38px 100px; border-radius: 999px; font-weight: 700; font-size: 70px; color: #0b2a8f;
+  background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.3), 0 30px 80px rgba(37,99,235,.6); overflow: hidden; white-space: nowrap; }
+.btn .sweep { position: absolute; top: 0; bottom: 0; width: 160px; background: linear-gradient(90deg, transparent, rgba(37,99,235,.28), transparent); }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 30; }
+#vignette { position: absolute; inset: 0; pointer-events: none; z-index: 25; background: radial-gradient(85% 60% at 50% 45%, transparent 55%, rgba(0,0,0,.55) 100%); }
+#grain { position: absolute; inset: -40px; background: url(assets/grain.png); mix-blend-mode: overlay; opacity: .45; pointer-events: none; z-index: 26; }
+#bar { position: absolute; left: 0; top: 0; height: 10px; background: linear-gradient(90deg, #F5B83D, #3B82F6); z-index: 27; }
+/* ad4 additions */
+#map { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; opacity: 0; transform-origin: 540px 1100px; }
+#truck { position: absolute; left: 0; top: 0; font-size: 96px; line-height: 1; opacity: 0; z-index: 5; filter: drop-shadow(0 10px 14px rgba(0,0,0,.6)); }
+#truck .q { position: absolute; left: 50%; top: -120px; width: 100px; height: 100px; margin-left: -50px; border-radius: 50%; background: #ff4d5e; color: #fff;
+  font-family: Kufi; font-size: 70px; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(255,77,94,.6); }
+.pin { position: absolute; width: 90px; height: 120px; margin-left: -45px; margin-top: -116px; opacity: 0; z-index: 4; }
+.pin .shadow { position: absolute; left: 25px; bottom: -8px; width: 40px; height: 14px; border-radius: 50%; background: rgba(0,0,0,.5); }
+.pin .lb { position: absolute; left: 0; right: 0; top: 18px; text-align: center; font-weight: 700; font-size: 36px; color: #0b1430; }
+.mini { position: absolute; border-radius: 30px; padding: 16px 30px; font-weight: 700; font-size: 48px; color: #fff; white-space: nowrap;
+  background: linear-gradient(180deg, #2a0d14, #1a070c); border: 4px solid #ff4d5e; box-shadow: 0 0 50px rgba(255,77,94,.35), 0 24px 60px rgba(0,0,0,.5);
+  display: flex; align-items: center; gap: 22px; }
+.gauge { width: 200px; height: 30px; border-radius: 15px; background: rgba(255,255,255,.15); overflow: hidden; }
+.gauge i { display: block; height: 100%; background: linear-gradient(90deg, #ff4d5e, #f59e0b); }
+.inp { position: absolute; left: 50%; border-radius: 30px; padding: 22px 34px; background: #fff; color: #0b1430; font-size: 50px; font-weight: 700;
+  box-shadow: 0 2px 10px rgba(0,0,0,.25), 0 30px 80px rgba(2,8,30,.6); white-space: nowrap; display: flex; align-items: center; gap: 20px; }
+.inp .lbl { font-size: 30px; color: #5b6685; position: absolute; top: -48px; right: 20px; color: #c7d2fe; }
+.caret { display: inline-block; width: 5px; height: 54px; background: #1D4ED8; vertical-align: middle; margin-left: 4px; }
+#acc { position: absolute; left: 270px; top: 334px; width: 214px; height: 70px; border-radius: 14px; background: #16a34a; color: #fff;
+  font-weight: 700; font-size: 30px; display: flex; align-items: center; justify-content: center; opacity: 0; }
+#finger { position: absolute; font-size: 110px; z-index: 22; opacity: 0; filter: drop-shadow(0 10px 16px rgba(0,0,0,.6)); }
+.ripple { position: absolute; border-radius: 50%; border: 8px solid rgba(252,211,77,.95); z-index: 21; opacity: 0; }
+#popup { position: absolute; left: 230px; width: 620px; top: 560px; border-radius: 34px; padding: 26px 30px; background: linear-gradient(180deg, #fff, #eef3ff);
+  color: #0b1430; box-shadow: 0 30px 80px rgba(0,0,0,.6); opacity: 0; z-index: 6; transform-origin: 70% 100%; }
+#popup .nm { font-size: 48px; font-weight: 700; }
+#popup .ad { font-size: 32px; color: #5b6685; margin-top: 2px; }
+#popup .row { display: flex; gap: 18px; margin-top: 20px; }
+#popup .b { flex: 1; border-radius: 999px; padding: 16px 0; text-align: center; font-size: 40px; font-weight: 700; }
+#callB { background: #16a34a; color: #fff; position: relative; }
+#goB { background: #1D4ED8; color: #fff; }
+#route { fill: none; stroke: #FCD34D; stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 14px rgba(252,211,77,.8)); }
+#trail { fill: none; stroke: #ff4d5e; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; opacity: .75; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient>
+    <symbol id="logo" viewBox="0 0 108 108">
+      <rect x="4" y="4" width="100" height="100" rx="26" fill="url(#lg)"/>
+      <path fill="#fff" d="M32,34 L76,34 L76,62 C76,72 68,80 58,80 L50,80 C40,80 32,72 32,62 Z"/>
+      <path stroke="#E9A23B" stroke-width="3" stroke-linecap="round" d="M32,44 L76,44"/>
+      <path stroke="#1D4ED8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M43,60 L51,68 L66,53"/>
+    </symbol>
+    <symbol id="pinS" viewBox="0 0 90 120"><path d="M45 116 C45 116 6 70 6 44 A39 39 0 0 1 84 44 C84 70 45 116 45 116 Z" stroke="#fff" stroke-width="6"/></symbol>
+  </defs>
+</svg>
+<div id="stage">
+  <div class="blob" id="b1" style="width:900px;height:900px;background:#1D4ED8;left:-300px;top:-200px"></div>
+  <div class="blob" id="b2" style="width:800px;height:800px;background:#3B9BF6;right:-320px;top:900px"></div>
+
+  <!-- shared city map (the pain and the payoff both happen on it) -->
+  <svg id="map" viewBox="0 0 1080 1920"><g id="mapG"></g>
+    <rect id="mapRed" x="0" y="0" width="1080" height="1920" fill="#7f1d1d" opacity="0" style="mix-blend-mode:multiply"/>
+    <path id="trail"/><path id="route"/>
+  </svg>
+  <div id="pins"></div>
+  <div id="truck">🚚<div class="q" id="qm">؟</div></div>
+  <div class="blob" id="b3" style="width:1000px;height:1000px;background:#c81e3a;left:40px;top:520px;opacity:0"></div>
+
+  <!-- 1 · hook -->
+  <div class="scene" id="HOOK">
+    <div class="abs" id="stop" style="left:0;right:0;top:640px;text-align:center;font-family:Kufi;font-size:300px;line-height:1;color:#FCD34D;text-shadow:0 12px 0 #b45309,0 30px 80px rgba(0,0,0,.6)">حبس!</div>
+    <div class="abs" id="hand" style="left:0;right:0;top:420px;text-align:center;font-size:200px">✋</div>
+    <div class="abs" id="hTruck" style="left:0;right:0;top:760px;text-align:center;font-size:300px;line-height:1">🚚</div>
+    <div class="abs" id="hQ" style="left:0;right:0;top:1150px;text-align:center;font-size:80px;font-weight:700;white-space:nowrap">عندك شركة تاع <span style="color:#FCD34D">ليفريزون؟</span></div>
+  </div>
+
+  <!-- 2 · the pain, on the map -->
+  <div class="scene" id="PAIN">
+    <div class="mini" id="m1" style="right:80px;top:560px">📞 يعيّط… ما يلقاش</div>
+    <div class="mini" id="m2" style="right:80px;top:700px">⏱️ الوقت يروح <span class="ltr" id="clk" style="font-size:40px;color:#fca5a5">00:00</span></div>
+    <div class="mini" id="m3" style="right:80px;top:840px">⛽ المازوت <div class="gauge"><i id="fuel"></i></div></div>
+  </div>
+
+  <!-- 3 · logo slam -->
+  <div class="scene" id="LOGO">
+    <svg id="lg1" class="abs" width="420" height="420" style="left:330px;top:700px"><use href="#logo"/></svg>
+    <div class="abs" id="lgRing" style="border-radius:50%;border:10px solid rgba(147,180,255,.9)"></div>
+  </div>
+
+  <!-- 4 · invite drivers by username -->
+  <div class="scene" id="INVITE">
+    <div class="phone" id="pMgr" style="left:260px;top:560px"><div class="notch"></div><div class="screen"><img src="assets/39_team_pending.jpg"></div></div>
+    <div class="phone" id="pDrv" style="left:260px;top:560px"><div class="notch"></div><div class="screen"><img src="assets/35_delivery_invites.jpg">
+      <div class="hu" id="invHu" style="top:40px"><svg class="ic"><use href="#logo"/></svg><div><div class="meta">جيب · الآن</div><div class="ttl">📨 دعوة للفريق</div><div class="bd">توصيل الجزائر السريع</div></div></div>
+      <div id="acc">✓ قبلت</div></div></div>
+    <div class="inp" id="inp" style="top:1300px"><div class="lbl">دعوة باسم المستخدم</div>👤 <span class="ltr" id="typed"></span><span class="caret" id="caret"></span></div>
+    <div class="badge" id="joined" style="top:1440px;font-size:50px">✅ <span class="ltr">@samir_truck</span> دخل للفريق</div>
+  </div>
+
+  <!-- 5 · loyal customers, exact location -->
+  <div class="scene" id="CUST">
+    <div class="phone" id="pCus" style="left:260px;top:560px"><div class="notch"></div><div class="screen"><img src="assets/34_delivery_customer_editor.jpg"></div></div>
+    <div class="card" id="cPhone" style="left:40px;top:760px">📞 <span class="ltr">0770 45 67 89</span></div>
+    <div class="card" id="cAddr" style="right:150px;top:980px">🏠 بئر مراد رايس</div>
+    <div class="card" id="cLoc" style="left:50%;top:1220px;font-size:56px;color:#1D4ED8">
+      <span id="cPin" style="display:inline-block">📍</span> البلاصة بالضبط <span style="color:#16a34a">✓</span></div>
+  </div>
+
+  <!-- 6 · the map payoff -->
+  <div class="scene" id="MAPS">
+    <div id="popup"><div class="nm">مخبزة الأمل</div><div class="ad">بئر مراد رايس · الباب الخلفي</div>
+      <div class="row"><div class="b" id="callB">📞 عيّط</div><div class="b" id="goB">🧭 روح</div></div></div>
+    <div class="badge" id="arrived" style="top:1450px;background:linear-gradient(180deg,#86efac,#16a34a);color:#fff">✓ وصل حتى للباب</div>
+  </div>
+
+  <!-- 7 · lockup + call to action -->
+  <div class="scene" id="END">
+    <svg id="eLogo" class="abs" width="340" height="340" style="left:370px;top:560px"><use href="#logo"/></svg>
+    <div class="abs" id="eWord" style="left:0;right:0;top:940px;text-align:center;font-size:100px;font-weight:700;white-space:nowrap">جيب حتى يفرغ الجيب</div>
+    <div class="abs" id="eFree" style="left:50%;top:1100px;font-size:58px;font-weight:700;color:#0b1430;background:linear-gradient(180deg,#FDE68A,#F5B83D);padding:12px 50px;border-radius:999px;box-shadow:0 20px 60px rgba(245,184,61,.45);white-space:nowrap">🚚 حساب شركات التوصيل</div>
+    <div class="btn" id="eBtn" style="top:1270px"><div class="sweep" id="eSweep"></div>فعّل حسابك ضرك ⚡</div>
+    <div class="abs" id="eBio" style="left:0;right:0;top:1470px;text-align:center;font-size:60px;font-weight:700;color:#FCD34D">👆 اللينك فالبيو</div>
+  </div>
+
+  <div id="finger">👆</div>
+  <div class="ripple" id="rip"></div>
+  <div id="cap"><div id="capTxt"></div></div>
+  <div id="flash"></div>
+  <div id="vignette"></div>
+  <div id="grain"></div>
+  <div id="bar"></div>
+</div>
+<script src="ad4_words.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const E = { lin: x => x, out: x => 1 - Math.pow(1 - x, 3), in: x => x * x * x, io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2 };
+function k(t, t0, t1, v0, v1, ease = E.out) { const p = clamp((t - t0) / (t1 - t0)); return v0 + (v1 - v0) * ease(p); }
+function spring(t, t0, stiff = 170, damp = 13) {
+  if (t < t0) return 0;
+  const x = t - t0, w0 = Math.sqrt(stiff), z = damp / (2 * w0);
+  if (z >= 1) return 1 - Math.exp(-w0 * x) * (1 + w0 * x);
+  const w1 = w0 * Math.sqrt(1 - z * z);
+  return 1 - Math.exp(-z * w0 * x) * (Math.cos(w1 * x) + (z * w0 / w1) * Math.sin(w1 * x));
+}
+function pop(el, t, t0, from = .4, extra = '') {
+  const p = spring(t, t0, 260, 15);
+  el.style.opacity = t < t0 ? 0 : clamp((t - t0) * 8);
+  el.style.transform = `${extra} scale(${from + (1 - from) * p})`;
+}
+function sceneAlpha(t, a, b, fi = .12, fo = .12) {
+  if (t < a - fi || t > b) return 0;
+  return Math.min(k(t, a - fi, a, 0, 1, E.lin), k(t, b - fo, b, 1, 0, E.lin));
+}
+
+// ---- voice take: ad4.html#ilyas (default) | #amin | #achraf
+const VOICE = (location.hash.slice(1) || 'ilyas');
+const WT = window.VOICES[VOICE];
+const W = i => WT[i][0], We = i => WT[i][1];
+const WORDS = window.TEXTS.map((s, i) => [s, WT[i][0], WT[i][1]]);
+const DURATION = Math.round((We(58) + 1.5) * 10) / 10;
+
+// ---- sound effects cue sheet (read by mix4.py via render.mjs meta)
+const SFX = []; const S = (type, at, g = 1) => SFX.push({ type, at: Math.max(0, +at.toFixed(3)), g });
+
+// ---- captions: 1–3 words, broken after punctuation
+const CHUNKS = [];
+{ let cur = [];
+  WORDS.forEach((w, i) => {
+    cur.push({ txt: w[0], s: w[1], e: w[2] });
+    const next = WORDS[i + 1];
+    if (/[،.؟!…:]$/.test(w[0]) || cur.length === 3 || !next || next[1] - w[2] > .25) { CHUNKS.push({ words: cur }); cur = []; }
+  });
+  CHUNKS.forEach((c, i) => { c.s = c.words[0].s - .08; const last = c.words[c.words.length - 1].e; c.e = i + 1 < CHUNKS.length ? Math.min(CHUNKS[i + 1].words[0].s - .08, last + .5) : last + 1.2; });
+}
+let lastChunk = -2;
+function captions(t) {
+  const hide = t < T.pain - .05 || t >= W(47) - .05;
+  const i = hide ? -1 : CHUNKS.findIndex(c => t >= c.s && t < c.e);
+  const cap = $('cap');
+  if (i < 0) { cap.style.opacity = 0; return; }
+  const c = CHUNKS[i];
+  if (i !== lastChunk) { $('capTxt').innerHTML = c.words.map(w => `<span>${w.txt}</span>`).join(' '); lastChunk = i; }
+  const p = spring(t, c.s, 380, 20);
+  cap.style.opacity = clamp((t - c.s) * 14) * clamp((c.e - t) * 14);
+  cap.style.transform = `translateY(${(1 - p) * 26}px) scale(${.9 + .1 * p})`;
+  [...$('capTxt').children].forEach((sp, j) => {
+    const w = c.words[j];
+    sp.style.color = t >= w.s && t < w.e + .05 ? '#FCD34D' : (t >= w.s ? '#fff' : 'rgba(255,255,255,.4)');
+  });
+}
+
+// ---- the city map (streets on a grid so routes follow them)
+const NS = 'http://www.w3.org/2000/svg';
+function mk(tag, a, parent) { const e = document.createElementNS(NS, tag); for (const n in a) e.setAttribute(n, a[n]); parent.appendChild(e); return e; }
+const XS = [180, 350, 520, 690, 860, 1030], YS = [600, 750, 900, 1050, 1200, 1350, 1500, 1650, 1800];
+{ const g = $('mapG');
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  mk('rect', { x: 0, y: 0, width: 1080, height: 1920, fill: '#0a1633' }, g);
+  // the sea (it's Algiers) along the top
+  mk('path', { d: 'M0 0 H1080 V440 C900 480 760 400 600 450 C430 500 300 420 160 470 C90 495 40 480 0 470 Z', fill: '#0c2d6e' }, g);
+  for (let i = 0; i < 6; i++) mk('path', { d: `M${40 + i * 170} ${180 + (i % 3) * 70} q30 -14 60 0 t60 0`, stroke: 'rgba(147,197,253,.25)', 'stroke-width': 4, fill: 'none' }, g);
+  // blocks with buildings
+  const bx = [0, ...XS, 1080], by = [470, ...YS, 1920];
+  for (let i = 0; i < bx.length - 1; i++) for (let j = 0; j < by.length - 1; j++) {
+    const x0 = bx[i] + 16, y0 = by[j] + 16, w = bx[i + 1] - bx[i] - 32, h = by[j + 1] - by[j] - 32;
+    if (w < 20 || h < 20) continue;
+    if (rnd() < .12) { mk('rect', { x: x0, y: y0, width: w, height: h, rx: 18, fill: '#0f3a33' }, g); continue; }
+    mk('rect', { x: x0, y: y0, width: w, height: h, rx: 12, fill: '#0f1e45' }, g);
+    const n = 2 + Math.floor(rnd() * 3);
+    for (let b = 0; b < n; b++) { const ww = w * (.25 + rnd() * .3), hh = h * (.3 + rnd() * .35);
+      mk('rect', { x: x0 + 8 + rnd() * (w - ww - 16), y: y0 + 8 + rnd() * (h - hh - 16), width: ww, height: hh, rx: 6, fill: '#15285a' }, g); }
+  }
+  // streets
+  YS.forEach(y => mk('line', { x1: 0, y1: y, x2: 1080, y2: y, stroke: '#22386e', 'stroke-width': 20 }, g));
+  XS.forEach(x => mk('line', { x1: x, y1: 470, x2: x, y2: 1920, stroke: '#22386e', 'stroke-width': 20 }, g));
+  mk('path', { d: 'M0 1720 L1080 760', stroke: '#2f4c8f', 'stroke-width': 34 }, g);
+  mk('path', { d: 'M0 1720 L1080 760', stroke: '#f5b83d', 'stroke-width': 3, 'stroke-dasharray': '24 20', opacity: .5 }, g);
+  const lab = (x, y, r, s) => { const e = mk('text', { x, y, transform: `rotate(${r} ${x} ${y})`, fill: 'rgba(255,255,255,.28)', 'font-size': 26, 'font-family': 'Plex', 'text-anchor': 'middle' }, g); e.textContent = s; };
+  lab(430, 1190, 0, 'شارع ديدوش مراد'); lab(760, 1040, -41.6, 'الطريق السريع'); lab(270, 640, 0, 'باب الزوار'); lab(780, 1490, 0, 'بئر مراد رايس');
+}
+const poly = pts => 'M' + pts.map(p => p.join(' ')).join(' L');
+function along(pts, p) {
+  const seg = []; let L = 0;
+  for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); L += l; }
+  let d = clamp(p) * L;
+  for (let i = 0; i < seg.length; i++) {
+    if (d <= seg[i] || i === seg.length - 1) { const f = seg[i] ? d / seg[i] : 0, a = pts[i], b = pts[i + 1];
+      return { x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f, dx: b[0] - a[0] }; }
+    d -= seg[i];
+  }
+}
+const LOST = [[860, 1800], [860, 1350], [520, 1350], [520, 1650], [350, 1650], [350, 1050], [690, 1050], [690, 1500], [180, 1500], [180, 1200], [520, 1200]];
+const ROUTE = [[180, 1500], [180, 1200], [520, 1200], [520, 900], [860, 900]];
+$('trail').setAttribute('d', poly(LOST)); $('trail').setAttribute('pathLength', 1);
+$('route').setAttribute('d', poly(ROUTE)); $('route').setAttribute('pathLength', 1);
+// customer pins
+const PINS = [{ x: 860, y: 900, l: 'م', c: '#F5B83D', main: true }, { x: 350, y: 750, l: 'س', c: '#3B82F6' }, { x: 690, y: 1350, l: 'ق', c: '#3B82F6' },
+  { x: 180, y: 900, l: 'ر', c: '#3B82F6' }, { x: 350, y: 1350, l: 'ب', c: '#3B82F6' }, { x: 690, y: 600, l: 'ف', c: '#3B82F6' }];
+PINS.forEach(p => {
+  const el = document.createElement('div'); el.className = 'pin'; el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
+  el.innerHTML = `<div class="shadow"></div><svg width="90" height="120" style="position:absolute;left:0;top:0;fill:${p.c}"><use href="#pinS"/></svg><div class="lb">${p.l}</div>`;
+  p.el = el; $('pins').appendChild(el);
+});
+
+// ---- scene boundaries, all hung on the words
+const T = {
+  pain: W(6) - .15, logo: W(20) - .1, inv: W(21) - .05, swap: W(26) + .05, cust: W(30) - .12, map: W(37) - .15, end: W(47) - .08,
+};
+const TYPED = '@samir_truck';
+const typeA = W(22), typeB = W(25) + .1;
+const HU = W(26) + .17, TAP = We(27) - .1, JOIN = W(29);
+// cue sheet
+S('boom', W(0) - .02, 1); S('horn', W(2) - .05, .7); S('whoosh', W(2) - .35, .5);
+S('whoosh', T.pain - .3, .5); S('ring', W(12), .7); S('buzz', W(12), .6);
+for (let i = 0; i < 5; i++) S('tick', W(15) + i * .2, .8); S('buzz', W(15), .5);
+S('down', W(17), .7); S('buzz', W(18), .5);
+S('whoosh', T.logo - .35, .6); S('boom', W(20) - .04, 1);
+S('whoosh', T.inv - .2, .45);
+for (let i = 0; i < TYPED.length; i++) S('tick', typeA + (typeB - typeA) * i / TYPED.length, .9);
+S('whoosh', T.swap - .1, .45); S('ding', HU, .9); S('pop', TAP + .05, .9); S('chime', JOIN, .7);
+S('whoosh', T.cust - .2, .45); S('pop', W(33), .8); S('pop', W(34), .8); S('blip', W(35), .8); S('ding', W(36), .5);
+S('whoosh', T.map - .25, .5);
+PINS.forEach((p, i) => { p.at = W(38) + i * .13; S('pop', p.at, .55); });
+S('tick', W(40), 1); S('pop', W(40) + .1, .7); S('ring', W(42), .7); S('whoosh', W(44), .6); S('chime', W(46) + .1, .8);
+S('whoosh', T.end - .3, .5); S('boom', T.end + .02, .9); S('pop', W(48), .6); S('pop', W(51), .8); S('pop', W(52), .7); S('ding', W(56), .6, 1568);
+
+function truckAt(x, y, dx, a, extra = '') {
+  const tr = $('truck'); tr.style.opacity = a;
+  tr.style.transform = `translate(${x - 48}px, ${y - 78}px) ${extra}`;
+  tr.firstChild.textContent; tr.style.direction = 'ltr';
+  tr.dataset.flip = dx > 0 ? 1 : 0;
+  tr.innerHTML = `<span style="display:inline-block;transform:scaleX(${dx > 0 ? -1 : 1})">🚚</span><div class="q" id="qm" style="opacity:0">؟</div>`;
+}
+
+window.seek = function (t) {
+  $('b1').style.transform = `translate(${Math.sin(t * .5) * 90}px, ${Math.cos(t * .4) * 70}px)`;
+  $('b2').style.transform = `translate(${Math.cos(t * .45) * 100}px, ${Math.sin(t * .55) * 80}px)`;
+  $('grain').style.transform = `translate(${(Math.floor(t * 30) * 37) % 40 - 20}px, ${(Math.floor(t * 30) * 53) % 40 - 20}px)`;
+  $('b3').style.opacity = t >= T.pain && t < T.logo ? Math.min(k(t, T.pain, T.pain + .6, 0, .45), k(t, T.logo - .4, T.logo, .45, 0)) : 0;
+  $('bar').style.width = (t / DURATION * 1080) + 'px';
+
+  // 1 — hook
+  const ha = sceneAlpha(t, 0, T.pain, .01, .15); $('HOOK').style.opacity = ha;
+  if (ha > 0) {
+    const t0 = W(0);
+    const s = spring(t, t0, 300, 12);
+    const out = k(t, We(1) + .05, We(1) + .4, 0, 1, E.in);
+    $('stop').style.transform = `scale(${(2.4 - 1.4 * s) * (1 - out * .6)}) rotate(${(1 - s) * -8}deg) translateY(${-out * 520}px)`;
+    $('stop').style.opacity = t < t0 ? 0 : 1 - out;
+    $('hand').style.transform = `scale(${spring(t, t0 + .04, 260, 10) * (1 - out)}) rotate(${Math.sin(t * 20) * 6}deg)`;
+    $('hand').style.opacity = 1 - out;
+    // the truck drives in from the side with the question
+    const d = spring(t, W(2) - .15, 120, 14);
+    $('hTruck').style.opacity = t < W(2) - .15 ? 0 : 1;
+    $('hTruck').style.transform = `translateX(${(1 - d) * 1100}px) rotate(${Math.sin(t * 30) * (t < W(5) ? 1.5 : .5)}deg)`;
+    pop($('hQ'), t, W(3), .5);
+  }
+
+  // shared map
+  const pa = sceneAlpha(t, T.pain, T.logo, .12, .12);
+  const ma = sceneAlpha(t, T.map, T.end, .15, .12);
+  $('map').style.opacity = Math.max(pa, ma);
+  $('mapRed').setAttribute('opacity', pa > 0 ? .55 : 0);
+  if (pa > 0) $('map').style.transform = `scale(${1.08 + k(t, T.pain, T.logo, 0, .06, E.lin)}) rotate(${k(t, T.pain, T.logo, -1, 1, E.lin)}deg)`;
+  if (ma > 0) $('map').style.transform = `scale(${k(t, T.map - .1, T.map + 1.2, 1.25, 1.0)})`;
+  $('pins').style.transform = $('map').style.transform; $('pins').style.transformOrigin = '540px 1100px';
+  $('pins').style.position = 'absolute'; $('pins').style.inset = '0';
+  $('pins').style.opacity = ma;
+  $('trail').style.strokeDasharray = pa > 0 ? `${k(t, W(6), T.logo - .1, 0, 1, E.lin)} 1` : '0 1';
+  $('route').style.strokeDasharray = ma > 0 ? `${k(t, W(44) - .1, We(46), 0, 1, E.io)} 1` : '0 1';
+
+  // truck on the map (map transform applied by hand)
+  const M = s => ({ x: 540 + (s.x - 540) * mScale, y: 1100 + (s.y - 1100) * mScale });
+  const mScale = pa > 0 ? 1.08 + k(t, T.pain, T.logo, 0, .06, E.lin) : (ma > 0 ? k(t, T.map - .1, T.map + 1.2, 1.25, 1.0) : 1);
+  if (pa > 0) {
+    const pos = along(LOST, k(t, W(6), T.logo - .1, 0, 1, E.lin)); const q = M(pos);
+    truckAt(q.x, q.y, pos.dx, pa);
+    const qm = $('qm'); qm.style.opacity = t > W(9) ? 1 : 0;
+    qm.style.transform = `translateY(${Math.sin(t * 6) * 10}px) scale(${spring(t, W(9), 260, 12)})`;
+  } else if (ma > 0) {
+    const pos = along(ROUTE, k(t, W(44) - .1, We(46), 0, 1, E.io)); const q = M(pos);
+    truckAt(q.x, q.y, pos.dx || 1, ma);
+  } else $('truck').style.opacity = 0;
+
+  // 2 — pain cards
+  $('PAIN').style.opacity = pa;
+  if (pa > 0) {
+    [['m1', W(12)], ['m2', W(15)], ['m3', W(17)]].forEach(([id, t0], i) => {
+      pop($(id), t, t0, .6, `translateX(${(1 - spring(t, t0, 220, 14)) * -300}px) rotate(${i % 2 ? 1.5 : -1.5}deg)`);
+      $(id).style.marginRight = (t > t0 && t < t0 + .25 ? Math.sin(t * 110) * 10 : 0) + 'px';
+    });
+    const mins = Math.floor(k(t, W(15), T.logo, 0, 47, E.in));
+    $('clk').textContent = `${String(mins).padStart(2, '0')}:${String(Math.floor((t * 97) % 60)).padStart(2, '0')}`;
+    $('fuel').style.width = k(t, W(17), We(18) + .3, 85, 6, E.io) + '%';
+  }
+
+  // 3 — logo slam on «جيب»
+  const L0 = W(20);
+  const la = sceneAlpha(t, T.logo, T.inv + .25, .01, .2); $('LOGO').style.opacity = la;
+  if (la > 0) {
+    const s = spring(t, L0 - .08, 240, 11);
+    $('lg1').style.transform = `scale(${s * k(t, L0 + .3, T.inv + .25, 1, .55, E.in)}) rotate(${(1 - s) * -25}deg)`;
+    const p = k(t, L0 - .05, L0 + .65, 0, 1), r = 200 + p * 1100;
+    Object.assign($('lgRing').style, { width: r + 'px', height: r + 'px', left: (540 - r / 2) + 'px', top: (910 - r / 2) + 'px', opacity: t < L0 - .05 ? 0 : (1 - p) * .85 });
+  }
+
+  // 4 — invite by username → the driver accepts
+  const ia = sceneAlpha(t, T.inv + .1, T.cust, .12, .15); $('INVITE').style.opacity = ia;
+  if (ia > 0) {
+    const p = spring(t, T.inv, 150, 15), sw = spring(t, T.swap, 170, 17);
+    $('pMgr').style.transform = `translateY(${(1 - p) * 1000}px) translateX(${-sw * 1100}px) scale(.88) rotate(${-sw * 8}deg)`;
+    $('pDrv').style.transform = `translateX(${(1 - sw) * 1100}px) scale(.88) rotate(${(1 - sw) * 8}deg)`;
+    $('pDrv').style.opacity = t < T.swap ? 0 : 1;
+    const n = Math.round(k(t, typeA, typeB, 0, TYPED.length, E.lin));
+    $('typed').textContent = TYPED.slice(0, n);
+    $('caret').style.opacity = Math.floor(t * 3) % 2 || n < TYPED.length ? 1 : 0;
+    pop($('inp'), t, typeA - .2, .6, 'translateX(-50%)');
+    $('inp').style.opacity = Math.min(+$('inp').style.opacity, k(t, T.swap - .1, T.swap + .15, 1, 0, E.lin));
+    // heads-up on the driver's phone, then it slides away and he taps «قبول»
+    const hd = spring(t, HU, 230, 17), hu = k(t, TAP - .3, TAP - .05, 0, 1, E.in);
+    $('invHu').style.opacity = t < HU ? 0 : 1 - hu;
+    $('invHu').style.transform = `translateY(${(1 - hd) * -300 - hu * 200}px)`;
+    $('acc').style.opacity = t > TAP + .05 ? 1 : 0;
+    $('acc').style.transform = `scale(${t > TAP + .05 ? .9 + .1 * spring(t, TAP + .05, 300, 12) : 1})`;
+    pop($('joined'), t, JOIN, .4, 'translateX(-50%)');
+  }
+
+  // 5 — customer: phone, address, exact spot
+  const ca = sceneAlpha(t, T.cust + .1, T.map, .12, .15); $('CUST').style.opacity = ca;
+  if (ca > 0) {
+    const p = spring(t, T.cust, 150, 15);
+    $('pCus').style.transform = `translateY(${(1 - p) * 1000}px) scale(.88)`;
+    pop($('cPhone'), t, W(33), .5, 'rotate(-3deg)');
+    pop($('cAddr'), t, W(34), .5, 'rotate(3deg)');
+    pop($('cLoc'), t, W(35), .4, 'translateX(-50%)');
+    const b = spring(t, W(35) + .1, 300, 9);
+    $('cPin').style.transform = `translateY(${(1 - b) * -90}px)`;
+  }
+
+  // 6 — map: pins drop, one tap, call, route to the door
+  $('MAPS').style.opacity = ma;
+  if (ma > 0) {
+    PINS.forEach(p => {
+      const d = spring(t, p.at, 280, 13);
+      p.el.style.opacity = t < p.at ? 0 : 1;
+      const tap = p.main && t > W(40) ? 1 + .25 * Math.exp(-(t - W(40)) * 5) * Math.abs(Math.sin((t - W(40)) * 14)) : 1;
+      p.el.style.transform = `translateY(${(1 - d) * -260}px) scale(${(p.main ? 1.35 : 1) * tap})`;
+    });
+    const pp = spring(t, W(40) + .1, 260, 16);
+    $('popup').style.opacity = t < W(40) + .1 ? 0 : 1;
+    $('popup').style.transform = `scale(${.3 + .7 * pp})`;
+    const ring = t > W(42) && t < W(44) ? 1 + Math.sin((t - W(42)) * 25) * .06 : 1;
+    $('callB').style.transform = `scale(${ring}) rotate(${t > W(42) && t < W(44) ? Math.sin(t * 50) * 4 : 0}deg)`;
+    $('callB').style.boxShadow = t > W(42) && t < W(44) ? `0 0 0 ${((t - W(42)) * 40) % 30}px rgba(22,163,74,.35)` : 'none';
+    $('goB').style.transform = `scale(${t > W(43) && t < W(43) + .3 ? .92 : 1})`;
+    pop($('arrived'), t, We(46) - .05, .4, 'translateX(-50%)');
+  }
+  // the finger (invite «قبول» and the map pin)
+  let fx = null, fy, ft;
+  if (ia > 0 && t > TAP - .5 && t < TAP + .45) { fx = 639; fy = 966; ft = TAP; }
+  if (ma > 0 && t > W(40) - .5 && t < W(40) + .45) { fx = 860; fy = 870; ft = W(40); }
+  if (fx !== null) {
+    const a = spring(t, ft - .5, 200, 16), press = t > ft - .05 && t < ft + .15 ? .85 : 1;
+    $('finger').style.opacity = 1;
+    $('finger').style.transform = `translate(${fx - 40 + (1 - a) * 200}px, ${fy - 10 + (1 - a) * 300}px) scale(${press})`;
+    const rp = k(t, ft, ft + .5, 0, 1), r = 40 + rp * 200;
+    Object.assign($('rip').style, { width: r + 'px', height: r + 'px', left: (fx - r / 2) + 'px', top: (fy - r / 2) + 'px', opacity: t < ft ? 0 : (1 - rp) });
+  } else { $('finger').style.opacity = 0; $('rip').style.opacity = 0; }
+
+  // 7 — lockup
+  const ea = sceneAlpha(t, T.end, DURATION, .15, .01); $('END').style.opacity = ea;
+  if (ea > 0) {
+    $('eLogo').style.transform = `scale(${spring(t, T.end, 230, 12)})`;
+    $('eLogo').style.filter = `drop-shadow(0 0 ${30 + Math.sin(t * 3) * 12}px rgba(59,130,246,.75))`;
+    pop($('eWord'), t, W(48), .7);
+    pop($('eFree'), t, W(51), 2.0, 'translateX(-50%) rotate(-3deg)');
+    pop($('eBtn'), t, W(52), .5, 'translateX(-50%)');
+    const pulse = t > W(52) + .6 ? 1 + Math.sin((t - W(52)) * 7) * .035 : 1;
+    $('eBtn').style.transform += ` scale(${pulse})`;
+    $('eSweep').style.left = ((t - W(52)) % 1.4 / 1.4 * 1000 - 200) + 'px';
+    pop($('eBio'), t, W(56), .5);
+    $('eBio').style.transform += ` translateY(${t > W(56) + .4 ? -Math.abs(Math.sin((t - W(56)) * 5)) * 22 : 0}px)`;
+  }
+
+  captions(t);
+  const fl = Math.max(t < W(0) ? 0 : k(t, W(0), W(0) + .27, .85, 0), t < L0 - .05 ? 0 : k(t, L0 - .05, L0 + .25, .9, 0), t < T.end ? 0 : k(t, T.end, T.end + .3, .5, 0));
+  $('flash').style.opacity = fl;
+  $('stage').style.transform = (t >= W(0) && t < W(0) + .27) || (t >= L0 - .05 && t < L0 + .2)
+    ? `translate(${Math.sin(t * 90) * 16}px, ${Math.cos(t * 80) * 12}px)` : 'none';
+};
+window.DURATION = DURATION; window.SFX = SFX;
+window.seek(0);
+</script>
+</body>
+</html>
