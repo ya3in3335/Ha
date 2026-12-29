@@ -200,6 +200,17 @@ class ScreenshotTest {
         TeamScreen({}, {}, TeamViewModel(ws, fakeGuard()))
     }
 
+    @Test fun homeAppnovaBanner() = shot("41_home_appnova_banner") {
+        HomeScreen({ _, _ -> }, {}, {}, HomeViewModel(FakeWorkspaces(), FakeLists(), FakeItems(), FakeActivity(), FakeNotifications()),
+            promo = { com.jeeb.app.ui.screens.appnova.AppnovaBanner({}) })
+    }
+    private val appnova by lazy {
+        com.jeeb.app.ui.screens.appnova.AppnovaContent.parse(
+            java.io.File("src/main/assets/appnova/content.json").readText(), java.io.File("src/main/assets/appnova/apps.json").readText())
+    }
+    @Test fun appnovaPage() = shot("42_appnova_page") { com.jeeb.app.ui.screens.appnova.AppnovaContentView(appnova) {} }
+    @Test fun appnovaPageDark() = shot("43_appnova_page_dark", ThemeMode.DARK) { com.jeeb.app.ui.screens.appnova.AppnovaContentView(appnova) {} }
+
     @Test fun homeNudge() = shot("29_home_nudge") {
         HomeScreen({ _, _ -> }, {}, {}, HomeViewModel(FakeWorkspaces(), FakeLists(), FakeItems(), FakeActivity(), FakeNotifications())) {
             com.jeeb.app.ui.screens.plans.NudgeCard(com.jeeb.app.ui.screens.plans.NudgeUi("باقي لك واحد برك في القوائم المفتوحة (4 من 5)", "جرّب بلاش", false), {})

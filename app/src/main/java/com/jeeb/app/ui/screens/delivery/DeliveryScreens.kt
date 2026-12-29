@@ -161,6 +161,8 @@ fun DeliveryHomeScreen(
     vm: CustomersViewModel = hiltViewModel(),
     /** Invitations waiting for an answer, supplied by the root (keeps this screen testable without Hilt). */
     invites: (@Composable () -> Unit)? = null,
+    /** Appnova banner (workspaces not activated as paid), supplied by the root. */
+    promo: (@Composable () -> Unit)? = null,
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     if (ui.loading) { LoadingBox(); return }
@@ -169,6 +171,7 @@ fun DeliveryHomeScreen(
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        promo?.invoke()
         // Header
         Box(
             Modifier.fillMaxWidth().background(x.accentGradient, RoundedCornerShape(28.dp)).padding(20.dp),

@@ -110,6 +110,8 @@ fun HomeScreen(
     nudge: (@Composable () -> Unit)? = null,
     /** Invitations by username waiting for an answer, supplied by the root. */
     invites: (@Composable () -> Unit)? = null,
+    /** Appnova banner (workspaces not activated as paid), supplied by the root. */
+    promo: (@Composable () -> Unit)? = null,
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     if (ui.loading) { LoadingBox(); return }
@@ -138,6 +140,7 @@ fun HomeScreen(
     ) { p ->
         LazyColumn(Modifier.padding(p), state = state, contentPadding = PaddingValues(bottom = 110.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             item { Hero(ui, vm::switchWorkspace, onNavigate) }
+            if (promo != null) item { Box(Modifier.padding(horizontal = 20.dp)) { promo() } }
             if (invites != null) item { Box(Modifier.padding(horizontal = 20.dp)) { invites() } }
             if (isAdmin && nudge != null) item { Box(Modifier.padding(horizontal = 20.dp)) { nudge() } }
 

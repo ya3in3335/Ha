@@ -26,4 +26,6 @@ sealed interface Route {
     @Serializable data class DeliveryMap(val focusId: String? = null) : Route
     @Serializable data class CustomerEditor(val ws: String, val id: String? = null) : Route
     @Serializable data object Invites : Route
+    /** Appnova's services page, opened from the banner shown to unpaid workspaces. */
+    @Serializable data object Appnova : Route
 }

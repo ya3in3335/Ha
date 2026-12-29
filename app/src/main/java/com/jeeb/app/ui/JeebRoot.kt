@@ -215,12 +215,14 @@ private fun MainNav(vm: AppViewModel, gate: Gate.Main) {
                         onActivate = { nav.navigate(Route.Plans) },
                         onOpenCustomer = { id -> ws?.let { nav.navigate(Route.CustomerEditor(it, id)) } },
                         invites = { com.jeeb.app.ui.screens.delivery.InvitesCard() },
+                        promo = { com.jeeb.app.ui.screens.appnova.AppnovaBannerSlot({ nav.navigate(Route.Appnova) { launchSingleTop = true } }) },
                     ) else HomeScreen(
                         onOpenList = { w, id -> nav.navigate(Route.ListDetails(w, id)) },
                         onCreateList = { w -> nav.navigate(Route.ListEditor(w)) },
                         onNavigate = { nav.navigate(it) },
                         nudge = { com.jeeb.app.ui.screens.plans.PlanNudgeCard({ nav.navigate(Route.Plans) }) },
                         invites = { com.jeeb.app.ui.screens.delivery.InvitesCard() },
+                        promo = { com.jeeb.app.ui.screens.appnova.AppnovaBannerSlot({ nav.navigate(Route.Appnova) { launchSingleTop = true } }) },
                     )
                 }
                 composable<Route.Lists> {
@@ -277,6 +279,7 @@ private fun MainNav(vm: AppViewModel, gate: Gate.Main) {
                 composable<Route.Plans> {
                     com.jeeb.app.ui.screens.plans.PlansScreen(onBack = nav::popBackStack, onOpenSupport = { nav.navigate(Route.Support) })
                 }
+                composable<Route.Appnova> { com.jeeb.app.ui.screens.appnova.AppnovaScreen(onBack = nav::popBackStack) }
                 composable<Route.Support> { com.jeeb.app.ui.screens.support.SupportScreen(onBack = nav::popBackStack) }
                 composable<Route.Customers> {
                     com.jeeb.app.ui.screens.delivery.CustomersScreen(

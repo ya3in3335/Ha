@@ -1,0 +1,729 @@
+{
+  "meta": {
+    "version": 1,
+    "updatedAt": "2026-10-31T00:00:00Z",
+    "updatedBy": "system",
+    "defaultLang": "ar"
+  },
+  "brand": {
+    "name": "Appnova",
+    "nameAr": "آب نوفا",
+    "logo": "assets/img/logo-mark.webp",
+    "logoFull": "assets/img/logo-full.webp",
+    "wordmark": "assets/img/logo-word.webp",
+    "tagline": {
+      "ar": "نصنع تطبيقات ومواقع بأمان استثنائي",
+      "fr": "Applications et sites web d'une sécurité exceptionnelle"
+    },
+    "description": {
+      "ar": "Appnova شركة جزائرية لتطوير تطبيقات الأندرويد والمواقع والأنظمة الإدارية، بمعايير أمان عالية وتصميم عصري.",
+      "fr": "Appnova est un studio algérien de développement d'applications Android, de sites web et de systèmes de gestion, avec une sécurité de haut niveau et un design moderne."
+    }
+  },
+  "theme": {
+    "primary": "#1E90FF",
+    "accent": "#6FD2FF",
+    "deep": "#0B4BA8",
+    "bg": "#04060C",
+    "silver": "#DDE7F4",
+    "enable3D": true,
+    "enableSplash": true,
+    "splashDuration": 4200,
+    "particleDensity": 1.0,
+    "enableCursor": true,
+    "enableGrain": true,
+    "radius": 24
+  },
+  "nav": [
+    {
+      "id": "home",
+      "label": {
+        "ar": "الرئيسية",
+        "fr": "Accueil"
+      }
+    },
+    {
+      "id": "services",
+      "label": {
+        "ar": "خدماتنا",
+        "fr": "Services"
+      }
+    },
+    {
+      "id": "work",
+      "label": {
+        "ar": "أعمالنا",
+        "fr": "Réalisations"
+      }
+    },
+    {
+      "id": "achievements",
+      "label": {
+        "ar": "إنجازاتنا",
+        "fr": "Succès"
+      }
+    },
+    {
+      "id": "process",
+      "label": {
+        "ar": "طريقة العمل",
+        "fr": "Processus"
+      }
+    },
+    {
+      "id": "apps",
+      "href": "/apps/",
+      "label": {
+        "ar": "تطبيقاتنا",
+        "fr": "Nos apps"
+      }
+    },
+    {
+      "id": "partners",
+      "label": {
+        "ar": "الوسطاء",
+        "fr": "Partenaires"
+      }
+    },
+    {
+      "id": "contact",
+      "label": {
+        "ar": "اتصل بنا",
+        "fr": "Contact"
+      }
+    }
+  ],
+  "hero": {
+    "badge": {
+      "ar": "استوديو تطوير رقمي · الجزائر",
+      "fr": "Studio de développement · Algérie"
+    },
+    "titleTop": {
+      "ar": "نبني",
+      "fr": "Nous construisons"
+    },
+    "titleMain": {
+      "ar": "منتجات رقمية",
+      "fr": "des produits"
+    },
+    "titleHighlight": {
+      "ar": "تسبق زمنها",
+      "fr": "en avance"
+    },
+    "subtitle": {
+      "ar": "تطبيقات أندرويد، مواقع تفاعلية، وأنظمة إدارة متكاملة — مبنية بهندسة نظيفة وحماية من الدرجة الأولى، وتسليم في الوقت المحدد.",
+      "fr": "Applications Android, sites interactifs et systèmes de gestion — architecture propre, sécurité de premier ordre et livraison dans les délais."
+    },
+    "ctaPrimary": {
+      "label": {
+        "ar": "اطلب مشروعك",
+        "fr": "Démarrer un projet"
+      },
+      "href": "#contact"
+    },
+    "ctaSecondary": {
+      "label": {
+        "ar": "شاهد أعمالنا",
+        "fr": "Voir nos travaux"
+      },
+      "href": "#work"
+    },
+    "marquee": [
+      "Android",
+      "React",
+      "Node.js",
+      "Python",
+      "Flutter",
+      "PostgreSQL",
+      "Three.js",
+      "Telegram Bots",
+      "Cyber Security",
+      "UI / UX"
+    ]
+  },
+  "stats": [
+    {
+      "id": "s1",
+      "value": 48,
+      "suffix": "+",
+      "label": {
+        "ar": "مشروع منجز",
+        "fr": "Projets livrés"
+      }
+    },
+    {
+      "id": "s2",
+      "value": 32,
+      "suffix": "+",
+      "label": {
+        "ar": "عميل سعيد",
+        "fr": "Clients satisfaits"
+      }
+    },
+    {
+      "id": "s3",
+      "value": 6,
+      "suffix": "",
+      "label": {
+        "ar": "سنوات خبرة",
+        "fr": "Ans d'expérience"
+      }
+    },
+    {
+      "id": "s4",
+      "value": 99,
+      "suffix": "%",
+      "label": {
+        "ar": "نسبة الالتزام",
+        "fr": "Taux de livraison"
+      }
+    }
+  ],
+  "services": [
+    {
+      "id": "sv1",
+      "icon": "android",
+      "title": {
+        "ar": "تطبيقات أندرويد",
+        "fr": "Applications Android"
+      },
+      "desc": {
+        "ar": "تطبيقات أصلية سريعة وخفيفة، تعمل دون انترنت عند الحاجة، مع لوحة تحكم كاملة ونشر على Google Play.",
+        "fr": "Applications natives rapides et légères, mode hors-ligne, tableau de bord complet et publication sur Google Play."
+      },
+      "tags": [
+        "Java",
+        "Kotlin",
+        "Offline",
+        "Play Store"
+      ]
+    },
+    {
+      "id": "sv2",
+      "icon": "web",
+      "title": {
+        "ar": "مواقع ومتاجر إلكترونية",
+        "fr": "Sites & e-commerce"
+      },
+      "desc": {
+        "ar": "مواقع تفاعلية ثلاثية الأبعاد ومتاجر إلكترونية بتجربة استخدام راقية وسرعة تحميل عالية وتوافق كامل مع الهاتف.",
+        "fr": "Sites interactifs 3D et boutiques en ligne : expérience soignée, chargement rapide, parfaitement responsive."
+      },
+      "tags": [
+        "React",
+        "Three.js",
+        "SEO",
+        "Responsive"
+      ]
+    },
+    {
+      "id": "sv3",
+      "icon": "erp",
+      "title": {
+        "ar": "أنظمة إدارة ERP",
+        "fr": "Systèmes ERP"
+      },
+      "desc": {
+        "ar": "أنظمة محاسبة ومخزون وموارد بشرية مفصّلة على قياس نشاطك، مع تقارير فورية وتطبيق هاتف للمتابعة عن بعد.",
+        "fr": "Comptabilité, stock et RH sur mesure, rapports en temps réel et application mobile de supervision."
+      },
+      "tags": [
+        "Stock",
+        "RH",
+        "Facturation",
+        "Rapports"
+      ]
+    },
+    {
+      "id": "sv4",
+      "icon": "shield",
+      "title": {
+        "ar": "الأمن السيبراني",
+        "fr": "Cybersécurité"
+      },
+      "desc": {
+        "ar": "تدقيق أمني لتطبيقاتك ومواقعك، تشفير البيانات، حماية من الاختراق والثغرات الشائعة، ونسخ احتياطي آلي.",
+        "fr": "Audit de sécurité, chiffrement des données, protection contre les vulnérabilités courantes et sauvegardes automatiques."
+      },
+      "tags": [
+        "Audit",
+        "Chiffrement",
+        "Backup",
+        "Hardening"
+      ]
+    },
+    {
+      "id": "sv5",
+      "icon": "bot",
+      "title": {
+        "ar": "بوتات وأتمتة",
+        "fr": "Bots & automatisation"
+      },
+      "desc": {
+        "ar": "بوتات تلجرام وواتساب لإدارة المحتوى والطلبات والإشعارات، تختصر ساعات العمل اليدوي كل يوم.",
+        "fr": "Bots Telegram et WhatsApp pour gérer contenus, commandes et notifications, et supprimer le travail manuel."
+      },
+      "tags": [
+        "Telegram",
+        "API",
+        "Webhooks",
+        "n8n"
+      ]
+    },
+    {
+      "id": "sv6",
+      "icon": "design",
+      "title": {
+        "ar": "تصميم واجهات وهوية",
+        "fr": "UI / UX & identité"
+      },
+      "desc": {
+        "ar": "هوية بصرية كاملة وواجهات بمستوى Figma: تصاميم ثلاثية الأبعاد، حركات ناعمة، ودعم كامل للعربية.",
+        "fr": "Identité visuelle complète et interfaces au niveau Figma : 3D, animations fluides et support total de l'arabe."
+      },
+      "tags": [
+        "Figma",
+        "Motion",
+        "3D",
+        "RTL"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "p1",
+      "title": {
+        "ar": "متجر إلكتروني متكامل",
+        "fr": "Boutique en ligne complète"
+      },
+      "desc": {
+        "ar": "متجر بيع أونلاين مع سلة وطرق دفع ولوحة تحكم للطلبات والمخزون، وتطبيق هاتف مرافق.",
+        "fr": "Boutique en ligne : panier, paiements, back-office commandes et stock, plus une application mobile."
+      },
+      "tags": [
+        "E-commerce",
+        "Web",
+        "Paiement"
+      ],
+      "image": "",
+      "link": "",
+      "year": "2026"
+    },
+    {
+      "id": "p2",
+      "title": {
+        "ar": "2 Frères Emballage",
+        "fr": "2 Frères Emballage"
+      },
+      "desc": {
+        "ar": "تطبيق أندرويد لكتالوج محل تغليف + موقع ثلاثي الأبعاد، مع بوت تلجرام لإدارة المنتجات والأسعار.",
+        "fr": "Application catalogue Android + site 3D, avec bot Telegram pour gérer produits et prix."
+      },
+      "tags": [
+        "Android",
+        "3D",
+        "Telegram Bot"
+      ],
+      "image": "",
+      "link": "",
+      "year": "2026"
+    },
+    {
+      "id": "p3",
+      "title": {
+        "ar": "Green Access — إدارة النوادي",
+        "fr": "Green Access — Salles de sport"
+      },
+      "desc": {
+        "ar": "برنامج إدارة قاعات الرياضة: اشتراكات، حضور ببصمة، فواتير وتقارير شهرية.",
+        "fr": "Gestion de salles de sport : abonnements, pointage, factures et rapports mensuels."
+      },
+      "tags": [
+        "Desktop",
+        "ERP",
+        "Abonnements"
+      ],
+      "image": "",
+      "link": "",
+      "year": "2026"
+    },
+    {
+      "id": "p4",
+      "title": {
+        "ar": "نظام ERP للشركات",
+        "fr": "ERP d'entreprise"
+      },
+      "desc": {
+        "ar": "نظام إدارة متكامل للشركات الكبيرة: مخزون، محاسبة، موارد بشرية، وتطبيق هاتف للمتابعة عن بعد.",
+        "fr": "Système de gestion complet : stock, comptabilité, RH et application mobile de supervision."
+      },
+      "tags": [
+        "ERP",
+        "Desktop",
+        "Mobile"
+      ],
+      "image": "",
+      "link": "",
+      "year": "2026"
+    }
+  ],
+  "achievements": [
+    {
+      "id": "a1",
+      "icon": "trophy",
+      "title": {
+        "ar": "أكثر من 48 مشروعاً مسلّماً",
+        "fr": "Plus de 48 projets livrés"
+      },
+      "desc": {
+        "ar": "من تطبيقات المتاجر الصغيرة إلى أنظمة ERP للشركات الكبيرة، بمعدل رضا عالٍ وتسليم في الموعد.",
+        "fr": "De la petite boutique aux ERP d'entreprise, avec un haut niveau de satisfaction et des délais tenus."
+      },
+      "date": "2020 — 2026"
+    },
+    {
+      "id": "a2",
+      "icon": "shield",
+      "title": {
+        "ar": "صفر اختراق في أنظمتنا",
+        "fr": "Zéro intrusion sur nos systèmes"
+      },
+      "desc": {
+        "ar": "جميع مشاريعنا تمر بتدقيق أمني قبل التسليم: تشفير، صلاحيات صارمة، ونسخ احتياطي آلي.",
+        "fr": "Chaque projet passe un audit de sécurité : chiffrement, permissions strictes et sauvegardes."
+      },
+      "date": "سياسة دائمة"
+    },
+    {
+      "id": "a3",
+      "icon": "store",
+      "title": {
+        "ar": "تطبيقات منشورة على Google Play",
+        "fr": "Applications publiées sur Google Play"
+      },
+      "desc": {
+        "ar": "نتكفل بكامل مسار النشر: حساب المطوّر، سياسات المتجر، التحديثات والمتابعة بعد الإطلاق.",
+        "fr": "Nous gérons toute la publication : compte développeur, conformité, mises à jour et suivi."
+      },
+      "date": "2026"
+    },
+    {
+      "id": "a4",
+      "icon": "globe",
+      "title": {
+        "ar": "دعم كامل للعربية والفرنسية",
+        "fr": "Support complet arabe & français"
+      },
+      "desc": {
+        "ar": "واجهات تعمل بسلاسة من اليمين لليسار ومن اليسار لليمين، بخطوط مقروءة وتصميم محترف للسوق الجزائري.",
+        "fr": "Interfaces RTL et LTR impeccables, typographie lisible et design adapté au marché algérien."
+      },
+      "date": "في كل مشروع"
+    }
+  ],
+  "process": [
+    {
+      "id": "pr1",
+      "title": {
+        "ar": "الاستماع والتحليل",
+        "fr": "Écoute & analyse"
+      },
+      "desc": {
+        "ar": "نفهم نشاطك ومشاكلك الحقيقية، ونحدد معاً نطاق المشروع والميزانية والمدة قبل كتابة أي سطر.",
+        "fr": "Nous comprenons votre activité, puis définissons ensemble périmètre, budget et délais."
+      }
+    },
+    {
+      "id": "pr2",
+      "title": {
+        "ar": "التصميم والنموذج",
+        "fr": "Design & maquette"
+      },
+      "desc": {
+        "ar": "نصمم الواجهات على Figma ونعرض عليك نموذجاً تفاعلياً تعدّله قبل بدء البرمجة.",
+        "fr": "Maquettes Figma et prototype interactif validés avant le développement."
+      }
+    },
+    {
+      "id": "pr3",
+      "title": {
+        "ar": "التطوير والاختبار",
+        "fr": "Développement & tests"
+      },
+      "desc": {
+        "ar": "برمجة على مراحل مع تسليم نسخ تجريبية، واختبار أمني وأداء على أجهزة حقيقية.",
+        "fr": "Développement par étapes, versions de test, audit de sécurité et tests de performance."
+      }
+    },
+    {
+      "id": "pr4",
+      "title": {
+        "ar": "الإطلاق والمرافقة",
+        "fr": "Lancement & suivi"
+      },
+      "desc": {
+        "ar": "نشر على المتجر أو الاستضافة، تدريب فريقك، ومتابعة ودعم بعد التسليم.",
+        "fr": "Publication, formation de votre équipe et support après livraison."
+      }
+    }
+  ],
+  "about": {
+    "title": {
+      "ar": "لماذا Appnova؟",
+      "fr": "Pourquoi Appnova ?"
+    },
+    "body": {
+      "ar": "لأن المنتج الرقمي ليس مجرد شاشات جميلة. نحن نبني أنظمة تتحمل الاستعمال اليومي، تحمي بيانات عملائك، وتبقى سهلة التطوير بعد سنوات. كل مشروع يُسلّم بشيفرة نظيفة وتوثيق كامل.",
+      "fr": "Un produit digital, ce n'est pas que de jolis écrans. Nous construisons des systèmes qui tiennent l'usage quotidien, protègent vos données et restent faciles à faire évoluer. Code propre et documentation fournis."
+    },
+    "points": [
+      {
+        "ar": "كود مملوك لك بالكامل بعد التسليم",
+        "fr": "Code livré et 100% à vous"
+      },
+      {
+        "ar": "أمان مدمج من أول يوم لا كإضافة لاحقة",
+        "fr": "Sécurité intégrée dès le premier jour"
+      },
+      {
+        "ar": "تواصل مباشر بالعربية والفرنسية",
+        "fr": "Communication directe en arabe et français"
+      },
+      {
+        "ar": "دعم فني ومتابعة بعد الإطلاق",
+        "fr": "Support technique après lancement"
+      }
+    ]
+  },
+  "testimonials": [
+    {
+      "id": "t1",
+      "name": "محل 2 Frères Emballage",
+      "role": {
+        "ar": "تجارة التغليف",
+        "fr": "Emballage"
+      },
+      "text": {
+        "ar": "التطبيق سهّل علينا عرض المنتجات للزبائن، ونعدّل الأسعار بأنفسنا من تلجرام في ثوانٍ.",
+        "fr": "L'application facilite la présentation de nos produits, et nous modifions les prix via Telegram en quelques secondes."
+      },
+      "rating": 5
+    },
+    {
+      "id": "t2",
+      "name": "قاعة رياضية — غرداية",
+      "role": {
+        "ar": "إدارة نادي",
+        "fr": "Salle de sport"
+      },
+      "text": {
+        "ar": "نظام الاشتراكات وفّر علينا الدفاتر الورقية، والتقارير الشهرية صارت جاهزة بضغطة زر.",
+        "fr": "Le système d'abonnements a remplacé nos registres papier, les rapports sont prêts en un clic."
+      },
+      "rating": 5
+    },
+    {
+      "id": "t3",
+      "name": "شركة توزيع — وهران",
+      "role": {
+        "ar": "نظام ERP",
+        "fr": "Système ERP"
+      },
+      "text": {
+        "ar": "متابعة المخزون والفواتير من الهاتف غيّرت طريقة عملنا تماماً، والدعم سريع جداً.",
+        "fr": "Suivre stock et factures depuis le téléphone a transformé notre organisation, support très réactif."
+      },
+      "rating": 5
+    }
+  ],
+  "contact": {
+    "title": {
+      "ar": "لنبدأ مشروعك",
+      "fr": "Lançons votre projet"
+    },
+    "subtitle": {
+      "ar": "أرسل فكرتك وسنعود إليك بعرض واضح: المدة، السعر، وما ستحصل عليه بالضبط.",
+      "fr": "Envoyez votre idée et recevez une proposition claire : délais, prix et livrables."
+    },
+    "phone": "+213 000 00 00 00",
+    "email": "contact@appnovadz.com",
+    "whatsapp": "appnovadz",
+    "telegram": "",
+    "viber": "",
+    "facebook": "",
+    "instagram": "",
+    "linkedin": "",
+    "website": "",
+    "maps": "",
+    "address": {
+      "ar": "الجزائر",
+      "fr": "Algérie"
+    },
+    "hours": {
+      "ar": "السبت — الخميس · 9:00 — 18:00",
+      "fr": "Sam — Jeu · 9h00 — 18h00"
+    },
+    "formTarget": "auto",
+    "show": {
+      "phone": false,
+      "whatsapp": true,
+      "telegram": true,
+      "email": true,
+      "viber": true,
+      "facebook": true,
+      "instagram": true,
+      "linkedin": true,
+      "website": true,
+      "address": true,
+      "hours": true
+    }
+  },
+  "footer": {
+    "note": {
+      "ar": "Appnova — نبني البرمجيات التي يعتمد عليها نشاطك.",
+      "fr": "Appnova — Le logiciel sur lequel votre activité peut compter."
+    }
+  },
+  "sections": {
+    "order": [
+      "hero",
+      "stats",
+      "services",
+      "work",
+      "achievements",
+      "process",
+      "about",
+      "testimonials",
+      "partners",
+      "contact"
+    ],
+    "visible": {
+      "stats": true,
+      "services": true,
+      "work": true,
+      "achievements": true,
+      "process": true,
+      "about": true,
+      "testimonials": true,
+      "contact": true,
+      "partners": true
+    }
+  },
+  "partners": {
+    "badge": {
+      "ar": "برنامج الوسطاء",
+      "fr": "Programme partenaires"
+    },
+    "title": {
+      "ar": "اربح من كل عميل تجلبه",
+      "fr": "Gagnez sur chaque client apporté"
+    },
+    "subtitle": {
+      "ar": "سجّل، خذ رابطك الخاص، وشاركه. كل مشروع يأتي عبر رابطك نحسبه لك.",
+      "fr": "Inscrivez-vous, obtenez votre lien, partagez-le. Chaque projet venu de votre lien vous est crédité."
+    },
+    "commissionLabel": {
+      "ar": "عمولتك على كل مشروع",
+      "fr": "Votre commission par projet"
+    },
+    "commission": "10%",
+    "benefits": [
+      {
+        "ar": "رابط إحالة باسمك أنت، يعمل مدى الحياة",
+        "fr": "Un lien de parrainage à votre nom, à vie"
+      },
+      {
+        "ar": "عدّاد مباشر للزيارات والطلبات القادمة منك",
+        "fr": "Compteur en direct des visites et demandes"
+      },
+      {
+        "ar": "لا سقف للعمولات ولا حد أدنى للسحب",
+        "fr": "Pas de plafond ni de seuil de retrait"
+      },
+      {
+        "ar": "نتكفّل نحن بالعميل من أول رسالة حتى التسليم",
+        "fr": "Nous gérons le client de A à Z"
+      }
+    ],
+    "steps": [
+      {
+        "title": {
+          "ar": "سجّل ببريدك",
+          "fr": "Inscrivez-vous"
+        },
+        "desc": {
+          "ar": "اسمك، اسم رابطك، وبريد إلكتروني صحيح.",
+          "fr": "Votre nom, votre identifiant de lien et un email valide."
+        }
+      },
+      {
+        "title": {
+          "ar": "فعّل بريدك",
+          "fr": "Vérifiez votre email"
+        },
+        "desc": {
+          "ar": "تصلك رسالة تأكيد — اضغط الرابط فيها.",
+          "fr": "Un email de confirmation vous est envoyé."
+        }
+      },
+      {
+        "title": {
+          "ar": "شارك رابطك",
+          "fr": "Partagez votre lien"
+        },
+        "desc": {
+          "ar": "انسخه وضعه في صفحاتك أو أرسله مباشرة لمن يحتاج موقعاً أو تطبيقاً.",
+          "fr": "Diffusez-le à qui a besoin d'un site ou d'une application."
+        }
+      },
+      {
+        "title": {
+          "ar": "اقبض عمولتك",
+          "fr": "Touchez votre commission"
+        },
+        "desc": {
+          "ar": "عند توقيع المشروع نتواصل معك ونسلّمك حقك.",
+          "fr": "À la signature du projet, nous vous versons votre part."
+        }
+      }
+    ],
+    "terms": {
+      "ar": "العمولة تُحتسب على المشاريع المدفوعة فعلاً، وتُسلَّم بعد استلام الدفعة الأولى من العميل.",
+      "fr": "La commission porte sur les projets effectivement payés, versée après le premier acompte du client."
+    },
+    "ui": {
+      "register": {
+        "ar": "إنشاء حساب وسيط",
+        "fr": "Créer un compte partenaire"
+      },
+      "login": {
+        "ar": "لدي حساب — دخول",
+        "fr": "J'ai déjà un compte"
+      },
+      "name": {
+        "ar": "اسمك الكامل",
+        "fr": "Nom complet"
+      },
+      "handle": {
+        "ar": "اسم رابطك (حروف إنجليزية)",
+        "fr": "Identifiant du lien (lettres latines)"
+      },
+      "email": {
+        "ar": "بريدك الإلكتروني",
+        "fr": "Votre email"
+      },
+      "password": {
+        "ar": "كلمة السر",
+        "fr": "Mot de passe"
+      }
+    }
+  },
+  "firebase": {
+    "apiKey": "AIzaSyDCO0HGFIWA1UUeR6ytNd73cIhiBAoz1T0",
+    "authDomain": "natiq-ai-f1fjd.firebaseapp.com",
+    "projectId": "natiq-ai-f1fjd",
+    "appId": "1:108125480857:web:d97771eb2a62e86f499508",
+    "messagingSenderId": "108125480857",
+    "storageBucket": "natiq-ai-f1fjd.firebasestorage.app"
+  }
+}

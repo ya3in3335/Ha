@@ -75,6 +75,7 @@ import com.jeeb.app.domain.model.PlanUsage
 import com.jeeb.app.domain.model.Plans
 import com.jeeb.app.domain.model.Role
 import com.jeeb.app.domain.model.WorkspacePlan
+import com.jeeb.app.domain.model.isPaidActive
 import com.jeeb.app.domain.repository.PlanRepository
 import com.jeeb.app.domain.repository.WorkspaceRepository
 import com.jeeb.app.domain.usecase.PlanGuard
@@ -113,7 +114,7 @@ data class PlansUi(
     val current: PlanTier get() = plan.effective(now)
 
     /** A running paid (or gifted) plan: no more sales talk — the sale and launch-price cards are for those still deciding. */
-    val paidActive: Boolean get() = current != PlanTier.FREE && !plan.isTrialActive(now)
+    val paidActive: Boolean get() = plan.isPaidActive(now)
     val showOffer: Boolean get() = !paidActive && (config.salePct(now) > 0 || config.promo != null)
     val showLaunch: Boolean get() = !paidActive && plan.kind != com.jeeb.app.domain.model.WorkspaceKind.DELIVERY && config.launchLeft > 0
 }

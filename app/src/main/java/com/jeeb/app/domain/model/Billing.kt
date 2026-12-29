@@ -162,6 +162,13 @@ data class WorkspacePlan(
     companion object { const val LIFETIME_AFTER = 3_786_000_000_000L } // ≈ 2090
 }
 
+/**
+ * The admin has accepted this workspace as paying: a running plan that is not the free trial
+ * (an activation after payment, or a gift from the admin). Expired or never paid → false.
+ */
+fun WorkspacePlan.isPaidActive(now: Long = System.currentTimeMillis()): Boolean =
+    effective(now) != PlanTier.FREE && !isTrialActive(now)
+
 /** config/billing — editable by the owner from the Firebase console; defaults used when missing. */
 data class BillingConfig(
     val prices: Map<PlanTier, Map<BillingPeriod, Int>> = DEFAULT_PRICES,
