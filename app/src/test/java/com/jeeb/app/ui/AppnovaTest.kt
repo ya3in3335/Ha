@@ -40,6 +40,17 @@ class AppnovaTest {
         assertEquals("contact@appnovadz.com", c.contact.email)
     }
 
+    @Test fun statsShowOnlyRealNumbers() {
+        val old = """{"stats":[{"id":"s1","value":48,"suffix":"+","label":{"ar":"مشروع منجز"}},{"id":"s2","value":32,"suffix":"+","label":{"ar":"عميل سعيد"}},
+            {"id":"s3","value":6,"label":{"ar":"سنوات خبرة"}},{"id":"s4","value":99,"suffix":"%","label":{"ar":"نسبة الالتزام"}}]}"""
+        assertEquals(
+            listOf(AppnovaContent.Stat("6", "مشاريع منجزة"), AppnovaContent.Stat("4", "عملاء"), AppnovaContent.Stat("99%", "نسبة الالتزام")),
+            AppnovaContent.parse(old, null).stats,
+        )
+        val bundled = File("src/main/assets/appnova/content.json").readText()
+        assertFalse(bundled.contains("خبرة") || bundled.contains("48") && bundled.contains("مشروعاً"))
+    }
+
     @Test fun siteCanListItsOwnVideos() {
         val json = """{"brand":{"name":"Appnova"},"videos":[{"title":{"ar":"إعلان"},"url":"/assets/video/ad.mp4","poster":"assets/img/p.jpg","orientation":"landscape"}]}"""
         val v = AppnovaContent.parse(json, null).videos.single()

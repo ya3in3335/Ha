@@ -92,7 +92,7 @@ data class AppnovaContent(
                 badge = hero.ar("badge"),
                 heroTitle = listOf(hero.ar("titleTop"), hero.ar("titleMain"), hero.ar("titleHighlight")).filter { it.isNotBlank() }.joinToString(" "),
                 heroSubtitle = hero.ar("subtitle"),
-                stats = c.arr("stats").map { it.jsonObject }.map { Stat("${it.str("value").orEmpty()}${it.str("suffix").orEmpty()}", it.ar("label")) },
+                stats = realStats(c.arr("stats").map { it.jsonObject }),
                 services = c.arr("services").map { it.jsonObject }.map { Service(it.str("icon").orEmpty(), it.ar("title"), it.ar("desc"), it.strings("tags")) },
                 projects = c.arr("projects").map { it.jsonObject }.map { Project(it.ar("title"), it.ar("desc"), it.strings("tags"), it.str("year").orEmpty()) },
                 process = c.arr("process").map { it.jsonObject }.map { Step(it.ar("title"), it.ar("desc")) },
@@ -127,6 +127,26 @@ data class AppnovaContent(
                     hours = contact.ar("hours"), address = contact.ar("address"),
                 ),
             )
+        }
+
+        /** Delivered so far: Jeeb, 2 Frères (app, 3D site, bot), SODIMAX, MED-K, Green Access, appnovadz.com. */
+        const val PROJECTS_DONE = 6
+        /** Paying clients: 2 Frères Emballage, SODIMAX, MED-K, Green Access. */
+        const val CLIENTS = 4
+
+        /**
+         * Only numbers that are true: no "years of experience", and projects/clients counted from the
+         * work actually delivered (above), whatever an older copy of the site still says.
+         */
+        private fun realStats(raw: List<JsonObject>): List<Stat> = raw.mapNotNull { o ->
+            val label = o.ar("label")
+            val id = o.str("id")
+            when {
+                id == "s3" || label.contains("خبرة") || label.contains("سنوات") || label.contains("سنة") -> null
+                id == "s1" || label.contains("مشروع") || label.contains("مشاريع") -> Stat("$PROJECTS_DONE", "مشاريع منجزة")
+                id == "s2" || label.contains("عميل") || label.contains("عملاء") -> Stat("$CLIENTS", "عملاء")
+                else -> Stat("${o.str("value").orEmpty()}${o.str("suffix").orEmpty()}", label)
+            }
         }
 
         private fun absolute(u: String) = when {

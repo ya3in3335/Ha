@@ -144,29 +144,20 @@
   "stats": [
     {
       "id": "s1",
-      "value": 48,
-      "suffix": "+",
+      "value": 6,
+      "suffix": "",
       "label": {
-        "ar": "مشروع منجز",
+        "ar": "مشاريع منجزة",
         "fr": "Projets livrés"
       }
     },
     {
       "id": "s2",
-      "value": 32,
-      "suffix": "+",
-      "label": {
-        "ar": "عميل سعيد",
-        "fr": "Clients satisfaits"
-      }
-    },
-    {
-      "id": "s3",
-      "value": 6,
+      "value": 4,
       "suffix": "",
       "label": {
-        "ar": "سنوات خبرة",
-        "fr": "Ans d'expérience"
+        "ar": "عملاء",
+        "fr": "Clients"
       }
     },
     {
@@ -372,14 +363,14 @@
       "id": "a1",
       "icon": "trophy",
       "title": {
-        "ar": "أكثر من 48 مشروعاً مسلّماً",
-        "fr": "Plus de 48 projets livrés"
+        "ar": "6 مشاريع مسلّمة",
+        "fr": "6 projets livrés"
       },
       "desc": {
-        "ar": "من تطبيقات المتاجر الصغيرة إلى أنظمة ERP للشركات الكبيرة، بمعدل رضا عالٍ وتسليم في الموعد.",
-        "fr": "De la petite boutique aux ERP d'entreprise, avec un haut niveau de satisfaction et des délais tenus."
+        "ar": "تطبيقات ومواقع حقيقية لعملاء حقيقيين: من كتالوج محل تغليف إلى نظام إدارة نوادي، كلها خدامة اليوم.",
+        "fr": "Des applications et sites réels pour de vrais clients, tous en service aujourd'hui."
       },
-      "date": "2020 — 2026"
+      "date": "2026"
     },
     {
       "id": "a2",
